@@ -36,9 +36,11 @@ function related(e, t) {
   return items.length ? `<section class="error-related" aria-labelledby="err-rel"><h2 id="err-rel">${t(P('Dans le cours', 'In the course'))}</h2><ul>${items.map(([h, d]) => `<li><a href="${h}">${esc(t(d.kind))} · ${esc(t(d.title))}</a></li>${slide(h)}`).join('')}</ul></section>` : '';
 }
 
+const practiceSection = (e, t) => `<section class="error-practice" aria-labelledby="err-practice-t"><h2 id="err-practice-t">${t(P('S’entraîner', 'Practice'))}</h2><p class="muted">${t(P('Réponds ici : le site vérifie, dit pourquoi, et la progression passe par Réviser si tu y as inscrit l’objectif.', 'Answer here: the site checks, says why, and progress goes through Review if you enrolled the objective.'))}</p><div class="error-practice-host" data-err-practice="${e.id}"></div></section>`;
+
 function detailPage(e, t) {
   const groups = Object.keys(FAMILIES).map((f) => ({ label: FAMILIES[f], items: [...ERRORS, ...DERIVATIONS].filter((x) => x.family === f).map((x) => ({ id: x.id, href: '#errors/' + x.id, title: x.title })) })).filter((g) => g.items.length);
-  return withEntryNav(e.steps ? derivationPage(e, t) : claimPage(e, t), { t, label: P('Erreurs', 'Errors'), title: P('Les erreurs', 'The errors'), groups, current: e.id });
+  return withEntryNav((e.steps ? derivationPage(e, t) : claimPage(e, t)).replace('</main>', practiceSection(e, t) + '</main>'), { t, label: P('Erreurs', 'Errors'), title: P('Les erreurs', 'The errors'), groups, current: e.id });
 }
 
 // Fixed, id-dependent rotation so the correct repair is not always first.
@@ -67,7 +69,21 @@ function derivationPage(d, t) {
 export function bindErrors(root, t, id) {
   const e = id && find(id);
   if (!e) return () => {};
-  return e.steps ? bindDerivation(root, e, t) : bindClaim(root, e, t);
+  const stop = e.steps ? bindDerivation(root, e, t) : bindClaim(root, e, t);
+  mountPracticeItems(root, e, t);
+  return stop;
+}
+
+// The practice items of the record (practice/errors-practice.js), answered on the page and checked by the shared graders.
+async function mountPracticeItems(root, e, t) {
+  const host = root.querySelector('[data-err-practice]');
+  if (!host) return;
+  const [{ itemsOfRecord }, { mountPractice }, { typeset }, store] = await Promise.all([import('./practice/errors-practice.js'), import('./practice/render.js'), import('./exercises/ui-kit.js'), import('./review-state.js')]);
+  if (!host.isConnected) return;
+  const items = itemsOfRecord(e.id);
+  if (!items.length) { host.closest('section')?.remove(); return; }
+  const lang = t(P('fr', 'en'));
+  items.forEach((item) => { const slot = document.createElement('div'); slot.className = 'error-practice-item'; host.appendChild(slot); mountPractice(slot, item, { lang, typeset, store }); });
 }
 
 function diagram(kind, x, y, t) {

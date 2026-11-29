@@ -109,10 +109,10 @@ export const seconde = [
     } },
   { id: 's-factor', cls: C, chapter: 'seconde-08', domain: 'algebre', skill: 'Factoriser', fast: true,
     make(r, level) {
-      if (level === 1) { const k = r.int(2, 6), a = r.nz(-5, 5), b = r.nz(-7, 7); const e = [k * a, k * b]; return { q: `Factoriser : ${M(polyTex(e))}.`, a: M(`${k}(${polyTex([a, b])})`), ok: () => sameOnGrid((x) => evalPoly(e, x), (x) => k * evalPoly([a, b], x)) }; }
-      if (level === 2) { const a = r.int(1, 9), b = r.int(1, 12); const e = [a * a, 0, -b * b]; return { q: `Factoriser : ${M(polyTex(e))}.`, a: M(`(${polyTex([a, -b])})(${polyTex([a, b])})`), ok: () => sameOnGrid((x) => evalPoly(e, x), (x) => evalPoly([a, -b], x) * evalPoly([a, b], x)) }; }
-      const a = r.int(1, 7), b = r.nz(-12, 12), e = [a * a, 2 * a * b, b * b];
-      return { q: `Factoriser : ${M(polyTex(e))}.`, a: M(`(${polyTex([a, b])})^{2}`), ok: () => sameOnGrid((x) => evalPoly(e, x), (x) => evalPoly([a, b], x) ** 2) };
+      if (level === 1) { const k0 = r.int(2, 6), a0 = r.nz(-5, 5), b0 = r.nz(-7, 7), g = gcd(a0, b0), k = k0 * g, a = a0 / g, b = b0 / g; const e = [k0 * a0, k0 * b0]; return { q: `Factoriser : ${M(polyTex(e))}.`, a: M(`${k}(${polyTex([a, b])})`), ok: () => sameOnGrid((x) => evalPoly(e, x), (x) => k * evalPoly([a, b], x)) }; }
+      if (level === 2) { const a = r.int(1, 9), b = r.int(1, 12), g = gcd(a, b); const e = [a * a, 0, -b * b]; return { q: `Factoriser : ${M(polyTex(e))}.`, a: M(`${g > 1 ? g * g : ''}(${polyTex([a / g, -b / g])})(${polyTex([a / g, b / g])})`), ok: () => sameOnGrid((x) => evalPoly(e, x), (x) => evalPoly([a, -b], x) * evalPoly([a, b], x)) }; }
+      const a = r.int(1, 7), b = r.nz(-12, 12), e = [a * a, 2 * a * b, b * b], g = gcd(a, b);
+      return { q: `Factoriser : ${M(polyTex(e))}.`, a: M(`${g > 1 ? g * g : ''}(${polyTex([a / g, b / g])})^{2}`), ok: () => sameOnGrid((x) => evalPoly(e, x), (x) => evalPoly([a, b], x) ** 2) };
     } },
   { id: 's-percent', cls: C, chapter: 'seconde-09', domain: 'nombres', skill: 'Évolutions en pourcentage', fast: true,
     make(r, level) {

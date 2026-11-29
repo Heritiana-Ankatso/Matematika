@@ -1,5 +1,14 @@
 # Handoff
 
+## Practice programme: batches 2 and 3 ported (29 November 2026)
+
+Ported from Maths-explorer (batch 2: PR #92, merge commit 98bd667; batch 3: the Erreurs and Défis items) in one pull request.
+Same files and tests as there (`site/js/practice/convert.js`, `bank-practice.js`, `errors-practice.js`, `challenge-practice.js`,
+tests `practice-convert`, `practice-bank-pages`, `practice-adversarial-b2`, `practice-errors`, `practice-challenges`), adapted:
+`bank-page.js` here has the curriculum picker and imports `typeset` from `mathjax.js`; the conversion rubric test runs over this
+bank's generators too (Malagasy and other curricula included), nothing to list beyond the skips counted by reason in the test.
+Batch 4 needs: see HANDOFF.md of Maths-explorer ("Batch 4 needs").
+
 ## Algèbre 1: group theory complement and QCM (28 November 2026, owner request)
 
 Owner request: expand Algèbre 1 with classical exercises and problems, especially in group theory (some created, with

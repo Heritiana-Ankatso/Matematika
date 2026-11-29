@@ -4,6 +4,8 @@
 // LaTeX source. Same seed, same document.
 import { CLASSES, buildSheet, describeLevels } from './exercises/bank.js';
 import { html, esc, sheetHtml, sheetTex, kindLabel } from './exercises/export.js';
+import { practicable, mountBankPractice } from './practice/bank-practice.js';
+import * as reviewStore from './review-state.js';
 import { P, contextNote, bindContextNote, stepSeed, loadSettings, saveSettings, typeset, download, printMarkup, stamp, classOptions, chapterChips, domainChips, levelChips, checked } from './exercises/ui-kit.js';
 
 const KEY = 'maths-explorer-sheets-v1';
@@ -44,6 +46,7 @@ export function sheetsPage(t) {
 <div class="gen-tabs" role="group" aria-label="${t(P('Aperçu', 'Preview'))}"><button type="button" class="btn-quiet" data-subject="A" aria-pressed="true">${t(P('Sujet A', 'Subject A'))}</button><button type="button" class="btn-quiet" data-subject="B" aria-pressed="false" hidden>${t(P('Sujet B', 'Subject B'))}</button><span class="gen-sep"></span><button type="button" class="btn-quiet" data-version="student" aria-pressed="true">${t(P('Élèves', 'Students'))}</button><button type="button" class="btn-quiet" data-version="teacher" aria-pressed="false">${t(P('Corrigé', 'Answer key'))}</button></div>
 <p id="gen-summary" class="muted" role="status" aria-live="polite"></p>
 <div id="gen-preview" class="gen-preview"></div>
+<div id="gen-online"></div>
 </section></div></main>`;
 }
 
@@ -67,6 +70,23 @@ export function bindSheets(root, t, { chapterTitle = (id) => id } = {}) {
     const holder = $('#gen-preview');
     holder.innerHTML = doc.exercises.length ? sheetHtml(doc, { teacher: version === 'teacher', bareme: o.bareme, title: `${kindLabel(doc.kind)}${o.two ? ` ${subject}` : ''}`, subtitle: subtitle(o) }) : `<p>${t(P('Aucun exercice ne correspond à ces réglages : élargis les chapitres, thèmes ou niveaux.', 'No exercise matches these settings: widen the chapters, topics or levels.'))}</p>`;
     typeset(holder);
+    onlineSection(doc);
+  }
+  // Answer on the page: the generated questions the converter can grade, in a folded list below the paper preview (the
+  // preview, the printouts and the LaTeX come from the document and are unchanged). Forms are mounted when it opens.
+  function onlineSection(doc) {
+    const host = $('#gen-online'), parts = doc.exercises.filter((e) => e.source === 'generated').flatMap((e) => e.parts.map((p) => ({ ...p, chapter: e.chapter }))).filter((p) => p.id && practicable(p));
+    host.textContent = '';
+    if (!parts.length) return;
+    const d = document.createElement('details'), sm = document.createElement('summary'), ol = document.createElement('ol');
+    d.className = 'gen-practice-all'; ol.className = 'gen-practice-list';
+    sm.textContent = `${t(P('Répondre en ligne', 'Answer online'))} (${parts.length} ${t(P('questions', 'questions'))})`;
+    d.append(sm, ol); host.append(d);
+    d.addEventListener('toggle', () => {
+      if (!d.open || d.dataset.mounted) return;
+      d.dataset.mounted = '1';
+      parts.forEach((p, k) => { const li = document.createElement('li'); ol.append(li); mountBankPractice(li, p, { lang: t(P('fr', 'en')), typeset, store: reviewStore, seed: `${opts.seed}-${subject}-${k}` }); });
+    });
   }
   function rebuild() {
     const o = read();

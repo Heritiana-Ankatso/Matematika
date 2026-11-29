@@ -20,7 +20,7 @@ export const card = {
 export const variant = {
   params: [int("n", "Nombre de nombres", "How many numbers", 3, 12, 5)],
   answer: (q) => mergeFinal(q.n),
-  prompt: (q) => P(`Les nombres 1, 2, …, ${q.n} sont écrits au tableau. À chaque étape, on efface deux nombres a et b et on écrit à la place le nombre a + b + ab. On recommence jusqu’à ce qu’il ne reste qu’un nombre. Quelle valeur peut-il avoir ?`, `The numbers 1, 2, …, ${q.n} are written on the board. At each step, erase two numbers a and b and write a + b + ab instead. Repeat until only one number is left. What value can it have?`),
+  prompt: (q) => P(`Les nombres 1, 2, …, ${q.n} sont écrits au tableau. À chaque étape, on efface deux nombres a et b et on écrit à la place le nombre a + b + ab. On recommence jusqu’à ce qu’il ne reste qu’un nombre. Quel est ce dernier nombre ?`, `The numbers 1, 2, …, ${q.n} are written on the board. At each step, erase two numbers a and b and write a + b + ab instead. Repeat until only one number is left. What is that last number?`),
   solution: (q) => P(`a + b + ab + 1 = (a + 1)(b + 1) : remplacer a et b par a + b + ab ne change pas le produit de tous les (nombre + 1). Au début ce produit vaut 2 × 3 × … × ${q.n + 1} = ${q.n + 1}!. À la fin, il reste un seul nombre N et N + 1 = ${q.n + 1}!, donc N = ${q.n + 1}! − 1 = ${mergeFinal(q.n)}, quel que soit l’ordre choisi.`, `a + b + ab + 1 = (a + 1)(b + 1): replacing a and b by a + b + ab does not change the product of all the (number + 1). At the start this product is 2 × 3 × … × ${q.n + 1} = ${q.n + 1}!. At the end a single number N remains and N + 1 = ${q.n + 1}!, so N = ${q.n + 1}! − 1 = ${mergeFinal(q.n)}, whatever the order.`),
 };
 

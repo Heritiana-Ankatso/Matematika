@@ -15,6 +15,8 @@ import { html as H } from './exercises/export.js';
 import { icon } from './icons.js';
 import { levelRail, curriculumChooser, chosenLevelNote, SHORT } from './curriculum-picker.js';
 import {ANNALS,annalsFor,annalsMarkup,bindAnnals} from './annals-bank.js';
+import { practicable, mountBankPractice } from './practice/bank-practice.js';
+import * as reviewStore from './review-state.js';
 
 const P = (fr, en) => [fr, en];
 const E = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,12 +38,14 @@ function exerciseCard(e, k, seed, t) {
   ${parts.length ? `<ol class="bank-parts">${parts.map((p) => `<li><div class="bank-q">${H(p.q)}</div>${p.hint ? `<details class="bank-hint"><summary>${t(P('Indice', 'Hint'))}</summary><div>${H(p.hint)}</div></details>` : ''}<details class="bank-sol"><summary>${t(P('Correction', 'Solution'))}</summary><div>${H(p.a)}</div></details></li>`).join('')}</ol>` : ''}
   ${body.solution ? `<details class="bank-sol"><summary>${t(P('Correction', 'Solution'))}</summary><div>${H(body.solution)}</div></details>` : ''}</article>`;
 }
+let quickList = [];   // the instances of the series last drawn, mounted as practice forms by `mountQuick`
 function quickSeries(chapter, seed, t) {
   const gens = generatorsOf(chapter);
   if (!gens.length) return '';
   const r = rng(`${seed}|quick|${chapter}`), items = [];
   for (let i = 0; i < 8; i++) { const g = gens[i % gens.length], level = 1 + Math.floor((i * 3) / 8); items.push(instance(g, level, `${seed}-${i}-${r.int(1, 1e6)}`)); }
-  return `<section class="bank-quick" aria-labelledby="bank-quick-title"><div class="bank-section-head"><h2 id="bank-quick-title">${t(P('Entraînement express', 'Quick practice'))}</h2><button type="button" class="bank-renew" data-quick>${icon('arrows-clockwise', 16)}${t(P('Nouvelle série', 'New series'))}</button></div><p class="group-note">${t(P('Huit questions courtes, de la routine à l’exigeant. Les nombres changent à chaque série.', 'Eight short questions, from routine to demanding. The numbers change with every series.'))}</p><ol class="bank-quick-list">${items.map((x) => `<li><div class="bank-q">${H(x.q)}</div><details class="bank-sol"><summary>${t(P('Réponse', 'Answer'))}</summary><div>${H(x.a)}${x.s ? `<p>${H(x.s)}</p>` : ''}</div></details></li>`).join('')}</ol></section>`;
+  quickList = items;
+  return `<section class="bank-quick" aria-labelledby="bank-quick-title"><div class="bank-section-head"><h2 id="bank-quick-title">${t(P('Entraînement express', 'Quick practice'))}</h2><button type="button" class="bank-renew" data-quick>${icon('arrows-clockwise', 16)}${t(P('Nouvelle série', 'New series'))}</button></div><p class="group-note">${t(P('Huit questions courtes, de la routine à l’exigeant. Les nombres changent à chaque série.', 'Eight short questions, from routine to demanding. The numbers change with every series.'))}</p><ol class="bank-quick-list">${items.map((x, i) => `<li>${practicable(x) ? `<div class="bank-practice" data-pq="${i}"></div>` : `<div class="bank-q">${H(x.q)}</div>`}<details class="bank-sol"><summary>${t(P('Réponse', 'Answer'))}</summary><div>${H(x.a)}${x.s ? `<p>${H(x.s)}</p>` : ''}</div></details></li>`).join('')}</ol></section>`;
 }
 // Levels grouped by curriculum (curriculum-picker.js); the count is the number of worked exercises.
 const pickFor = (course) => (id, label) => `<li><a class="pw-pick" href="#bank/${id}" ${id === course ? 'aria-current="page" aria-pressed="true"' : 'aria-pressed="false"'}><span>${E(label)}</span><small>${chaptersOf(id).reduce((a, ch) => a + bankCount(ch.id), 0)}</small></a></li>`;
@@ -53,6 +57,15 @@ function rail(course, t) {
 }
 function chapterIndex(course, t) {
   return `<div class="res-head"><h2>${E(t(primaryCourses.find((c) => c.id === course).title))}</h2><span class="pw-count">${t(P('Choisis un chapitre', 'Pick a chapter'))}</span></div><ol class="bank-chapters">${chaptersOf(course).map((c) => { const n = bankCount(c.id), g = generatorsOf(c.id).length, a = annalsFor(c.id).length; return `<li><a href="#bank/${course}/${c.id}"><span class="bank-ch-no">${String(c.number).padStart(2, '0')}</span><span class="bank-ch-title">${E(t(c.title))}</span><span class="bank-ch-meta">${n} ${t(n > 1 ? P('exercices corrigés', 'worked exercises') : P('exercice corrigé', 'worked exercise'))}${g ? ` · ${t(P('entraînement express', 'quick practice'))}` : ''}${a ? ` · ${a} ${t(P('exercices d’annales', 'past-paper exercises'))}` : ''}</span><span class="chapter-row-arrow" aria-hidden="true">→</span></a></li>`; }).join('')}</ol>`;
+}
+// Answer on the page: each generated question the converter can grade gets a practice form in place of its plain statement
+// (the folded answer stays as it was). The first item of a series records into Réviser for an enrolled objective.
+function mountQuick(host, lang, seed) {
+  if (!host) return;
+  host.querySelectorAll('[data-pq]').forEach((slot) => {
+    const inst = quickList[Number(slot.dataset.pq)];
+    if (inst) mountBankPractice(slot, inst, { lang, typeset, store: reviewStore, seed: `${seed}-${slot.dataset.pq}` });
+  });
 }
 function chapterView(course, chapter, seed, t) {
   const c = resourceCatalog.chapters.find((x) => x.id === chapter), list = exercisesOf(chapter), chapters = chaptersOf(course), i = chapters.findIndex((x) => x.id === chapter);
@@ -81,6 +94,8 @@ export function bindBank(root, t, course, chapter, exercise) {
   if (course) try { rememberCourse(course); } catch { /* storage blocked */ }
   const typeset_ = typeset(panel);
   if (!chapter) return stopAnnals;
+  const lang = t(P('fr', 'en'));
+  mountQuick(panel.querySelector('#bank-quick'), lang, 'bank-q1');
   // A direct link to one exercise (#bank/<course>/<chapter>/<id>): bring it into view and focus its heading once the page has
   // settled (app.js resets the scroll and focus after rendering; MathJax changes the heights). No level filter hides it on arrival.
   let stopJump = () => {};
@@ -104,7 +119,7 @@ export function bindBank(root, t, course, chapter, exercise) {
       const tmp = document.createElement('div'); tmp.innerHTML = exerciseCard(ex, k, `bank-${Date.now()}`, t);
       const fresh = tmp.firstElementChild; card.replaceWith(fresh); typeset(fresh); fresh.querySelector('[data-renew]')?.focus();
     } else if (e.target.closest('[data-quick]')) {
-      const host = panel.querySelector('#bank-quick'); host.innerHTML = quickSeries(chapter, `bank-q${++quick}`, t); typeset(host); host.querySelector('[data-quick]')?.focus();
+      const host = panel.querySelector('#bank-quick'); host.innerHTML = quickSeries(chapter, `bank-q${++quick}`, t); typeset(host); mountQuick(host, lang, `bank-q${quick}`); host.querySelector('[data-quick]')?.focus();
     } else if (lf) {
       const l = Number(lf.dataset.levelFilter);
       panel.querySelectorAll('[data-level-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === lf)));
