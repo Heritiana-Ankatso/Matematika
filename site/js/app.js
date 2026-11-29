@@ -412,6 +412,7 @@ function draw(serial) {
   }
   if (page === "gallery" && r.id) bindGallery();
   if (page === "stories" && r.id) stopViews.push(mountReadFigure($("#main")));
+  if ((page === "gallery" && r.id) || experiment) stopViews.push(mountPracticeSlot($("#main"), experiment ? { lab: experiment.id } : { gallery: r.id }));
   if (page === "chapter" || (page === "gallery" && r.id) || experiment) stopViews.push(mountRelated($("#main"), page === "chapter" ? "#chapter/" + r.id : page === "gallery" ? "#gallery/" + r.id : "#lab/" + experiment.id));
   if (page === "lab" && !experiment) bindLabIndex($("#main"), pair);
   if (page === "challenges") stopChapter = bindChallenges();
@@ -506,6 +507,18 @@ function mountReadFigure(main) {
   import("./lift-mission.js").then((m) => { if (!gone) lift = m.liftMission(host, main.querySelector("[data-mission-slot]")); }).catch(() => {});
   import("./lab-objects.js").then((m) => { if (!gone && host.isConnected) stop = m.mountObject(host.dataset.readObject, host, { lang, reduced: reducedMotion }) || (() => {}); }).catch(() => { host.closest(".read-figure")?.remove(); });
   return () => { gone = true; stop(); lift(); };
+}
+// The "S'entraîner" section of an experiment or an exhibit (practice/page-practice.js): a placeholder before the related box,
+// filled by a dynamic import only when it nears the viewport; no item, no section.
+function mountPracticeSlot(main, key) {
+  if (!main) return () => {};
+  main.insertAdjacentHTML("beforeend", '<div class="practice-slot" data-practice-slot></div>');
+  const slot = main.querySelector("[data-practice-slot]");
+  let gone = false;
+  const stop = whenNearEnd(main, slot, () => {
+    import("./practice/page-practice.js").then((m) => { if (!gone && slot.isConnected) m.fillPracticeSlot(slot, { key, lang }); }).catch(() => { slot.remove(); });
+  });
+  return () => { gone = true; stop(); };
 }
 // The "related resources" box: a placeholder at the end of the page, filled by related-box.js (which carries the whole index)
 // only when it comes near the viewport.

@@ -7,7 +7,13 @@ Same files and tests as there (`site/js/practice/convert.js`, `bank-practice.js`
 tests `practice-convert`, `practice-bank-pages`, `practice-adversarial-b2`, `practice-errors`, `practice-challenges`), adapted:
 `bank-page.js` here has the curriculum picker and imports `typeset` from `mathjax.js`; the conversion rubric test runs over this
 bank's generators too (Malagasy and other curricula included), nothing to list beyond the skips counted by reason in the test.
-Batch 4 needs: see HANDOFF.md of Maths-explorer ("Batch 4 needs").
+**Batch 4 ported (29 November 2026).** Laboratory and gallery items, kind `construct` (12 checkers with `verify`, `degenerate` and `traps`),
+"S'entraîner" under `#lab/<id>` and `#gallery/<id>`: same files and tests as Maths-explorer ("Batch 4 outcome" in its HANDOFF.md;
+`site/js/practice/construct.js`, `lab-construct.js`, `lab-practice.js`, `page-practice.js`, tests `practice-construct`, `practice-lab`,
+`practice-lab-pages`, `practice-adversarial-b4`). Adapted: the hook in `app.js` uses this repository's `whenNearEnd`; loading budgets respected
+(dynamic import). Matematika-only experiments (shuffles, rubik, similitude, groups, logic, function symmetry) and the Malagasy and international
+curricula have no item yet.
+Batch 5 needs: see HANDOFF.md of Maths-explorer ("Batch 5 needs": content by level, Seconde first).
 
 ## Algèbre 1: group theory complement and QCM (28 November 2026, owner request)
 

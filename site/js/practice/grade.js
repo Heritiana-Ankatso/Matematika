@@ -19,11 +19,16 @@
 //   interval    answer written ]-inf;-9/2[ or [1;3]U]5;+inf[ (or vide, or R): a union of intervals, compared as a set of reals
 //   order       items [{id, text}] in the right order, constraints? [[before, after]]
 //   match       pairs [{id, left, right}]        one right-hand text per left-hand text
+//   construct   construct, given {A: [x, y]}, ask [ids], tol, params?   a geometric construction (checkers in construct.js):
+//               the answer {M: '3 ; 4'} (or one string for one point): "x ; y", "(x ; y)", decimal comma or point, a/b;
+//               accepted when within tol of a valid answer, recomputed by the checker's second method (verify)
 // RESULT  { ok, counts, error?, note?, answerText }
 //   counts false: the answer could not be read, or is right but not in the asked form: not an attempt.
 
-const KINDS = ['choice', 'multi', 'number', 'numbers', 'interval', 'expression', 'order', 'match'];
-const NEEDS_FORMAT = ['number', 'numbers', 'interval', 'expression', 'order', 'match'];
+import { CONSTRUCTIONS, pointText } from './construct.js';
+
+const KINDS = ['choice', 'multi', 'number', 'numbers', 'interval', 'expression', 'order', 'match', 'construct'];
+const NEEDS_FORMAT = ['number', 'numbers', 'interval', 'expression', 'order', 'match', 'construct'];
 const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
 export const KINDS_LIST = KINDS.slice();
 
@@ -60,6 +65,9 @@ const MSG = {
   infClosed: { fr: 'Le crochet est toujours ouvert du côté de ∞.', en: 'The bracket is always open on the ∞ side.' },
   brackets: { fr: 'Vérifie les crochets : la borne est-elle incluse ou exclue ?', en: 'Check the brackets: is the endpoint included or excluded?' },
   notFull: { fr: 'C’est équivalent, mais pas entièrement factorisé : un facteur peut encore se factoriser.', en: 'That is equivalent, but not fully factored: a factor can still be factored.' },
+  pointMissing: { fr: 'Donne les coordonnées de ', en: 'Give the coordinates of ' },
+  badPoint: { fr: 'Point illisible : écris ses deux coordonnées séparées par un point-virgule, par exemple 3 ; -1,5.', en: 'Unreadable point: write its two coordinates separated by a semicolon, for example 3 ; -1.5.' },
+  farPoint: { fr: 'Coordonnée beaucoup trop grande : le point cherché est près des points donnés, vérifie ton calcul.', en: 'Coordinate far too large: the point sought is near the given points, check your calculation.' },
   notReduced: { fr: 'C’est équivalent, mais pas réduit : regroupe les termes semblables et calcule les produits de nombres.', en: 'That is equivalent but not reduced: collect like terms and compute products of numbers.' },
 };
 export const msg = (key, lang = 'fr') => (MSG[key] || {})[lang] ?? (MSG[key] || {}).fr ?? key;
@@ -534,6 +542,115 @@ function gradeExpression(item, given, lang) {
   return { ok, counts: true, answerText };
 }
 
+// ------------------------------------------------------------------ constructions
+const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const ratFloat = (r) => Number(r.n) / Number(r.d);
+/** An author-written decimal: a string, or a number (0.5 is read through its shortest spelling). */
+const exactDec = (v) => exactOf(typeof v === 'number' ? String(v) : v);
+/** One typed point "x ; y", "(x ; y)", "M = (x ; y)" or "M(x ; y)": [x, y] as numbers; throws a message key. */
+function readPoint(raw, label, lang) {
+  let s = normText(raw).replace(/\{,\}/g, ',');
+  s = s.replace(new RegExp(`^${escRe(label)}\\s*(?:[=:]\\s*)?(?=\\()|^${escRe(label)}\\s*[=:]\\s*`), '');
+  const m = s.match(/^\(\s*(.*?)\s*\)$/);
+  if (m) s = m[1];
+  const parts = s.split(';');
+  if (parts.length !== 2 || /[()]/.test(s)) throw new Error('badPoint');
+  return parts.map((x) => {
+    let v;
+    // read as in French whatever the language: "0,125" is the decimal 0.125 (the format line allows a decimal comma), never
+    // the English thousands grouping 125
+    try { v = ratFloat(parseBody(x.trim(), 'fr').value); } catch (e) { throw new Error(e.message === 'zeroDen' ? 'zeroDen' : 'badPoint'); }
+    if (!Number.isFinite(v) || Math.abs(v) > 1e6) throw new Error('farPoint');
+    return v;
+  });
+}
+const pointsFloat = (given) => Object.fromEntries(Object.entries(given || {}).map(([k, v]) => [k, Array.isArray(v) && v.length === 2 ? v.map((x) => ratFloat(exactDec(x))) : null]));
+/** The expected answer of a construction item, written for the correction (rounded to 4 decimals, ≈ when rounded). */
+function constructAnswerText(item, lang) {
+  const C = CONSTRUCTIONS[item.construct], ask = item.ask || C.asks, all = C.solveAll(pointsFloat(item.given), item.params);
+  const one = (s) => ask.map((k) => pointText(k, s[k], lang)).join(C.unordered ? (lang === 'en' ? ' and ' : ' et ') : ', ');
+  return all.map(one).join(lang === 'en' ? ' or ' : ' ou ') + (C.unordered ? (lang === 'en' ? ' (in either order)' : ' (dans n’importe quel ordre)') : '');
+}
+function gradeConstruct(item, given, lang) {
+  const C = CONSTRUCTIONS[item.construct], ask = item.ask || C.asks, answerText = constructAnswerText(item, lang);
+  const map = typeof given === 'string' ? (ask.length === 1 ? { [ask[0]]: given } : {}) : Array.isArray(given) ? Object.fromEntries(ask.map((k, i) => [k, given[i]])) : given && typeof given === 'object' ? given : {};
+  if (typeof given === 'string' && ask.length > 1 && given.trim()) return { ...fail(lang, 'count'), answerText };
+  const filled = (k) => Object.prototype.hasOwnProperty.call(map, k) && String(map[k] ?? '').trim() !== '';
+  if (Object.keys(map).some((k) => !ask.includes(k) && filled(k))) return { ...fail(lang, 'count'), answerText };
+  const missing = ask.filter((k) => !filled(k));
+  if (missing.length) return { ...fail(lang, missing.length === ask.length && ask.length === 1 ? 'empty' : 'pointMissing', missing.length === ask.length && ask.length === 1 ? '' : missing.join(', ') + '.'), answerText };
+  const pts = {};
+  for (const k of ask) {
+    try { pts[k] = readPoint(map[k], k, lang); } catch (e) { return { ...fail(lang, MSG[e.message] ? e.message : 'badPoint'), answerText, error: `${k}${lang === 'en' ? ':' : ' :'} ${msg(MSG[e.message] ? e.message : 'badPoint', lang)}` }; }
+  }
+  const v = C.verify(pointsFloat(item.given), item.params, pts, ratFloat(exactDec(item.tol)));
+  const res = { ok: v.ok, counts: true, answerText };
+  if (!v.ok && v.reasons.length) res.note = v.reasons.map((r) => tx(r, lang)).join(' ');
+  return res;
+}
+const isDecimal3 = (v) => { if (typeof v !== 'number' && typeof v !== 'string') return false; const r = exactDec(v); return 1000n % r.d === 0n; };
+function validateConstruct(item, e) {
+  const C = CONSTRUCTIONS[item.construct];
+  if (!C) { e.push('unknown construction'); return; }
+  const g = item.given;
+  if (!g || typeof g !== 'object' || Array.isArray(g)) { e.push('no given points'); return; }
+  for (const k of C.given) {
+    const p = g[k];
+    if (!Object.prototype.hasOwnProperty.call(g, k) || !Array.isArray(p) || p.length !== 2 || !p.every(isDecimal3)) e.push(`given ${k}: two decimals with at most 3 places`);
+  }
+  for (const k of Object.keys(g)) if (!C.given.includes(k)) e.push(`given ${k}: not a point of this construction`);
+  for (const k of C.params) { if (!item.params || !Object.prototype.hasOwnProperty.call(item.params, k) || item.params[k] == null) e.push(`param ${k} missing`); else exactDec(item.params[k]); }
+  if (item.params != null && (typeof item.params !== 'object' || Array.isArray(item.params) || Object.keys(item.params).some((k) => !C.params.includes(k)))) e.push('params: only ' + (C.params.join(', ') || 'none'));
+  const ask = item.ask;
+  if (!Array.isArray(ask) || !ask.length || new Set(ask).size !== ask.length || ask.some((k) => !C.asks.includes(k))) e.push('ask: a subset of ' + C.asks.join(', '));
+  else if (C.unordered && ask.length !== C.asks.length) e.push('ask: an unordered construction asks every point');
+  let tol;
+  try { tol = exactDec(item.tol); } catch { e.push('tol unreadable'); return; }
+  if (tol.n <= 0n || 1000000n % tol.d !== 0n || ratFloat(tol) > 0.1) e.push('tol: a positive exact decimal, at most 0.1');
+  if (e.length) return;
+  const pts = pointsFloat(g), t = ratFloat(tol), bad = C.degenerate(pts, item.params);
+  if (bad) { e.push('degenerate: ' + bad.en); return; }
+  const sol = C.solve(pts, item.params), answer = Object.fromEntries(ask.map((k) => [k, sol[k]]));
+  if (!C.verify(pts, item.params, answer, t / 10).ok) e.push('the solved answer fails its own verification');
+  // a typical wrong answer (the centroid for the incentre, the ratio 1/k...) must not pass: farther than 2 tol from the answer
+  for (const trap of C.traps(pts, item.params)) {
+    if (!ask.includes(trap.k)) continue;
+    if (C.solveAll(pts, item.params).some((s) => Math.hypot(s[trap.k][0] - trap.p[0], s[trap.k][1] - trap.p[1]) <= 2 * t)) { e.push(`ill-conditioned: a typical wrong answer for ${trap.k} is within 2 tol of the answer`); return; }
+  }
+  for (const k of ask) for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4, moved = { ...answer, [k]: [sol[k][0] + 3 * t * Math.cos(a), sol[k][1] + 3 * t * Math.sin(a)] };
+    if (C.verify(pts, item.params, moved, t).ok) { e.push(`ill-conditioned: ${k} moved by 3 tol is accepted`); return; }
+  }
+}
+/** Every spelling of an exact decimal coordinate in a statement: 3,5 or 3.5 or 3{,}5, minus sign - or −; not inside a longer number. */
+function coordinateTold(v, text) {
+  const r = exactDec(v), neg = r.n < 0n, a = babs(r.n);
+  let k = 0; while ((10n ** big(k)) % r.d !== 0n) k++;
+  const digits = String(a * 10n ** big(k) / r.d).padStart(k + 1, '0'), int = k ? digits.slice(0, -k) : digits, frac = k ? digits.slice(-k).replace(/0+$/, '') : '';
+  const body = frac ? `${int}[.,]${frac}0*(?!\\d)` : `${int}(?![\\d]|[.,]\\d)`;
+  const sign = neg ? '(?<![\\d.,])[-−]\\s?' : '(?<![\\d.,]|[-−]\\s?)';
+  return new RegExp(sign + body).test(text.replace(/\{,\}/g, ','));
+}
+const TOL_WORDS = /près|tol[ée]rance|within|accuracy|distance|arrondi|precision|précision/i;
+const FRAME_WORDS = { fr: /rep[èe]re\s+orthonorm/i, en: /orthonormal\s+(?:frame|basis|coordinate)/i };
+function constructClarity(item, out) {
+  const langs = typeof item.stem === 'object' ? ['fr', 'en'] : ['fr'];
+  for (const l of langs) {
+    const stem = tx(item.stem, l), data = (Array.isArray(item.data) ? item.data : []).map((d) => tx(d, l)).join(' ');
+    const told = `${stem} ${tx(item.format, l)}`;
+    let tolValueTold = false;
+    try { tolValueTold = coordinateTold(item.tol, told) || normText(told).includes(normText(String(item.tol))); } catch { tolValueTold = false; }
+    if (!TOL_WORDS.test(told) || !tolValueTold) out.push('tolerance-not-told');
+    if (!FRAME_WORDS[l].test(stem) && !(langs.length === 1 && FRAME_WORDS.en.test(stem))) out.push('frame-not-named');
+    const where = `${stem} ${data}`;
+    try {
+      const coords = Object.values(item.given || {}).flat();
+      if (coords.some((v) => !coordinateTold(v, where))) out.push('data-not-told');
+      if (Object.values(item.params || {}).some((v) => !normText(where).replace(/\s+/g, '').replace(/\{,\}/g, ',').includes(normText(String(v)).replace(/\s+/g, '').replace(l === 'en' ? ',' : '.', l === 'en' ? '.' : ',')))) out.push('param-not-told');
+    } catch { out.push('data-not-told'); }
+  }
+}
+
 // ------------------------------------------------------------------ choice, multi, order, match
 function gradeChoice(item, given, lang) {
   const right = item.choices.filter((c) => c.ok), answerText = right.map((c) => tx(c.text, lang)).join(' ; ');
@@ -573,7 +690,8 @@ function gradeMatch(item, given, lang) {
   return res;
 }
 
-/** Grade one answer. `given`: a string (number, numbers, expression), an id (choice), ids (multi, order), {leftId: rightId} (match). */
+/** Grade one answer. `given`: a string (number, numbers, expression), an id (choice), ids (multi, order), {leftId: rightId} (match),
+ *  {pointId: 'x ; y'} (construct; one string for one point). */
 export function grade(item, given, lang = 'fr') {
   switch (item.kind) {
     case 'number': return gradeNumber(item, given, lang);
@@ -583,6 +701,7 @@ export function grade(item, given, lang = 'fr') {
     case 'choice': case 'multi': return gradeChoice(item, given, lang);
     case 'order': return gradeOrder(item, given, lang);
     case 'match': return gradeMatch(item, given, lang);
+    case 'construct': return gradeConstruct(item, given, lang);
     default: throw new Error('unknown kind ' + item.kind);
   }
 }
@@ -644,6 +763,8 @@ export function validateItem(item) {
         const left = new Set(ids), before = (x) => cons.filter(([, b]) => b === x).map(([a]) => a);
         for (let n = 0; n <= ids.size && left.size; n++) { const free = [...left].filter((x) => before(x).every((a) => !left.has(a))); if (!free.length) { e.push('constraint cycle'); break; } free.forEach((x) => left.delete(x)); }
       }
+    } else if (item.kind === 'construct') {
+      validateConstruct(item, e);
     } else if (item.kind === 'match') {
       const p = item.pairs;
       if (!Array.isArray(p) || p.length < 3) e.push('match needs at least three pairs');
@@ -678,6 +799,7 @@ export function clarityIssues(item) {
     const esc = (u) => String(u).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     if (item.unit && texts.some((t) => !new RegExp(`(^|[^A-Za-zµ°])${esc(item.unit)}($|[^A-Za-z0-9²³])`, 'i').test(t))) out.push('unit-not-told');
   }
+  if (item.kind === 'construct') constructClarity(item, out);
   return out;
 }
 

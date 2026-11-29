@@ -4,7 +4,7 @@
 // opts: { lang: 'fr'|'en', seed, typeset(el), onResult({item,result,attempt,given}), store, now(),
 //         renew() }   renew: when given, "Nouvelles valeurs" replaces the form by the item it returns (the bank draws new numbers);
 //                    the renewed item is a new mount that never records into Réviser (only the first item of a series does)
-// Controls: radios, checkboxes, text fields, selects and move buttons: all reachable and usable with the keyboard.
+// Controls: radios, checkboxes, text fields (one per point for a construction), selects and move buttons: all reachable and usable with the keyboard.
 import { grade, tx, msg } from './grade.js';
 import { rng } from '../exercises/engine.js';
 import { recordFirstAttempt } from './review-link.js';
@@ -61,6 +61,17 @@ export function mountPractice(root, item, opts = {}) {
       if (fmt) inp.setAttribute('aria-describedby', format.id);
       if (item.unit) wrap.append(inp, el(doc, 'span', 'pq-unit', item.unit)); else wrap.appendChild(inp);
       return { node: wrap, read: () => inp.value, lock: (on) => { inp.readOnly = on; }, focus: () => inp.focus(), clear: () => { inp.value = ''; inp.removeAttribute('aria-invalid'); }, input: inp };
+    }
+    if (k === 'construct') {
+      const box = el(doc, 'div', 'pq-construct'), inputs = {};
+      item.ask.forEach((id, i) => {
+        const row = el(doc, 'div', 'pq-construct-row'), lab = el(doc, 'label', '', L(`Point ${id}, écrit x ; y`, `Point ${id}, written x ; y`)), inp = doc.createElement('input');
+        inp.type = 'text'; inp.id = `${uid}-k${i}`; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'none'); inp.inputMode = 'text';
+        inp.placeholder = 'x ; y'; if (fmt) inp.setAttribute('aria-describedby', format.id);
+        lab.htmlFor = inp.id; inputs[id] = inp; row.append(lab, inp); box.appendChild(row);
+      });
+      const all = Object.values(inputs);
+      return { node: box, read: () => Object.fromEntries(Object.entries(inputs).map(([id, x]) => [id, x.value])), lock: (on) => all.forEach((x) => { x.readOnly = on; }), focus: () => all[0].focus(), clear: () => all.forEach((x) => { x.value = ''; x.removeAttribute('aria-invalid'); }), input: all[0] };
     }
     if (k === 'order') {
       const sol = item.items;
