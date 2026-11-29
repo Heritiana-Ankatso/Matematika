@@ -8,6 +8,8 @@ import { html, esc, starterHtml, starterTex, projectionHtml } from './exercises/
 import { autoDefaults } from './classroom-context.js';
 import { P, contextNote, bindContextNote, loadSettings, saveSettings, typeset, download, printMarkup, stamp, classOptions, chapterChips, domainChips, levelChips, competencyChips, checked } from './exercises/ui-kit.js';
 import { fullscreenButton } from './visual-lessons.js';
+import { practicable, mountBankPractice } from './practice/bank-practice.js';
+import * as reviewStore from './review-state.js';
 
 const KEY = 'maths-explorer-automatismes-v1';
 const DEFAULTS = { cls: '', chapters: [], domains: [], levels: [1, 2], competencies: [], count: 10, minutes: 5, order: 'progressive', fast: true, qcm: false, seed: '' };
@@ -141,11 +143,21 @@ export function bindAutomatismes(root, t, { chapterTitle = (id) => id, launch = 
     const sum = $('#gen-summary');
     sum.textContent = doc.empty ? '' : `${doc.items.length} ${t(P('questions', 'questions'))} · ${doc.minutes} min · ${doc.secondsPerItem} s ${t(P('par question', 'per question'))}`;
     const list = $('#gen-list');
-    list.innerHTML = doc.items.map((it) => `<li><div>${html(it.q)}${starterFigureHtml(it.figure)}</div><div class="gen-answer"><span class="muted">${t(P('Réponse', 'Answer'))} :</span> ${html(it.a)}${it.s ? ` <em class="muted">${html(it.s)}</em>` : ''} <small class="gen-comp">${esc(compLabel(it))}</small></div></li>`).join('');
+    list.innerHTML = doc.items.map((it, k) => `<li><div>${html(it.q)}${starterFigureHtml(it.figure)}</div><div class="gen-answer"><span class="muted">${t(P('Réponse', 'Answer'))} :</span> ${html(it.a)}${it.s ? ` <em class="muted">${html(it.s)}</em>` : ''} <small class="gen-comp">${esc(compLabel(it))}</small></div>${practicable(it) ? `<details class="gen-practice" data-pi="${k}"><summary>${t(P('Répondre en ligne', 'Answer online'))}</summary><div class="gen-practice-host"></div></details>` : ''}</li>`).join('');
     typeset(list);
     drawStage();
     return o;
   }
+
+  // Answer on the page: the form of an item is mounted the first time its disclosure opens (the printed and projected
+  // outputs are built from the document, never from this list).
+  $('#gen-list').addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!d.matches?.('[data-pi]') || !d.open || d.dataset.mounted) return;
+    d.dataset.mounted = '1';
+    const it = doc?.items[Number(d.dataset.pi)];
+    if (it) mountBankPractice(d.querySelector('.gen-practice-host'), it, { lang: t(P('fr', 'en')), typeset, store: reviewStore, seed: `${doc.seed}-${d.dataset.pi}` });
+  }, true);
 
   form.addEventListener('change', (e) => {
     if (e.target.name === 'cls') { s.chapters = []; s.domains = []; drawChips(e.target.value); }

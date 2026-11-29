@@ -1,7 +1,9 @@
 // Practice items on the page. `mountPractice(root, item, opts)` draws one item as a form: the whole statement as text,
 // how to write the answer, the controls of its kind, "Vérifier", and a status region that says the result in words
 // (never by colour alone). Text goes in with textContent only (formulas \( \) are typeset afterwards by `opts.typeset`).
-// opts: { lang: 'fr'|'en', seed, typeset(el), onResult({item,result,attempt,given}), store, now() }
+// opts: { lang: 'fr'|'en', seed, typeset(el), onResult({item,result,attempt,given}), store, now(),
+//         renew() }   renew: when given, "Nouvelles valeurs" replaces the form by the item it returns (the bank draws new numbers);
+//                    the renewed item is a new mount that never records into Réviser (only the first item of a series does)
 // Controls: radios, checkboxes, text fields, selects and move buttons: all reachable and usable with the keyboard.
 import { grade, tx, msg } from './grade.js';
 import { rng } from '../exercises/engine.js';
@@ -52,7 +54,7 @@ export function mountPractice(root, item, opts = {}) {
       return { node: box, read: () => { const v = inputs.filter((x) => x.checked).map((x) => x.value); return k === 'choice' ? v[0] : v; },
         lock: (on) => inputs.forEach((x) => { x.disabled = on; }), focus: () => inputs[0] && inputs[0].focus(), clear: () => inputs.forEach((x) => { x.checked = false; }) };
     }
-    if (k === 'number' || k === 'numbers' || k === 'expression') {
+    if (k === 'number' || k === 'numbers' || k === 'interval' || k === 'expression') {
       const wrap = el(doc, 'div', 'pq-field'), inp = doc.createElement('input');
       inp.type = 'text'; inp.id = `${uid}-in`; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'none');
       inp.setAttribute('aria-label', L('Ta réponse', 'Your answer'));
@@ -100,7 +102,7 @@ export function mountPractice(root, item, opts = {}) {
   set.appendChild(control.node);
   const actions = el(doc, 'div', 'pq-actions');
   const check = el(doc, 'button', 'pq-check', L('Vérifier', 'Check')); check.type = 'submit';
-  const retry = el(doc, 'button', 'pq-retry', L('Réessayer', 'Try again')); retry.type = 'button'; retry.hidden = true;
+  const retry = el(doc, 'button', 'pq-retry', opts.renew ? L('Nouvelles valeurs', 'New values') : L('Réessayer', 'Try again')); retry.type = 'button'; retry.hidden = true;
   const show = el(doc, 'button', 'pq-show', L('Voir la correction', 'Show the solution')); show.type = 'button'; show.hidden = true;
   actions.append(check, retry, show);
   set.appendChild(actions);
@@ -142,6 +144,17 @@ export function mountPractice(root, item, opts = {}) {
     if (opts.onResult) opts.onResult({ item, result, attempt, given });
   });
   retry.addEventListener('click', () => {
+    if (opts.renew) {
+      const next = opts.renew(item);
+      if (next) {
+        const again = mountPractice(root, next, { ...opts, store: undefined });
+        form.remove();
+        api.form = again.form; api.destroy = again.destroy; api.attempts = again.attempts;
+        const first = again.form.querySelector('input:not([type="hidden"]), select, button:not(:disabled)');
+        if (first) first.focus();
+        return;
+      }
+    }
     locked = false; shownAnswer = false; control.lock(false); control.clear();
     check.hidden = false; retry.hidden = true; show.hidden = true; out.textContent = ''; delete out.dataset.state;
     control.focus();
@@ -153,7 +166,8 @@ export function mountPractice(root, item, opts = {}) {
     out.append(p, el(doc, 'p', 'pq-line', tx(item.expl, lang)));
     typeset(out);
   });
-  return { destroy() { form.remove(); }, form, attempts: () => attempt };
+  const api = { destroy() { form.remove(); }, form, attempts: () => attempt };
+  return api;
 }
 
 export { msg };

@@ -10,16 +10,20 @@
 //   choice      choices [{id, text, ok, why?}]  exactly one ok
 //   multi       choices                          at least one ok and at least one not ok; exact set required
 //   number      answer, tol?, unit?, reduced?    exact rational arithmetic (BigInt); decimal comma or point, a/b, 1 234
-//   numbers     answer [..], tol?                several numbers, written separated by ; (or "et" / "and"), any order
+//   numbers     answer [..], tol?                several numbers, written separated by ; (or "et", "ou", "and", "or"), any order;
+//                                                S = {..} and x = .. are read as the bare list
 //   expression  answer, vars?, form?, unsimplified?   equal as functions at fixed points, never a text comparison;
-//               form 'expanded' | 'factored' also checks the shape of what was typed; unsimplified lists refused spellings
+//               form 'expanded' | 'factored' also checks the shape of what was typed; reduced: true also refuses like terms
+//               left apart (x+x, 2x+3x, 2*3x), a quotient left uncomputed (6x/2, 14/4) and x^0, x^1; full: true refuses a factor that
+//               can still be factored (2(3x+6), x(x+x^2), 4(16x^2-9): a factor of degree 2 with real roots or of degree 3); unsimplified lists refused spellings
+//   interval    answer written ]-inf;-9/2[ or [1;3]U]5;+inf[ (or vide, or R): a union of intervals, compared as a set of reals
 //   order       items [{id, text}] in the right order, constraints? [[before, after]]
 //   match       pairs [{id, left, right}]        one right-hand text per left-hand text
 // RESULT  { ok, counts, error?, note?, answerText }
 //   counts false: the answer could not be read, or is right but not in the asked form: not an attempt.
 
-const KINDS = ['choice', 'multi', 'number', 'numbers', 'expression', 'order', 'match'];
-const NEEDS_FORMAT = ['number', 'numbers', 'expression', 'order', 'match'];
+const KINDS = ['choice', 'multi', 'number', 'numbers', 'interval', 'expression', 'order', 'match'];
+const NEEDS_FORMAT = ['number', 'numbers', 'interval', 'expression', 'order', 'match'];
 const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
 export const KINDS_LIST = KINDS.slice();
 
@@ -39,6 +43,7 @@ const MSG = {
   once: { fr: 'Écris chaque valeur une seule fois.', en: 'Write each value once.' },
   badExpr: { fr: 'Expression illisible : ', en: 'Unreadable expression: ' },
   ambiguous: { fr: 'Ajoute des parenthèses : cette écriture avec « / » est ambiguë.', en: 'Add parentheses: this writing with “/” is ambiguous.' },
+  ambiguousPow: { fr: 'Ajoute des parenthèses autour de l’exposant : cette écriture avec « ^ » est ambiguë, par exemple 2^(3x) ou (2^3)x.', en: 'Add parentheses around the exponent: this writing with “^” is ambiguous, for example 2^(3x) or (2^3)x.' },
   unknownSymbol: { fr: 'Symbole inconnu : ', en: 'Unknown symbol: ' },
   needParen: { fr: 'Des parenthèses sont attendues après ', en: 'Parentheses are expected after ' },
   wrongForm: { fr: 'C’est équivalent, mais pas dans la forme demandée : ', en: 'That is equivalent, but not in the requested form: ' },
@@ -51,6 +56,11 @@ const MSG = {
   matchWrong: { fr: 'Certaines associations sont fausses.', en: 'Some pairs are wrong.' },
   matchMissing: { fr: 'Associe chaque élément.', en: 'Match every item.' },
   none: { fr: 'aucune', en: 'none' },
+  badInterval: { fr: 'Intervalle illisible : écris par exemple ]-∞ ; 3] ou [1 ; 2[ ∪ ]5 ; +∞[.', en: 'Unreadable interval: write for example ]-∞ ; 3] or [1 ; 2[ ∪ ]5 ; +∞[.' },
+  infClosed: { fr: 'Le crochet est toujours ouvert du côté de ∞.', en: 'The bracket is always open on the ∞ side.' },
+  brackets: { fr: 'Vérifie les crochets : la borne est-elle incluse ou exclue ?', en: 'Check the brackets: is the endpoint included or excluded?' },
+  notFull: { fr: 'C’est équivalent, mais pas entièrement factorisé : un facteur peut encore se factoriser.', en: 'That is equivalent, but not fully factored: a factor can still be factored.' },
+  notReduced: { fr: 'C’est équivalent, mais pas réduit : regroupe les termes semblables et calcule les produits de nombres.', en: 'That is equivalent but not reduced: collect like terms and compute products of numbers.' },
 };
 export const msg = (key, lang = 'fr') => (MSG[key] || {})[lang] ?? (MSG[key] || {}).fr ?? key;
 /** A text field as a string in `lang` (a plain string is the same in both). */
@@ -71,7 +81,7 @@ const normText = (s) => String(s).replace(SPACES, ' ').replace(/[−–—]/g, '
 
 /** Parse one number: integer, decimal (comma or point), fraction a/b, thousands in groups of three. Throws a message key. */
 function parseBody(raw, lang = 'fr') {
-  let s = normText(raw);
+  let s = normText(raw).replace(/^([+-])\s+(?=\d|[.,]\d)/, '$1');   // "- 3/2" is -3/2
   if (lang === 'en' && /^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');   // 1,234.5 in English
   if (!s) throw new Error('empty');
   let m = s.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
@@ -87,7 +97,7 @@ function parseBody(raw, lang = 'fr') {
 }
 const unitKey = (u) => String(u).toLowerCase().replace(/\s+/g, '').replace(/²/g, '2').replace(/³/g, '3').replace(/\./g, '');
 /** Split "12,5 cm" into the number text and the unit text. */
-const UNIT = /^[A-Za-z°µΩ%²³·/.]+[23]?(?:\s+[A-Za-z°µΩ%²³·/.]+[23]?)*$/;
+const UNIT = /^[A-Za-z°µΩ%²³·/.€$]+[23]?(?:\s+[A-Za-z°µΩ%²³·/.€$]+[23]?)*$/;
 function splitUnit(raw) {
   const s = normText(raw);
   const m = s.match(/^([+-]?[\d\s.,/]*\d[\d\s.,/]*|[+-]?[.,]\d+)\s*(.*)$/);
@@ -148,14 +158,16 @@ function gradeNumber(item, given, lang) {
   return res;
 }
 
-const SEP = /\s*;\s*|\s+(?:et|and)\s+/i;
+const SEP = /\s*;\s*|\s+(?:et|and|ou|or)\s+/i;
 function gradeNumbers(item, given, lang) {
   const exp = item.answer.map(exactOf), answerText = exp.length ? exp.map((r) => ratText(r, lang, item.unit || '')).join(' ; ') : msg('none', lang);
   const text = normText(given ?? '');
   if (!text) return { ...fail(lang, 'empty'), answerText };
   if (/^(?:s\s*=\s*)?(?:aucune?(?:\s+solution)?|no\s+solution|none|vide|∅|\{\s*\})$/i.test(text)) return { ok: exp.length === 0, counts: true, answerText };
+  // S = {2 ; 3}, x = 2 ou x = 3: the usual ways of writing a solution set are read as the bare list
+  const list = text.replace(/^s\s*=\s*/i, '').replace(/^\{\s*(.*?)\s*\}$/, '$1');
   let got;
-  try { got = text.split(SEP).filter((x) => x.trim() !== '').map((x) => readNumber(item, x, lang).value); } catch (e) {
+  try { got = list.split(SEP).filter((x) => x.trim() !== '').map((x) => readNumber(item, x.trim().replace(/^x\s*=\s*/i, ''), lang).value); } catch (e) {
     const key = MSG[e.message] ? e.message : 'unreadableNumber';
     return { ...fail(lang, key, key === 'wrongUnit' ? item.unit : ''), answerText };
   }
@@ -172,6 +184,63 @@ function gradeNumbers(item, given, lang) {
     if (got.some((g, i) => got.some((h, k) => k !== i && req(g, h)))) res.note = msg('once', lang);
     else if (got.length !== exp.length) res.note = msg('count', lang);
   }
+  return res;
+}
+
+// ------------------------------------------------------------------ intervals
+// Bounds are exact rationals or ±Infinity ({inf: -1|1}); an interval is {lo, hi, lc, hc} (closed flags).
+const isInf = (b) => b && b.inf !== undefined;
+const bcmp = (a, b) => (isInf(a) || isInf(b) ? (isInf(a) ? a.inf : 0) - (isInf(b) ? b.inf : 0) : a.n * b.d < b.n * a.d ? -1 : a.n * b.d > b.n * a.d ? 1 : 0);
+function readBound(txt) {
+  const t = normText(txt), compact = t.replace(/\s+/g, '').replace(/\\infty|∞|infini|infinity/gi, 'inf');
+  const m = compact.match(/^([+-]?)inf$/i);
+  if (m) return { inf: m[1] === '-' ? -1 : 1, unsigned: m[1] === '' };
+  return parseBody(t).value;
+}
+/** Parse a union of intervals (or "vide") into a canonical list; throws a message key. */
+function parseIntervals(raw) {
+  const s = normText(raw).replace(/\\cup/g, '∪').replace(/\s+/g, ' ');
+  if (/^(?:vide|aucune?|∅|\\varnothing|\\emptyset|empty|none)$/i.test(s)) return [];
+  if (/^(?:ℝ|R|\\mathbb\{R\}|\\R)$/.test(s)) return [{ lo: { inf: -1 }, hi: { inf: 1 }, lc: false, hc: false }];   // the whole line
+  const re = /([[\]])\s*([^;[\]]+?)\s*;\s*([^;[\]]+?)\s*([[\]])/g;
+  const parts = []; let m, last = 0, glue = true;
+  while ((m = re.exec(s))) {
+    if (!/^\s*(?:∪|U|u|\bou\b|\bor\b)?\s*$/.test(s.slice(last, m.index)) || (parts.length && !/\S/.test(s.slice(last, m.index)))) glue = false;
+    if (!parts.length && s.slice(last, m.index).trim()) glue = false;
+    let lo, hi;
+    try { lo = readBound(m[2]); hi = readBound(m[3]); } catch { throw new Error('badInterval'); }
+    const lc = m[1] === '[', hc = m[4] === ']';
+    if ((isInf(lo) && lc) || (isInf(hi) && hc)) throw new Error('infClosed');
+    if (isInf(lo) && lo.inf > 0 && lo.unsigned === false) throw new Error('badInterval');
+    if (isInf(lo) && lo.inf !== -1) throw new Error('badInterval');
+    if (isInf(hi) && hi.inf !== 1) throw new Error('badInterval');
+    const c = bcmp(lo, hi);
+    if (c > 0 || (c === 0 && !(lc && hc))) throw new Error('badInterval');
+    parts.push({ lo, hi, lc, hc }); last = m.index + m[0].length;
+  }
+  if (!parts.length || !glue || s.slice(last).trim()) throw new Error('badInterval');
+  parts.sort((a, b) => bcmp(a.lo, b.lo) || (b.lc ? 1 : 0) - (a.lc ? 1 : 0));
+  const out = [];
+  for (const p of parts) {
+    const q = out[out.length - 1];
+    const c = q ? bcmp(q.hi, p.lo) : -1;
+    if (q && (c > 0 || (c === 0 && (q.hc || p.lc)))) {            // overlap or touching without a hole
+      const h = bcmp(p.hi, q.hi);
+      if (h > 0) { q.hi = p.hi; q.hc = p.hc; } else if (h === 0) q.hc = q.hc || p.hc;
+    } else out.push({ ...p });
+  }
+  return out;
+}
+const sameIntervals = (a, b) => a.length === b.length && a.every((x, i) => bcmp(x.lo, b[i].lo) === 0 && bcmp(x.hi, b[i].hi) === 0 && x.lc === b[i].lc && x.hc === b[i].hc);
+const sameEnds = (a, b) => a.length === b.length && a.every((x, i) => bcmp(x.lo, b[i].lo) === 0 && bcmp(x.hi, b[i].hi) === 0);
+function gradeInterval(item, given, lang) {
+  const answerText = item.answerText ?? String(item.answer).replace(/\+?inf/g, '∞').replace(/-∞/g, '-∞').replace(/;/g, ' ; ').replace(/U/g, ' ∪ ');
+  if (!String(given ?? '').trim()) return { ...fail(lang, 'empty'), answerText };
+  let g;
+  try { g = parseIntervals(given); } catch (e) { return { ...fail(lang, MSG[e.message] ? e.message : 'badInterval'), answerText }; }
+  const a = parseIntervals(item.answer);
+  const ok = sameIntervals(g, a), res = { ok, counts: true, answerText };
+  if (!ok && sameEnds(g, a)) res.note = msg('brackets', lang);
   return res;
 }
 
@@ -247,9 +316,10 @@ function parseExpr(src, vars) {
   function power() {
     const first = peek(), base = atom();
     if (peek() && peek().t === '^') {
-      eat(); const node = { t: 'bin', op: '^', a: base, b: expo() };
-      // 2^3x, e^2x: the reader may mean 2^(3x): ask for parentheses (x^2y is the usual product and stays allowed)
-      if (first && first.t === 'num' && startsAtom(peek())) throw new ExprError('ambiguous');
+      eat(); const braced = peek() && peek().t === '(', node = { t: 'bin', op: '^', a: base, b: expo() };
+      // 2^3x, e^2x: the reader may mean 2^(3x): ask for parentheses (x^2y is the usual product and stays allowed;
+      // e^(x)e^2 has its exponent in parentheses and is read as a product)
+      if (first && first.t === 'num' && !braced && startsAtom(peek())) throw new ExprError('ambiguousPow');
       return node;
     }
     return base;
@@ -310,6 +380,24 @@ export function samplePoints(vars) {
   }
   return pts;
 }
+/** Value of a constant expression written in the plain syntax (NaN when unreadable): used to cross-check printed answers. */
+export function evaluate(src, vars = []) { try { return evalTree(parseExpr(src, vars), {}); } catch { return NaN; } }
+/** Value of an expression in the plain syntax at one point (NaN when unreadable or undefined there): used by the converter
+ *  to check a printed answer against the statement. */
+export function evaluateAt(src, vars, env) { const f = compile(src, vars); return f ? f(env) : NaN; }
+/** The plain-syntax expression as a function of an environment {x: ...}, or null when it cannot be read. */
+export function compile(src, vars = ['x']) { let tree; try { tree = parseExpr(src, vars); } catch { return null; } return (env) => { try { return evalTree(tree, env); } catch { return NaN; } }; }
+/** Whether t (a float, rounded to 1e-6, or an exact number written as a string such as "-1/6") lies in a union of intervals
+ *  written as an `interval` answer; null when either is unreadable. */
+export function inIntervalSet(text, t) {
+  let set, x;
+  try { set = parseIntervals(text); x = typeof t === 'string' ? parseBody(t).value : rat(big(Math.round(t * 1e6)), 1000000n); } catch { return null; }
+  return set.some((p) => { const l = bcmp(p.lo, x), h = bcmp(x, p.hi); return (l < 0 || (l === 0 && p.lc)) && (h < 0 || (h === 0 && p.hc)); });
+}
+/** The finite endpoints of a union of intervals, as exact strings a/b (for checks at the endpoints). */
+export function intervalEnds(text) {
+  try { return parseIntervals(text).flatMap((p) => [p.lo, p.hi]).filter((b) => !isInf(b)).map((r) => `${r.n}/${r.d}`); } catch { return null; }
+}
 /** How many of the sample points the reference expression is defined at (items need at least 8). */
 export function informativePoints(answer, vars = ['x']) {
   const tree = parseExpr(answer, vars);
@@ -341,6 +429,85 @@ function formOk(form, tree) {
   if (r.op === '/') return !isOne(r.b);
   return false;
 }
+
+/** Terms of a sum and, for each, its numeric factors and its letter factors (with the power): the reading behind the
+ *  `reduced` and `full` options. A power of a sum, a quotient by a letter or a nested sum is one opaque atom. */
+const termsOf = (n) => (n.t === 'bin' && (n.op === '+' || n.op === '-') ? termsOf(n.a).concat(termsOf(n.b)) : n.t === 'neg' ? termsOf(n.a) : [n]);
+const hasVar = (n) => n.t === 'var' || (n.a ? hasVar(n.a) : false) || (n.b ? hasVar(n.b) : false);
+const plainNum = (n) => (n.t === 'num' && !n.c ? n.v : n.t === 'neg' && n.a.t === 'num' && !n.a.c ? -n.a.v : null);
+function analyse(term) {
+  const nums = [], atoms = [], dens = [];
+  let odd = false;   // a writing that is never reduced: x^0, x^1, a number to a power, a quotient by a computed number
+  const walk = (n) => {
+    if (n.t === 'neg') return walk(n.a);
+    if (n.t === 'bin' && n.op === '*') { walk(n.a); walk(n.b); return; }
+    if (n.t === 'bin' && n.op === '/') {
+      walk(n.a);
+      const d = plainNum(n.b);
+      if (d !== null) dens.push(d);   // a division by a number is part of one rational coefficient
+      else if (!hasVar(n.b)) odd = true;   // x/(2*3), x/(-(1+1))
+      else atoms.push({ key: 'div:' + JSON.stringify(n.b), pow: 1 });
+      return;
+    }
+    if (n.t === 'num' && !n.c) { nums.push(n.v); return; }
+    if (n.t === 'bin' && n.op === '^' && n.b.t === 'num' && !n.b.c && Number.isInteger(n.b.v) && n.b.v >= 0) {
+      if ((n.a.t === 'num' && !n.a.c) || n.b.v <= 1) { odd = true; return; }
+      atoms.push({ key: JSON.stringify(n.a), pow: n.b.v }); return;
+    }
+    atoms.push({ key: JSON.stringify(n), pow: 1 });
+  };
+  walk(term);
+  return { nums, atoms, dens, odd };
+}
+const igcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+/** Like terms left apart: two terms with the same letters and powers, a product of several numbers, a repeated letter (x*x). */
+function reducedOk(tree) {
+  const sigs = termsOf(tree).map((t) => {
+    const { nums, atoms, dens, odd } = analyse(t), keys = atoms.map((x) => x.key);
+    if (odd || nums.length > 1 || dens.length > 1 || new Set(keys).size !== keys.length) return null;
+    if (dens.length) {   // one rational coefficient c/d: d a whole number above 1, c whole and prime to d (6x/2, 14/4, x/(-1) refused)
+      const c = nums.length ? nums[0] : 1, d = dens[0];
+      if (!Number.isInteger(d) || d < 2 || !Number.isInteger(c) || igcd(c, d) !== 1) return null;
+    }
+    return atoms.map((x) => `${x.key}^${x.pow}`).sort().join('*');
+  });
+  return !sigs.includes(null) && new Set(sigs).size === sigs.length;
+}
+/** A product that cannot be factored further by hand: one numeric factor at most, and no sum factor whose terms share a number
+ *  greater than 1 or a letter (2(3x+6), x(x+1)(x+2)... checked inside each sum factor). */
+function fullyFactored(tree, vars = ['x']) {
+  let r = root(tree);
+  if (r.t === 'bin' && r.op === '/' && plainNum(r.b) !== null) r = root(r.a);   // (2x-16)^2/4: the numerator is read
+  const fs = r.t === 'bin' && r.op === '*' ? factorsOf(r) : [r];
+  if (fs.filter((f) => root(f).t === 'num').length > 1) return false;
+  for (const f0 of fs) {
+    let f = root(f0);
+    if (f.t === 'bin' && f.op === '^') f = root(f.a);
+    if (!hasSum(f) || !(f.t === 'bin' && (f.op === '+' || f.op === '-'))) continue;
+    const info = termsOf(f).map(analyse);
+    const ints = info.map((x) => x.nums.reduce((p, v) => p * v, 1));
+    if (ints.every((v) => Number.isInteger(v)) && ints.reduce(igcd, 0) > 1) return false;
+    if (info.every((x) => x.atoms.length) && info[0].atoms.some((a) => info.every((x) => x.atoms.some((b) => b.key === a.key)))) return false;
+    if (vars.length === 1 && splitsOverReals(f, vars[0])) return false;   // 16x^2-9, x^2+2x+1: a factor with real roots
+  }
+  return true;
+}
+/** A sum factor that is a polynomial of degree 2 with a real root, or of degree 3, in the one letter: it still factors over the reals. */
+function splitsOverReals(f, v) {
+  const at = (t) => evalTree(f, { [v]: t });
+  const ts = [-1, 0, 1, 2], ys = ts.map(at);
+  if (!ys.every(Number.isFinite)) return false;
+  // cubic through four points (Lagrange), checked at other points: anything else (degree 4, ln, e^x) is left alone
+  const P = (t) => ts.reduce((s, ti, i) => s + ys[i] * ts.reduce((p, tj, j) => (j === i ? p : p * (t - tj) / (ti - tj)), 1), 0);
+  for (const t of [-2.7, -0.35, 0.6, 3.3, 5.1]) { const y = at(t); if (!Number.isFinite(y) || Math.abs(y - P(t)) > 1e-7 * Math.max(1, Math.abs(y))) return false; }
+  // coefficients from the values at -1, 0, 1, 2
+  const [ym, y0, y1, y2] = ys;
+  const a3 = (y2 - 3 * y1 + 3 * y0 - ym) / 6, a2 = (y1 + ym) / 2 - y0, a1 = (y1 - ym) / 2 - a3, a0 = y0;
+  const scale = Math.max(Math.abs(a0), Math.abs(a1), Math.abs(a2), Math.abs(a3), 1) * 1e-9;
+  if (Math.abs(a3) > scale) return true;
+  if (Math.abs(a2) <= scale) return false;
+  return a1 * a1 - 4 * a2 * a0 >= -scale;
+}
 const canon = (s) => normText(s).toLowerCase().replace(/\s+/g, '').replace(/,/g, '.');
 
 function gradeExpression(item, given, lang) {
@@ -361,6 +528,8 @@ function gradeExpression(item, given, lang) {
   }
   if (ok && compared < 8) ok = false;
   if (ok && item.form && !formOk(item.form, g)) return { ...fail(lang, 'wrongForm', msg(item.form, lang)), answerText };
+  if (ok && item.reduced && !reducedOk(g)) return { ...fail(lang, 'notReduced'), answerText };
+  if (ok && item.full && !fullyFactored(g, vars)) return { ...fail(lang, 'notFull'), answerText };
   if (ok && (item.unsimplified || []).some((u) => canon(u) === canon(given))) return { ...fail(lang, 'unsimplified'), answerText };
   return { ok, counts: true, answerText };
 }
@@ -409,6 +578,7 @@ export function grade(item, given, lang = 'fr') {
   switch (item.kind) {
     case 'number': return gradeNumber(item, given, lang);
     case 'numbers': return gradeNumbers(item, given, lang);
+    case 'interval': return gradeInterval(item, given, lang);
     case 'expression': return gradeExpression(item, given, lang);
     case 'choice': case 'multi': return gradeChoice(item, given, lang);
     case 'order': return gradeOrder(item, given, lang);
@@ -450,12 +620,16 @@ export function validateItem(item) {
     } else if (item.kind === 'numbers') {
       if (!Array.isArray(item.answer)) e.push('answer must be a list'); else { item.answer.forEach(exactOf); if (new Set(item.answer.map((v) => { const r = exactOf(v); return `${r.n}/${r.d}`; })).size !== item.answer.length) e.push('duplicate answers'); }
       tolOf(item);
+    } else if (item.kind === 'interval') {
+      parseIntervals(item.answer);
     } else if (item.kind === 'expression') {
       const vars = item.vars || ['x'];
       if (informativePoints(item.answer, vars) < 8) e.push('answer defined at fewer than 8 sample points');
       (item.unsimplified || []).forEach((u) => parseExpr(u, vars));
       if (item.form && !['expanded', 'factored'].includes(item.form)) e.push('unknown form');
       if (item.form && !formOk(item.form, parseExpr(item.answer, vars))) e.push('the answer is not in its own form');
+      if (item.reduced && !reducedOk(parseExpr(item.answer, vars))) e.push('the answer is not reduced');
+      if (item.full && !fullyFactored(parseExpr(item.answer, vars), vars)) e.push('the answer is not fully factored');
     } else if (item.kind === 'order') {
       const it = item.items;
       if (!Array.isArray(it) || it.length < 3) e.push('order needs at least three items');
@@ -484,7 +658,7 @@ export function validateItem(item) {
 }
 
 // ------------------------------------------------------------------ clarity rubric (owner rule: the text explains the item entirely)
-const FIGURE_WORDS = /\b(la|cette|le|ce|les|ces)\s+(figure|graphique|courbe|schéma|schema|diagramme|tableau|repère)s?\b|\b(figure|diagram|graph|chart|table|plot)\s+(above|below|opposite|ci-contre)\b|\bthe\s+(figure|diagram|graph|chart|plot)\b|ci-dessus|ci-dessous|ci-contre/i;
+const FIGURE_WORDS = /\b(la|cette|le|ce|les|ces)\s+(?:(figure|graphique|schéma|schema|diagramme|tableau|repère)s?\b|courbes?\b(?!\s+(?:de|d’|d'|représentative|d’équation|d'équation|\\\()))|\b(figure|diagram|graph|chart|table|plot)\s+(above|below|opposite|ci-contre)\b|\bthe\s+(figure|diagram|graph|chart|plot)\b|ci-dessus|ci-dessous|ci-contre/i;
 const ROUNDING = /arrondi|près|décimale|chiffre|précision|round|decimal|nearest|accuracy|significant|approxim/i;
 /** Reasons an item is not self-sufficient. An empty list means the text can be read without any figure. */
 export function clarityIssues(item) {
@@ -494,7 +668,8 @@ export function clarityIssues(item) {
   if (both('stem').some((t) => (t || '').trim().length < 15)) out.push('stem-short');
   if (NEEDS_FORMAT.includes(item.kind) && !format.trim()) out.push('no-format');
   if (!expl.trim()) out.push('no-expl');
-  const refersToFigure = item.figure || both('stem').some((t) => FIGURE_WORDS.test(t || ''));
+  // a table or a matrix written inside the statement (\begin{array}) is text: it needs no separate data list
+  const refersToFigure = item.figure || both('stem').some((t) => FIGURE_WORDS.test(/\\begin\{array\}/.test(t || '') ? (t || '').replace(/\\begin\{array\}[\s\S]*?\\end\{array\}/g, ' ').replace(/\btableaux?\b/gi, ' ') : t || ''));
   if (refersToFigure && !(Array.isArray(item.data) && item.data.length && item.data.every((d) => present(d)))) out.push('figure-without-data');
   if (item.kind === 'number' || item.kind === 'numbers') {
     const exact = (() => { try { return tolOf(item).n === 0n; } catch { return true; } })();

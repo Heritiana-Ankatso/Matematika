@@ -158,7 +158,7 @@ export function buildSheet(o) {
     pool = pool.slice(0, parts);
     if (!pool.length) { if (k > chOrder.length * 3) break; continue; }
     const items = pool.map((t, i) => instance(t, levels[Math.min(levels.length - 1, Math.floor((i * levels.length) / pool.length))], `${seed}|${doc.exercises.length}|${i}`)).sort((a, b) => a.level - b.level);
-    doc.exercises.push({ source: 'generated', id: `${chapter}-${doc.exercises.length}`, title: title(chapter), chapter, intro: '', minutes: items.reduce((s, x) => s + MINUTES[x.level], 0), parts: items.map((x) => ({ q: x.q, a: x.a, s: x.s, level: x.level, w: x.level, id: x.id })) });
+    doc.exercises.push({ source: 'generated', id: `${chapter}-${doc.exercises.length}`, title: title(chapter), chapter, intro: '', minutes: items.reduce((s, x) => s + MINUTES[x.level], 0), parts: items.map((x) => ({ q: x.q, a: x.a, s: x.s, level: x.level, w: x.level, id: x.id, ...(x.kind === 'qcm' ? { kind: 'qcm', stem: x.stem, choices: x.choices, correct: x.correct } : {}) })) });   // kind, stem, choices and correct let the practice converter grade a four-choice part
   }
   doc.exercises.forEach((e, i) => { e.n = i + 1; });
   doc.minutes = doc.exercises.reduce((s, e) => s + e.minutes, 0);
