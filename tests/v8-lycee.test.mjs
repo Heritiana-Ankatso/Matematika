@@ -55,3 +55,34 @@ test('the rhythm pads a baseline down to the next heavy line', () => {
   assert.equal(shiftFor(95.8), 0);
   assert.equal(shiftFor(-6), 6);
 });
+
+test('the chapter text is written séance by séance, with the split of the teacher note', async () => {
+  const { courseText } = await import('../dist/js/v8/copybook.js');
+  const { chapterSplit, lessonBySeance } = await import('../dist/js/sequence-split.js');
+  for (const id of ['premiere-02', 'premiere-07', 'seconde-08', 't12c-05']) {
+    const deck = JSON.parse(readFileSync(new URL(`../dist/slides/data/${id}.json`, import.meta.url)));
+    const model = sequenceModel(deck), s = sayer('fr'), c = { id };
+    const { html, sections } = courseText(model, c, 0, s, deck, {});
+    const split = chapterSplit(deck, {}), groups = lessonBySeance(model, deck, split);
+    assert.equal((html.match(/class="v8-seance"/g) || []).length, split.count, id + ' one line per séance');
+    assert.equal(sections.filter((x) => x.seance).length, split.count, id);
+    for (let i = 1; i <= model.lessons.length; i++) assert.match(html, new RegExp(`id="v8-n-${i}"`), `${id} notion ${i} keeps its address`);
+    const parts = groups.flatMap((g) => g.parts);
+    assert.equal((html.match(/<section id="v8-n-\d+(-\d+)?"/g) || []).length, parts.length, id + ' one section per part');
+    assert.equal((html.match(/class="v8-frame-def"/g) || []).length, model.lessons.flatMap((n) => n.statements).filter((x) => x.k === 'concept').length, id + ' nothing lost');
+    // with one séance chosen by the teacher, no séance line
+    assert.doesNotMatch(courseText(model, c, 0, s, deck, { count: 1 }).html, /v8-seance/);
+  }
+});
+
+test('the chapter laboratory closes séance 1 when the course is written séance by séance', async () => {
+  const { courseText } = await import('../dist/js/v8/copybook.js');
+  const deck = JSON.parse(readFileSync(new URL('../dist/slides/data/premiere-02.json', import.meta.url)));
+  const model = sequenceModel(deck), s = sayer('fr'), c = { id: 'premiere-02', labs: ['quadratic'] };
+  const { html, sections } = courseText(model, c, 0, s, deck, {});
+  const lab = html.indexOf('class="v8-handle"'), s2 = html.indexOf('id="v8-s-2"');
+  assert.ok(lab > 0 && lab < s2, 'laboratory before the line of séance 2');
+  assert.equal(sections.findIndex((x) => x.id === 'v8-s-2') - 1, sections.findIndex((x) => x.id === `v8-n-${model.lessons.length + 1}`));
+  const one = courseText(model, c, 0, s, deck, { count: 1 });
+  assert.ok(one.html.endsWith('</section>') && one.html.lastIndexOf('v8-handle') > one.html.lastIndexOf('v8-n-1"'), 'one séance: at the end, as before');
+});

@@ -4,7 +4,8 @@
 // this séance's part of the lesson, exercises with answers, errors, exit ticket, homework). Print the note, the student
 // sheet or the whole sequence; another draw; save the séance as Ma séance. The note comes from quick-seance-model.js
 // (pure); class and chapter are the shared ones of teacher-state.js; the number of séances, the current séance and the
-// draw are remembered per chapter in the teacher tools (key `quick`). `noteHtml` and `studentHtml` are pure and tested.
+// draw are remembered per chapter in the teacher tools (key `quick`), with the length of a séance: the Cours tab of the
+// chapter page reads count and length there, so it shows the same séances. `noteHtml` and `studentHtml` are pure and tested.
 import {liveCourses,isLiveHash} from './live-curriculum.js';
 import {fetchJSON} from './data-loader.js';
 import {courseName} from './launchpad-model.js';
@@ -98,9 +99,9 @@ export async function mountQuickSeance(main,{t,state,isGone=()=>false,decks,load
   const keys=Object.keys(all);for(const k of keys.slice(0,Math.max(0,keys.length-MAX_REMEMBERED)))delete all[k];
   state.setTools({quick:all});
  };
- let duration=seanceDuration(state.getSeance()),note=null,deck=null,run=0;
+ let baseDuration=seanceDuration(state.getSeance()),note=null,deck=null,run=0;
  const ctx=()=>state.getClassroom();
- const current=()=>{const {chapter}=ctx(),m=memo(chapter);return {count:Number(m.count)||0,index:Number(m.index)||1,seed:typeof m.seed==='string'&&m.seed?m.seed:defaultSeed(chapter)};};
+ const current=()=>{const {chapter}=ctx(),m=memo(chapter);return {count:Number(m.count)||0,index:Number(m.index)||1,duration:Number(m.duration)||baseDuration,seed:typeof m.seed==='string'&&m.seed?m.seed:defaultSeed(chapter)};};
  main.innerHTML=`<h1>${L('Séance rapide','Quick lesson')}</h1>
 <p class="muted">${L('Un chapitre se fait en plusieurs séances. Choisis la classe, le chapitre et la durée d’une séance : le site propose un découpage, que tu peux changer, et donne la fiche professeur complète de chaque séance, prête à imprimer.','A chapter takes several séances. Choose the class, the chapter and the length of a séance: the site proposes a split, which you can change, and gives the complete teacher note of each séance, ready to print.')}</p>
 <p id="qs-live" class="pp-live" role="status" aria-live="polite"></p>
@@ -114,7 +115,7 @@ export async function mountQuickSeance(main,{t,state,isGone=()=>false,decks,load
   const {course,chapter}=ctx(),chapters=course?chaptersFor(course):[],c=chapter?current():null;
   $('#qs-form').innerHTML=`<label class="td-field"><span>${L('Classe','Class')}</span><select id="qs-class"><option value="">${L('Choisir une classe','Choose a class')}</option>${liveCourses.map(x=>`<option value="${E(x.id)}"${x.id===course?' selected':''}>${E(courseName(x.id))}</option>`).join('')}</select></label>
 <label class="td-field"><span>${L('Chapitre','Chapter')}</span><select id="qs-chapter"${course?'':' disabled'}><option value="">${course?L('Choisir un chapitre','Choose a chapter'):L('Choisis d’abord une classe','Choose a class first')}</option>${chapters.map(x=>`<option value="${E(x.id)}"${x.id===chapter?' selected':''}>${String(x.number).padStart(2,'0')} · ${E(x.title[lang])}</option>`).join('')}</select></label>
-<label class="td-field"><span>${L('Durée d’une séance (min)','Length of a séance (min)')}</span><input id="qs-duration" type="number" min="${MIN_DURATION}" max="${MAX_DURATION}" step="1" inputmode="numeric" list="qs-durations" value="${duration}"><datalist id="qs-durations">${DURATIONS.map(m=>`<option value="${m}"></option>`).join('')}</datalist></label>
+<label class="td-field"><span>${L('Durée d’une séance (min)','Length of a séance (min)')}</span><input id="qs-duration" type="number" min="${MIN_DURATION}" max="${MAX_DURATION}" step="1" inputmode="numeric" list="qs-durations" value="${c?c.duration:baseDuration}"><datalist id="qs-durations">${DURATIONS.map(m=>`<option value="${m}"></option>`).join('')}</datalist></label>
 <label class="td-field"><span>${L('Nombre de séances','Number of séances')}${note?` <small class="muted">(${L(`proposé : ${note.sequence.proposed}`,`proposed: ${note.sequence.proposed}`)})</small>`:''}</span><input id="qs-count" type="number" min="1" max="${MAX_SEANCES}" step="1" inputmode="numeric" value="${note?note.count:''}"${note?'':' disabled'}></label>
 <label class="td-field"><span>${L('Tirage','Draw')}</span><input id="qs-seed" type="text" autocomplete="off" spellcheck="false" value="${E(c?c.seed:'')}"${chapter?'':' disabled'}></label>`;
  };
@@ -135,7 +136,7 @@ export async function mountQuickSeance(main,{t,state,isGone=()=>false,decks,load
 <button type="button" class="btn btn-secondary" data-qs="save">${full?L('Remplacer Ma séance','Replace My séance'):L('Enregistrer comme Ma séance','Save as My séance')}</button>
 <a class="btn-quiet" href="#teacher" data-qs="launch">${L('Lancer en classe','Start in class')}</a>`:'';
  };
- const build=index=>{const {course,chapter}=ctx(),c=current();return quickSeance({course,chapter,duration,seed:c.seed,deck,decks,count:c.count||undefined,index:index??c.index});};
+ const build=index=>{const {course,chapter}=ctx(),c=current();return quickSeance({course,chapter,duration:c.duration,seed:c.seed,deck,decks,count:c.count||undefined,index:index??c.index});};
  const draw=async()=>{
   const {course,chapter}=ctx(),my=++run,paper=$('#qs-paper'),focus=main.ownerDocument.activeElement?.id;
   if(!course||!chapter){note=null;drawForm();drawSteps();drawActions();if(focus)$('#'+focus)?.focus();paper.innerHTML=`<p class="muted">${course?L('Choisis un chapitre pour obtenir la séquence et ses fiches.','Choose a chapter to get the sequence and its notes.'):L('Choisis une classe puis un chapitre pour obtenir la séquence et ses fiches.','Choose a class, then a chapter, to get the sequence and its notes.')}</p>`;return;}
@@ -178,8 +179,8 @@ export async function mountQuickSeance(main,{t,state,isGone=()=>false,decks,load
   if(el.id==='qs-class'){state.setClassroom({course:el.value});await draw();}
   else if(el.id==='qs-chapter'){state.setChapter(el.value);await draw();if(note)announce(`${note.count} ${L('séances proposées','séances proposed')}. ${said()}`);}
   else if(el.id==='qs-duration'){
-   const v=Math.round(Number(el.value));duration=Number.isFinite(v)&&el.value!==''?Math.min(MAX_DURATION,Math.max(MIN_DURATION,v)):DEFAULT_DURATION;
-   if(chapter)remember(chapter,{count:0,index:1});   // another length gives another split: back to the proposal
+   const v=Math.round(Number(el.value)),duration=Number.isFinite(v)&&el.value!==''?Math.min(MAX_DURATION,Math.max(MIN_DURATION,v)):DEFAULT_DURATION;
+   if(chapter)remember(chapter,{duration,count:0,index:1});else baseDuration=duration;   // another length gives another split: back to the proposal
    await draw();if(note)announce(`${note.count} ${L('séances de','séances of')} ${note.duration} min`);
   }
   else if(el.id==='qs-count'){

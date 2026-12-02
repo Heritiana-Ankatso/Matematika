@@ -1,11 +1,9 @@
 // Séance rapide (#quick): pure model (no DOM, no storage, no network). A chapter is taught as a sequence of several
 // séances; this model proposes the split and builds the complete teacher note of one séance of it, out of what the site
 // already has, inventing nothing:
-// - the split (`chapterSequence`): the lesson units of the chapter deck (slides/data/<id>.json, passed in by the caller),
-//   in order, cut into contiguous parts of about the same weight, at a unit boundary when one is near; séance 1 opens the
-//   chapter (diagnostic, activity), the last one is a synthesis (deck check, errors to rework, test to prepare), séances
-//   beyond the content are practice; the proposed number comes from the deck's own time budget when it states one
-//   ("Repère annuel … 8 h"), else from the amount of content; the teacher changes it freely;
+// - the split (`chapterSequence`, in sequence-split.js, shared with the Cours tab of the chapter page): séance 1 opens the
+//   chapter (diagnostic, activity), lesson séances teach their part of the deck, extra séances are practice, the last one
+//   is a synthesis (deck check, errors to rework, test to prepare); the teacher changes the number freely;
 // - the note of séance n (`quickSeance`): timed plan (seance-model.js defaultSeance, launchpad-model.js targets), starters
 //   (prerequisites while the chapter is being taught, the chapter at practice and synthesis), correction of the previous
 //   séance's homework with its answers, activity, this séance's part of the lesson (statements, examples, warnings from
@@ -20,102 +18,19 @@ import {prerequisiteGenerators} from './prerequisite-paths.js';
 import {goalFields} from './sequence-model.js';
 import {errorsFor,checkRepair} from './errors-model.js';
 import {resolveRef} from './lab/registry.js';
-import {defaultSeance,phaseById,DEFAULT_DURATION,MIN_DURATION,MAX_DURATION} from './seance-model.js';
+import {defaultSeance,phaseById,DEFAULT_DURATION} from './seance-model.js';
+import {deckItems,chapterSequence,KIND_LABEL,lessonLine} from './sequence-split.js';
+export {deckItems,deckMinutes,chapterSequence,KIND_LABEL,lessonLine,MAX_SEANCES,MINUTES_PER_ITEM} from './sequence-split.js';
 import {courseName,chapterOf,launchpad} from './launchpad-model.js';
 
-export const STARTER_MIN=3,STARTER_MAX=10,EXERCISES_MAX=4,MAX_SEANCES=12;
-// Estimate used when the deck states no time budget: minutes per unit of content (a statement, an example, a task or an
-// activity, with the practice around it) plus one synthesis séance. A convention to start from, never a rule.
-export const MINUTES_PER_ITEM=9;
+export const STARTER_MIN=3,STARTER_MAX=10,EXERCISES_MAX=4;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const strip=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
 const rand=seed=>rng(seed).next;
 const pick=(list,r)=>list.length?list[Math.floor(r()*list.length)%list.length]:null;
-const len=d=>clamp(Math.round(Number(d))||DEFAULT_DURATION,MIN_DURATION,MAX_DURATION);
 
 // The default draw of a chapter: stable across days, so that homework and its correction match from one séance to the next.
 export const defaultSeed=chapter=>`${chapter||'seance'}-1`;
-
-// ---- the deck read as a sequence of content items ----
-const LESSON_KINDS=new Set(['concept','method','proof']);
-const SKIP=new Set(['title','goals']);
-// Items in deck order: {kind, slide, lesson} where lesson is the index of the lesson unit (a run of statements with the same
-// title, as sequence-model.js groups them; slides before the first statement belong to the first unit). Diagnostic and check slides
-// are kept apart.
-export function deckItems(deck){
- const items=[],lessons=[],diagnostics=[],checks=[];
- if(!deck?.slides)return {items,lessons,diagnostics,checks};
- for(const s of deck.slides){
-  if(SKIP.has(s.k))continue;
-  if(s.stage==='diagnostic'){diagnostics.push(s);continue;}
-  if(s.stage==='check'){checks.push(s);continue;}
-  // slides before the first statement (an opening activity) belong to the first unit
-  if(LESSON_KINDS.has(s.k)&&(!lessons.length||lessons.at(-1).title[0]!==s.t?.[0]))lessons.push({title:s.t,start:lessons.length?items.length:0});
-  items.push({kind:s.k||'concept',slide:s,lesson:Math.max(0,lessons.length-1)});
- }
- if(items.length&&!lessons.length)lessons.push({title:deck.title||['',''],start:0});
- return {items,lessons,diagnostics,checks};
-}
-const weight=i=>i.kind==='error'?0:1;
-
-// The time budget the deck states for the chapter, in minutes ("Repère annuel. … : 8 h"), or null.
-export function deckMinutes(deck){
- for(const s of deck?.slides||[])if(s.k==='goals')for(const part of String(s.b?.[0]||'').split(/<br\s*\/?>/i)){
-  const m=part.match(/<(?:b|strong)>\s*(?:Repère annuel|Durée)[^<]*<\/(?:b|strong)>[^<]*?(\d+(?:[.,]\d+)?)\s*h\b/i);
-  if(m)return Math.round(parseFloat(m[1].replace(',','.'))*60);
- }
- return null;
-}
-
-// Cuts the items into `parts` contiguous ranges [start,end) of about the same weight; a cut moves to the start of a lesson
-// unit when one is within 1.5 items, and never leaves a warning apart from what it warns about. No range is empty while
-// there are at least as many weighted items as parts.
-function cut(items,lessons,parts){
- const w=items.map(weight),total=w.reduce((a,b)=>a+b,0),starts=lessons.map(l=>l.start).filter(x=>x>0);
- const at=[0];
- for(let j=1;j<parts;j++){
-  const target=j*total/parts;let acc=0,pos=0,best=Infinity;
-  for(let i=0;i<=items.length;i++){const d=Math.abs(acc-target);if(d<best){best=d;pos=i;}if(i<items.length)acc+=w[i];}
-  const near=starts.filter(s=>Math.abs(s-pos)<=1.5).sort((a,b)=>Math.abs(a-pos)-Math.abs(b-pos)||a-b)[0];
-  let p=near??pos;
-  while(p<items.length&&items[p].kind==='error')p++;
-  // keep at least one weighted item in this part and leave one for each part still to come
-  const weightedBefore=q=>w.slice(at.at(-1),q).reduce((a,b)=>a+b,0),left=q=>w.slice(q).reduce((a,b)=>a+b,0);
-  while(p<items.length&&weightedBefore(p)<1)p++;
-  while(p>at.at(-1)+1&&left(p)<parts-j)p--;
-  // a cut on a warning moves past it when the parts still to come keep enough content, else before the slide it follows
-  if(items[p]?.kind==='error'){let q=p;while(q<items.length&&items[q].kind==='error')q++;if(left(q)>=parts-j)p=q;else while(p>at.at(-1)+1&&items[p]?.kind==='error')p--;}
-  at.push(Math.min(p,items.length));
- }
- at.push(items.length);
- return at.slice(0,-1).map((s,j)=>[s,Math.max(s,at[j+1])]);
-}
-
-// The proposed split of a chapter: {count, proposed, duration, estimate:{minutes,from}, seances:[{n,kind,range,lessons,part}]}.
-// kind: 'single' (one séance), 'opening', 'lesson', 'practice', 'synthesis'. `count` (optional) overrides the proposal.
-export function chapterSequence({deck=null,duration=DEFAULT_DURATION,count}={}){
- const d=len(duration),{items,lessons}=deckItems(deck),W=items.filter(i=>weight(i)).length;
- const stated=deckMinutes(deck),minutes=stated??(W*MINUTES_PER_ITEM+DEFAULT_DURATION);
- const proposed=clamp(Math.round(minutes/d),1,MAX_SEANCES);
- const n=clamp(Math.round(Number(count))||proposed,1,MAX_SEANCES);
- const seances=[];
- if(n===1)seances.push({n:1,kind:'single',range:[0,items.length],part:null});
- else{
-  const content=W?Math.min(n-1,W):n-1,ranges=W?cut(items,lessons,content):Array.from({length:content},()=>[0,0]);
-  ranges.forEach((r,j)=>seances.push({n:j+1,kind:j===0?'opening':'lesson',range:r,part:W?null:[j+1,content]}));
-  for(let j=content;j<n-1;j++)seances.push({n:j+1,kind:'practice',range:[0,0],part:null});
-  seances.push({n,kind:'synthesis',range:[0,0],part:null});
- }
- for(const s of seances){
-  const ids=[...new Set(items.slice(...s.range).filter(i=>weight(i)).map(i=>i.lesson))];
-  s.lessons=ids.map(id=>{
-   const first=items.findIndex(i=>i.lesson===id),last=items.findLastIndex(i=>i.lesson===id);
-   const began=first<s.range[0],goesOn=last>=s.range[1];
-   return {title:lessons[id].title,part:began&&goesOn?'middle':began?'end':goesOn?'start':'whole'};
-  });
- }
- return {count:n,proposed,duration:d,estimate:{minutes,from:stated!=null?'deck':W?'content':'none'},seances};
-}
 
 // ---- pieces of a note ----
 function starter(course,chapter,{count,minutes,seed,onChapter}){
@@ -156,10 +71,9 @@ const PLAN={
  practice:{automatismes:5,correction:10,exercices:35,bilan:5},
  synthesis:{automatismes:5,correction:10,exercices:25,bilan:15},
 };
-export const KIND_LABEL=Object.freeze({single:['Séance unique','Single séance'],opening:['Ouverture du chapitre','Opening the chapter'],lesson:['Cours et entraînement','Lesson and practice'],practice:['Entraînement','Practice'],synthesis:['Synthèse et bilan','Synthesis and review']});
+
+// Levels of the generated exercises by kind of séance: easy when the chapter opens, harder towards the synthesis.
 const LEVELS={single:[1,2],opening:[1],lesson:[1,2],practice:[2,3],synthesis:[2,3]};
-const partFr={whole:'',start:' (début)',middle:' (suite)',end:' (fin)'},partEn={whole:'',start:' (start)',middle:' (continued)',end:' (end)'};
-export const lessonLine=(l,lang)=>(l.title[lang]??l.title[0])+(lang?partEn:partFr)[l.part];
 
 function phaseWhat(id,n){
  const ex=n.exercises?.exercises.length||0,tk=n.tasks.length;
