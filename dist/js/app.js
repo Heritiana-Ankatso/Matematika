@@ -220,7 +220,7 @@ function header(page) {
   const modeBar = showModeBar({ entry, page }) ? (active => `<nav class="modebar" aria-label="${pair("Modes", "Modes")}">${MODES.map(m => `<a href="${m.hash}" data-teacher-mode="${m.id}"${active === m.id ? ' aria-current="page"' : ""}>${pair(...m.label)}</a>`).join("")}<a class="modebar-switch" href="#home" data-set-entry="student">${pair("Espace élève", "Student area")}</a></nav>`)(modeOfRoute(page, teacherState.getMode())) : "";
   const audience = effectiveEntry(entry), who = AUDIENCES.find(a => a.id === audience);
   const audienceMenu = `<details class="audience-menu"><summary aria-label="${pair("Profil", "Profile")} : ${t(who.label)}. ${pair("Changer de profil", "Change profile")}" title="${pair("Changer de profil", "Change profile")}">${icon(audience === "teacher" ? "presentation-chart" : audience === "student" ? "graduation-cap" : "user", 20)}<span>${t(who.label)}</span></summary><div class="audience-list" role="group" aria-label="${pair("Profil", "Profile")}">${AUDIENCES.map(a => `<a href="${a.hash}" data-set-entry="${a.id}"${a.id === audience ? ' aria-current="true"' : ""}><b>${t(a.label)}</b><span>${t(a.hint)}</span></a>`).join("")}<p>${pair("Mémorisé sur cet appareil.", "Remembered on this device.")}</p></div></details>`;
-  return `<header class="topbar"${lang !== contentLang ? ` lang="${lang}"` : ""}><a class="brand" href="${homeHash(entry)}" aria-label="${SITE_NAME}">${brandMark}<span class="brand-name">${SITE_NAME}</span></a><button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav">${pair("Menu","Menu")}</button><nav id="primary-nav" class="mainnav" aria-label="${pair("Navigation principale", "Main navigation")}">${sectionLinks}</nav>${flyouts}<div class="tools">${audienceMenu}<a class="icon-btn" href="#search" data-search-link aria-label="${pair("Rechercher une ressource", "Search resources")}" title="${pair("Rechercher une ressource", "Search resources")}"${route().page === "search" ? ' aria-current="page"' : ""}>${icon("magnifying-glass", 22)}</a><button class="icon-btn" data-theme-toggle aria-label="${themeLabel}" title="${themeLabel}">${icon(dark ? "sun" : "moon", 22)}</button><div class="language" role="group" aria-label="${pair("Langue", "Language")}"${lang !== contentLang ? ` aria-describedby="language-note" title="${singleEdition}"` : ""}><button data-lang="fr" aria-pressed="${lang === "fr"}" lang="fr">FR</button><button data-lang="en" aria-pressed="${lang === "en"}" lang="en">EN</button>${lang !== contentLang ? `<span id="language-note" class="sr-only">${singleEdition}</span>` : ""}</div></div></header>${modeBar}${subnav}`;
+  return `<header class="topbar"${lang !== contentLang ? ` lang="${lang}"` : ""}><a class="brand" href="${homeHash(entry)}" aria-label="${SITE_NAME}">${brandMark}<span class="brand-name">${SITE_NAME}</span></a><button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav">${pair("Menu","Menu")}</button><nav id="primary-nav" class="mainnav" aria-label="${pair("Navigation principale", "Main navigation")}">${sectionLinks}</nav>${flyouts}<div class="tools">${audienceMenu}<a class="icon-btn" href="#search" data-search-link aria-keyshortcuts="/ Control+K" aria-label="${pair("Rechercher une ressource", "Search resources")}" title="${pair("Rechercher une ressource (touche /)", "Search resources (key /)")}"${route().page === "search" ? ' aria-current="page"' : ""}>${icon("magnifying-glass", 22)}</a><button class="icon-btn" data-theme-toggle aria-label="${themeLabel}" title="${themeLabel}">${icon(dark ? "sun" : "moon", 22)}</button><div class="language" role="group" aria-label="${pair("Langue", "Language")}"${lang !== contentLang ? ` aria-describedby="language-note" title="${singleEdition}"` : ""}><button data-lang="fr" aria-pressed="${lang === "fr"}" lang="fr">FR</button><button data-lang="en" aria-pressed="${lang === "en"}" lang="en">EN</button>${lang !== contentLang ? `<span id="language-note" class="sr-only">${singleEdition}</span>` : ""}</div></div></header>${modeBar}${subnav}`;
 }
 // The footer repeats every section and page as a site map, then the other pages.
 function footer() {
@@ -406,7 +406,7 @@ function draw(serial) {
   bindCommon();
   // The device remembers what was opened (Espace professeur recents) and names the class chapter on lessons and exercises.
   if (valid) {
-    const recent = recentFor(page, r.id, r.tab, t, experiment ? t(experiment.title) : "");
+    const recent = recentFor(page, r.id, r.tab, t, experiment ? t(experiment.title) : r.id ? ($("#main h1")?.textContent || "").replace(/\s+/g, " ").trim() : "");
     if (recent) noteOpen(recent);
     if (page === "resources" || (page === "bank" && r.id !== "annales" && !r.tab)) mountContextStrip($("#main"), contextStripHtml({ page, t, course: r.id || currentCourse() }));
   }
@@ -886,6 +886,15 @@ document.addEventListener("toggle", e => {
 }, true);
 // The profile menu closes on a choice, on Escape and on a click outside.
 document.addEventListener("click", e => { const m = $(".audience-menu[open]"); if (m && (!m.contains(e.target) || e.target.closest("a"))) m.open = false; });
+// "/" or Ctrl/Cmd+K opens the search from any page (not while typing in a field): finding a resource again is one key away.
+document.addEventListener("keydown", e => {
+  const typing = e.target.closest?.("input, textarea, select, [contenteditable=''], [contenteditable='true']");
+  if ((e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+    e.preventDefault();
+    const box = document.querySelector(".rs-q input[type=search]");
+    if (box) box.focus(); else location.hash = "#search";
+  }
+});
 document.addEventListener("keydown", e => { const m = e.key === "Escape" && $(".audience-menu[open]"); if (m) { m.open = false; m.querySelector("summary").focus(); } });
 $("#app").addEventListener("click", e => { const a = e.target.closest?.("[data-teacher-mode]"); if (a) teacherState.setMode(a.dataset.teacherMode); });
 // A teacher who chose the dashboard lands on it when opening the site without a destination.

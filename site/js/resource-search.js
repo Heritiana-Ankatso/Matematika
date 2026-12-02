@@ -39,7 +39,7 @@ export async function mountResourceSearch(root, {t, state, index, decks, query =
 <label class="td-field"><span>${L('Thème', 'Topic')}</span><select data-rs="topic"><option value="">${L('Tous les thèmes', 'All topics')}</option><optgroup label="${E(L('Domaines', 'Fields'))}">${TOPICS.map(x => `<option value="${E(x.id)}">${E(t(x.title))}</option>`).join('')}</optgroup><optgroup label="${E(L('Sujets liés', 'Linked subjects'))}">${RELATIONS.map(r => `<option value="${E(r.id)}">${E(t(r.title))}</option>`).join('')}</optgroup></select></label>
 <label class="td-field"><span>${L('Type', 'Type')}</span><select data-rs="type"><option value="">${L('Tous les types', 'All types')}</option>${TYPES.filter(([id]) => index.some(i => i.type === id)).map(([id, l]) => `<option value="${id}">${E(t(l))}</option>`).join('')}</select></label></div>
 <div class="rs-checks"><label class="rs-check"><input type="checkbox" data-rs="projectable"> <span>${L('Projetable en classe', 'Projectable in class')}</span></label><label class="rs-check"><input type="checkbox" data-rs="printable"> <span>${L('Imprimable', 'Printable')}</span></label></div></details></form>
-<p class="muted rs-status" id="${uid}-status" role="status" aria-live="polite"></p><div class="rs-results" id="${uid}-results"></div>
+<p class="muted rs-status" id="${uid}-status" role="status" aria-live="polite"></p><div class="rs-again-host" id="${uid}-again"></div><div class="rs-results" id="${uid}-results"></div>
 ${decks === null ? `<p class="muted rs-note">${L('L’index des diaporamas n’a pas pu être lu : ils ne sont pas proposés pour l’instant.', 'The slides index could not be read: slides are not offered for now.')}</p>` : ''}</section>`;
   const $ = s => root.querySelector(s), results = $('#' + uid + '-results'), status = $('#' + uid + '-status');
 
@@ -51,8 +51,18 @@ ${decks === null ? `<p class="muted rs-note">${L('L’index des diaporamas n’a
 <div class="rs-actions">${acts.map(a => `<a class="btn btn-secondary rs-act" data-act="${a.key}" data-id="${E(it.id)}"${a.prepare?.chapter ? ` data-chapter="${E(a.prepare.chapter)}"` : ''} href="${E(a.href)}">${E(t(a.label))}<span class="sr-only"> : ${E(title)}</span></a>`).join('')}<button type="button" class="btn-quiet rs-fav" data-fav="${E(it.id)}" aria-pressed="${fav}">${fav ? L('Retirer des favoris', 'Remove from favorites') : L('Ajouter aux favoris', 'Add to favorites')}<span class="sr-only"> : ${E(title)}</span></button></div>
 ${related.length ? `<details class="rs-related"><summary>${L('Ressources liées', 'Related resources')} (${related.length})</summary><ul>${related.map(r => { const h = primaryHref(r); return `<li><a href="${E(h)}">${E(t(r.title))}</a> <span class="muted">${E(t(typeLabel(r.type)))}</span></li>`; }).join('')}</ul></details>` : ''}</li>`;
   };
+  // Empty box: what this device opened recently and its favorites, so a resource is found again without typing.
+  const findAgain = () => {
+    let recent = [], favs = [];
+    try {recent = state.getRecent().slice(0, 8);} catch {}
+    try {favs = state.getFavorites().slice(0, 8);} catch {}
+    const list = (items, title) => items.length ? `<section class="rs-again"><h3>${title}</h3><ul>${items.map(i => `<li><a href="${E(i.href)}">${E(i.title)}</a></li>`).join('')}</ul></section>` : '';
+    return list(recent, L('Ouverts récemment', 'Opened recently')) + list(favs, L('Favoris', 'Favorites'));
+  };
   const filtered = () => searchResources(index, f);
   function draw() {
+    // the find-again lists stay while the box is empty, even when a remembered class pre-fills a filter
+    root.querySelector('#' + uid + '-again').innerHTML = f.query.trim() ? '' : findAgain();
     const any = f.query.trim() || f.cls || f.topic || f.type || f.projectable || f.printable;
     if (!any) {
       status.textContent = '';
@@ -121,7 +131,7 @@ ${related.length ? `<details class="rs-related"><summary>${L('Ressources liées'
 }
 
 // Standalone page #search[/<query>].
-export const searchPageMarkup = t => `<main id="main" class="page teacher-page rs-page" tabindex="-1"><h1>${t(['Rechercher', 'Search'])}</h1><p class="page-intro">${t(['Un seul champ pour les chapitres, diaporamas, exercices, automatismes, expériences, curiosités, défis, histoires, erreurs et annales de ce site.', 'One field for the chapters, slides, exercises, starters, experiments, curiosities, challenges, stories, errors and past papers of this site.'])}</p><div id="rs-host"><p role="status">${t(['Chargement…', 'Loading…'])}</p></div></main>`;
+export const searchPageMarkup = t => `<main id="main" class="page teacher-page rs-page" tabindex="-1"><h1>${t(['Rechercher', 'Search'])}</h1><p class="page-intro">${t(['Un seul champ pour les chapitres, diaporamas, exercices, automatismes, expériences, curiosités, défis, histoires, erreurs et annales de ce site. Depuis n’importe quelle page, la touche / (ou Ctrl+K) ouvre la recherche.', 'One field for the chapters, slides, exercises, starters, experiments, curiosities, challenges, stories, errors and past papers of this site. From any page, the / key (or Ctrl+K) opens search.'])}</p><div id="rs-host"><p role="status">${t(['Chargement…', 'Loading…'])}</p></div></main>`;
 export function mountSearchPage(main, {t, state, query = ''}) {
   let stop = () => {}, gone = false;
   mountResourceSearch(main.querySelector('#rs-host'), {t, state, query, isGone: () => gone}).then(s => {stop = s; if (gone) s(); main.querySelector('#' + 'rs-host input[type=search]')?.focus();})

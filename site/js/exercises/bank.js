@@ -102,7 +102,10 @@ export function buildStarter(o) {
   const levels = allowedLevels(o);
   // o.competencies (optional, main competencies of competencies.js): none given keeps the pool, the order and so the series
   // of a seed exactly as before. With a filter, `longOnly` tells the page that no short generator was left.
-  let pool = starterPool(o.cls).filter((t) => match(t, o) && hasCompetency(t.id, o.competencies));
+  // o.ids (optional): an explicit list of generators of any class, for starters on the prerequisites of a chapter
+  // (prerequisite-paths.js); class, chapter and topic filters then do not apply.
+  let pool = o.ids?.length ? TEMPLATES.filter((t) => o.ids.includes(t.id) && hasCompetency(t.id, o.competencies))
+    : starterPool(o.cls).filter((t) => match(t, o) && hasCompetency(t.id, o.competencies));
   const fast = pool.filter((t) => t.fast);
   if (o.fastOnly !== false && fast.length) pool = fast;
   const base = { kind: 'starter', cls: o.cls, seed: String(seed), minutes: o.minutes || 5, levels, items: [] };

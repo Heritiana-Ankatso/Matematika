@@ -4,7 +4,8 @@
 // handle, frequent errors), Projeter (the slide player, which keeps "Fond clair / Fond sombre"). The text is the chapter
 // deck (content/slides/<id>.json, read through sequence-model.js), as on the current chapter page, until the TeX
 // converter of stage 5 gives each course its full web text; notions sit in a green frame, proofs are folded under
-// « Démonstration ».
+// « Démonstration ». « Avant de commencer » (French courses with declared prerequisites): the diagnostic check and the
+// reactivation of prerequisites in a sheet (../prerequisite-start.js, loaded when it first opens; #chapter/<id>/demarrer opens it).
 import { resourceCatalog as completeCatalog } from '../resources-data.js';
 import { liveCompanionCatalog, liveCourses } from '../live-curriculum.js';
 import { editionFor } from '../resource-editions.js';
@@ -15,6 +16,7 @@ import { resolveLine } from '../lab/lines.js';
 import { typeset } from '../mathjax.js';
 import { keepOnRuling } from '../seyes-rhythm.js';
 import { topBar, bindMenu, bindSheets, sheet, sayer, E } from './kit.js';
+import { chapterPrerequisites } from '../prerequisite-paths.js';
 
 const P = (fr, en) => [fr, en];
 const catalog = liveCompanionCatalog(completeCatalog);
@@ -47,11 +49,12 @@ export function copybookPage({ t, lang, siteName, id }) {
   return `<div class="v8">${topBar({ t, world: 'lycee', siteName, lang })}<main id="main" tabindex="-1" class="v8-wrap v8-copybook v8-chapter" data-chapter="${E(c.id)}">`
     + `<p class="v8-where"><a href="#resources/${E(c.course)}">${E(pick(course?.title, 0) || c.course)}</a> · ${s(P('Chapitre', 'Chapter'))} ${c.number}</p>`
     + `<h1>${E(pick(c.title, L))}</h1>`
-    + `<p class="v8-actions"><button class="v8-btn" type="button" data-sheet-open="v8-exercises">${s(P('Exercices', 'Exercises'))}</button> <button class="v8-btn" type="button" data-sheet-open="v8-about">${s(P('Le chapitre', 'The chapter'))}</button> <a class="v8-btn" href="${E(assetHref('./slides/player.html'))}&amp;deck=${E(c.id)}" target="_blank" rel="noopener">${s(P('Projeter', 'Project'))}</a></p>`
+    + `<p class="v8-actions">${chapterPrerequisites(c.id).length ? `<button class="v8-btn" type="button" data-sheet-open="v8-before">${s(P('Avant de commencer', 'Before you start'))}</button> ` : ''}<button class="v8-btn" type="button" data-sheet-open="v8-exercises">${s(P('Exercices', 'Exercises'))}</button> <button class="v8-btn" type="button" data-sheet-open="v8-about">${s(P('Le chapitre', 'The chapter'))}</button> <a class="v8-btn" href="${E(assetHref('./slides/player.html'))}&amp;deck=${E(c.id)}" target="_blank" rel="noopener">${s(P('Projeter', 'Project'))}</a></p>`
     + `<nav class="v8-margin" aria-label="${s(P('Plan du chapitre', 'Chapter outline'))}" data-v8-margin></nav>`
     + `<div class="v8-course" data-v8-course aria-busy="true"><p role="status">${s(P('Chargement du cours…', 'Loading the lesson…'))}</p></div>`
     + `<nav class="v8-next" aria-label="${s(P('Ordre des chapitres', 'Chapter order'))}">${prev ? `<a href="#chapter/${E(prev.id)}">← ${E(pick(prev.title, L))}</a>` : '<span></span>'}${next ? `<a href="#chapter/${E(next.id)}">${E(pick(next.title, L))} →</a>` : ''}</nav>`
     + `</main>`
+    + (chapterPrerequisites(c.id).length ? sheet({ id: 'v8-before', title: s(P('Avant de commencer', 'Before you start')), body: `<p role="status">${s(P('Chargement…', 'Loading…'))}</p>`, t }) : '')
     + sheet({ id: 'v8-exercises', title: s(P('Exercices', 'Exercises')), body: `<p role="status">${s(P('Chargement…', 'Loading…'))}</p>`, t })
     + sheet({ id: 'v8-about', title: s(P('Le chapitre', 'The chapter')), body: aboutBody(c, L, s, []), t })
     + `</div>`;
@@ -118,6 +121,23 @@ export function bindCopybook(root, { lang }) {
   let cancelled = false;
   stops.push(() => { cancelled = true; controller.abort(); });
   const courseBox = page.querySelector('[data-v8-course]');
+  // « Avant de commencer »: filled on first opening; the address #chapter/<id>/demarrer opens it at once
+  const before = root.querySelector('#v8-before');
+  if (before) {
+    let started = false;
+    const start = async () => {
+      if (started) return; started = true;
+      try {
+        const m = await import('../prerequisite-start.js');
+        if (cancelled) return;
+        const host = before.querySelector('.v8-sheet-body');
+        host.innerHTML = m.prerequisiteStartHtml(c, L);
+        stops.push(m.mountPrerequisiteStart(host, c, L));
+      } catch { before.querySelector('.v8-sheet-body').innerHTML = `<p>${s(P('Cette partie ne peut pas être chargée.', 'This part could not be loaded.'))}</p>`; }
+    };
+    root.querySelector('[data-sheet-open="v8-before"]')?.addEventListener('click', start);
+    if (location.hash.split('/')[2] === 'demarrer') { start(); before.showModal?.() ?? before.setAttribute('open', ''); }
+  }
   (async () => {
     try {
       const r = await fetch(assetHref(`./slides/data/${encodeURIComponent(c.id)}.json`), { signal: controller.signal });
