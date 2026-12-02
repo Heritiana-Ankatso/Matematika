@@ -1,7 +1,9 @@
 // "Automatismes" (#automatismes): a generator of short fluency series. The teacher chooses the class, chapters, topics,
 // levels, number of questions and total time; the series can be projected from the page, printed (students, teacher),
-// or exported as LaTeX source or as a standalone projection page. Same seed, same series.
-import { CLASSES, buildStarter, starterCompetencies, describeLevels } from './exercises/bank.js';
+// or exported as LaTeX source or as a standalone projection page. Same seed, same series. With chapters ticked, the series
+// works on their prerequisites by default (focus 'prereq'), or on the chapters themselves (focus 'chapter').
+import { CLASSES, TEMPLATES, buildStarter, starterCompetencies, describeLevels } from './exercises/bank.js';
+import { chapterPrerequisites, prerequisiteGenerators } from './prerequisite-paths.js';
 import { competencyById } from './exercises/competencies.js';
 import { starterFigureHtml } from './exercises/starter-visual.js';
 import { html, esc, starterHtml, starterTex, projectionHtml } from './exercises/export.js';
@@ -12,7 +14,7 @@ import { practicable, mountBankPractice } from './practice/bank-practice.js';
 import * as reviewStore from './review-state.js';
 
 const KEY = 'maths-explorer-automatismes-v1';
-const DEFAULTS = { cls: '', chapters: [], domains: [], levels: [1, 2], competencies: [], count: 10, minutes: 5, order: 'progressive', fast: true, qcm: false, seed: '' };
+const DEFAULTS = { cls: '', chapters: [], domains: [], levels: [1, 2], competencies: [], count: 10, minutes: 5, order: 'progressive', fast: true, qcm: false, seed: '', focus: 'prereq' };
 const validCompetencies = (list) => (Array.isArray(list) ? list.filter((c) => competencyById(c)) : []);
 const newSeed = () => Math.random().toString(36).slice(2, 8);
 
@@ -23,7 +25,8 @@ export function automatismesPage(t, pair) {
 <div class="gen-layout">
 <form class="gen-form" id="gen-form" aria-label="${t(P('Réglages de la série', 'Series settings'))}" onsubmit="return false">
 <label class="gen-field"><span>${t(P('Classe', 'Class'))}</span><select name="cls">${classOptions(s.cls)}</select></label>
-<div id="gen-context">${contextNote(s, t)}</div><div id="gen-chapters"></div><div id="gen-domains"></div><div id="gen-levels">${levelChips(s.levels, t)}</div>
+<div id="gen-context">${contextNote(s, t)}</div><div id="gen-chapters"></div>
+<fieldset class="gen-focus"><legend>${t(P('Avec des chapitres cochés, la série porte sur', 'With chapters ticked, the series is about'))}</legend><label class="gen-check"><input type="radio" name="focus" value="prereq"${s.focus !== 'chapter' ? ' checked' : ''}> ${t(P('leurs prérequis (pour ouvrir la séance)', 'their prerequisites (to open the lesson)'))}</label><label class="gen-check"><input type="radio" name="focus" value="chapter"${s.focus === 'chapter' ? ' checked' : ''}> ${t(P('les chapitres eux-mêmes (pour consolider)', 'the chapters themselves (to consolidate)'))}</label><p class="muted gen-focus-note" id="gen-focus-note" role="status"></p></fieldset><div id="gen-domains"></div><div id="gen-levels">${levelChips(s.levels, t)}</div>
 <div id="gen-competencies">${competencyChips(validCompetencies(s.competencies), t)}</div><div id="gen-competency-note" class="gen-comp-note" role="status" aria-live="polite"></div>
 <div class="gen-row">
 <label class="gen-field"><span>${t(P('Questions', 'Questions'))}</span><input type="number" name="count" min="3" max="30" value="${s.count}"></label>
@@ -70,11 +73,11 @@ export function bindAutomatismes(root, t, { chapterTitle = (id) => id, launch = 
   bindContextNote(form, () => s);
   let doc = null, i = 0, showAnswer = false, running = false, left = 0, tick = null;
 
-  const read = () => ({ cls: form.elements.cls.value, chapters: checked(form, 'chapter'), domains: checked(form, 'domain'), levels: checked(form, 'level').map(Number).sort(), competencies: checked(form, 'competency'), count: Math.max(3, Math.min(30, Number(form.elements.count.value) || 10)), minutes: Math.max(1, Math.min(60, Number(form.elements.minutes.value) || 5)), order: form.elements.order.value, fast: form.elements.fast.checked, qcm: form.elements.qcm.checked, seed: form.elements.seed.value.trim() || s.seed });
+  const read = () => ({ cls: form.elements.cls.value, chapters: checked(form, 'chapter'), domains: checked(form, 'domain'), levels: checked(form, 'level').map(Number).sort(), competencies: checked(form, 'competency'), count: Math.max(3, Math.min(30, Number(form.elements.count.value) || 10)), minutes: Math.max(1, Math.min(60, Number(form.elements.minutes.value) || 5)), order: form.elements.order.value, focus: form.elements.focus.value === 'chapter' ? 'chapter' : 'prereq', fast: form.elements.fast.checked, qcm: form.elements.qcm.checked, seed: form.elements.seed.value.trim() || s.seed });
   const drawChips = (cls) => { $('#gen-chapters').innerHTML = chapterChips(cls, s.chapters.filter((c) => c.startsWith(cls)), chapterTitle, t); $('#gen-domains').innerHTML = domainChips(cls, s.domains, t); };
   drawChips(s.cls);
 
-  const subtitle = (o) => `${CLASSES.find((c) => c.id === o.cls).label}${o.chapters.length ? ` · ${o.chapters.map(chapterTitle).join(', ')}` : ''} · ${describeLevels(o.levels.length ? o.levels : [1, 2, 3])} · série ${o.seed}`;
+  const subtitle = (o) => `${CLASSES.find((c) => c.id === o.cls).label}${o.chapters.length ? ` · ${o.focus === 'prereq' && prerequisiteGenerators(o.chapters, TEMPLATES).length ? 'prérequis de ' : ''}${o.chapters.map(chapterTitle).join(', ')}` : ''} · ${describeLevels(o.levels.length ? o.levels : [1, 2, 3])} · série ${o.seed}`;
   const stopTimer = () => { running = false; clearInterval(tick); tick = null; };
   function drawStage() {
     const stage = $('#auto-stage');
@@ -136,7 +139,11 @@ export function bindAutomatismes(root, t, { chapterTitle = (id) => id, launch = 
     Object.assign(s, o, { seed: o.seed });
     saveSettings(KEY, s);
     stopTimer();
-    doc = buildStarter({ cls: o.cls, chapters: o.chapters, domains: o.domains, levels: o.levels.length ? o.levels : [1, 2, 3], count: o.count, minutes: o.minutes, order: o.order, fastOnly: o.fast, qcm: o.qcm, seed: o.seed, ...(o.competencies.length ? { competencies: o.competencies } : {}) });
+    // Starters open a lesson on what it reuses: with chapters ticked and the focus on prerequisites, the generators are
+    // those of the prerequisites of these chapters (prerequisite-paths.js), whatever their class.
+    const ids = o.focus === 'prereq' && o.chapters.length ? prerequisiteGenerators(o.chapters, TEMPLATES) : [];
+    $('#gen-focus-note').textContent = !o.chapters.length ? t(P('Coche un chapitre pour choisir.', 'Tick a chapter to choose.')) : o.focus === 'prereq' && !ids.length ? t(P('Aucun prérequis déclaré pour ces chapitres : la série porte sur les chapitres eux-mêmes.', 'No prerequisite declared for these chapters: the series is about the chapters themselves.')) : o.focus === 'prereq' ? `${t(P('Prérequis : ', 'Prerequisites: '))}${[...new Set(o.chapters.flatMap((ch) => chapterPrerequisites(ch).map((p) => p.label)))].join(', ')}.` : '';
+    doc = buildStarter({ ...(ids.length ? { ids } : {}), cls: o.cls, chapters: o.chapters, domains: o.domains, levels: o.levels.length ? o.levels : [1, 2, 3], count: o.count, minutes: o.minutes, order: o.order, fastOnly: o.fast, qcm: o.qcm, seed: o.seed, ...(o.competencies.length ? { competencies: o.competencies } : {}) });
     competencyNote(o);
     if (!keepPosition) i = 0;
     showAnswer = false; left = doc.secondsPerItem || 0;

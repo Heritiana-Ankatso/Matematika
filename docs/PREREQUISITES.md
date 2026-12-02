@@ -122,6 +122,22 @@ mathematical notation separately in the question, hint and solution. It produces
 It can miss synonyms and implicit reasoning; a quotation, negation or counterexample can also cause a false positive. Use explicit contracts
 and reasoned mention annotations, not increasingly permissive regular expressions, to resolve those cases.
 
+## On the site (2 December 2026)
+
+The same graph also drives three student and teacher features. They describe the site's own progression, never an
+official programme, and they mark nothing and store nothing.
+
+- **Avant de commencer** (`#chapter/<id>/demarrer`, `site/js/prerequisite-start.js`): an évaluation diagnostique (one
+  question per prerequisite, checked on the page, with a summary), then one reactivation card per prerequisite (where it is
+  taught, a question to get going again, lesson, exercises, laboratory), the ones the summary flags first.
+- **Starters on prerequisites** (`#automatismes`): with chapters ticked, the series works on their prerequisites by default.
+- The prerequisites of a chapter (`site/js/prerequisite-paths.js`) are the concepts `requires`d by what it `teaches`, plus
+  the profile's `reactivate` list for chapters that teach no new concept, placed in an earlier chapter, an inherited course
+  or the assumed entry knowledge; a concept taught later is never asked.
+- `diagnose` on a concept lists the bank generators that test it (level 1, converted to practice items); without it, the
+  generators of the chapter that teaches it are used. `tests/prerequisite-start.test.mjs` checks every declared one.
+- `make site` publishes the graph as `site/js/prerequisite-data.js` (labels, requires, diagnose, teaches, reactivate only).
+
 ## Extend the system
 
 Add a concept with a label, prerequisite ids and selective detection patterns; place it in each relevant course or declare prior knowledge.

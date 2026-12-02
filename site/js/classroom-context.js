@@ -17,7 +17,9 @@ export function autoDefaults(tools=null){
 // Records a page or chapter that was opened. `item` = {type,id,title,href}; never throws.
 export function noteOpen(item){try{if(getRecent()[0]?.href===item.href)return true;return addRecent(item);}catch{return false;}}
 // Titles of the routes worth remembering. Returns null for the others (home, dashboard, missing page).
-const TOOLS={automatismes:P('Automatismes','Starters'),sheets:P('Fiches et évaluations','Worksheets and tests'),slides:P('Diaporamas','Slides'),resources:P('Cours','Lessons'),bank:P('Exercices','Exercises'),pack:P('Lot de documents','Document pack'),sources:P('Sources LaTeX','LaTeX sources'),errors:P('Erreurs fréquentes','Common errors'),lab:P('Laboratoire','Laboratory'),gallery:P('Curiosités','Curiosities')};
+const TOOLS={automatismes:P('Automatismes','Starters'),sheets:P('Fiches et évaluations','Worksheets and tests'),slides:P('Diaporamas','Slides'),resources:P('Cours','Lessons'),bank:P('Exercices','Exercises'),pack:P('Lot de documents','Document pack'),sources:P('Sources LaTeX','LaTeX sources'),errors:P('Erreurs fréquentes','Common errors'),lab:P('Laboratoire','Laboratory'),gallery:P('Curiosités','Curiosities'),challenges:P('Défis','Challenges'),biographies:P('Biographies','Biographies'),stories:P('Histoires','Stories'),history:P('Chronologies','Timelines'),basics:P('Bases','Foundations'),intuition:P('Contre l’intuition','Against intuition'),fractals:P('Fractales','Fractals'),topics:P('Domaines','Topics'),workshop:P('Atelier','Workshop'),review:P('Réviser','Review'),olympiad:P('Olympiades','Olympiad'),contests:P('Concours','Contests'),university:P('Université','University')};
+// `extraTitle`: the page's own heading (app.js passes the h1 of a page with an id), so a curiosity or a challenge is
+// remembered by its name, never by its address.
 export function recentFor(page,id,tab,t,extraTitle=''){
  if(page==='chapter'&&id){const title=chapterTitle(id);return title?{type:'chapter',id:'chapter-'+id,title,href:'#chapter/'+id}:null;}
  if(!TOOLS[page])return null;
@@ -41,3 +43,14 @@ export function mountContextStrip(main,html){
  const strip=main.querySelector('[data-ctx-strip]');
  strip?.querySelector('[data-ctx-clear]')?.addEventListener('click',()=>{try{setChapter('');}catch{}strip.remove();});
 }
+
+// The items opened recently on this device, newest first, optionally only those whose address starts with one of `pages`
+// (hub pages show the recent pages of their own section). Storage failures give an empty list.
+// `deep`: only pages below a tab (a chapter, a curiosity, an experiment...), never a tab the page already links to.
+export function recentItems({pages=null,limit=6,deep=false}={}){
+ let list=[];try{list=getRecent();}catch{}
+ const parts=h=>String(h||'').replace(/^#/,'').split('/').filter(Boolean);
+ return list.filter(i=>i.href&&(!pages||pages.includes(parts(i.href)[0]))&&(!deep||(parts(i.href).length>1&&!/^#bank\/annales$/.test(i.href)))).slice(0,limit);
+}
+export const recentListHtml=(items,t,{title=P('Ouverts récemment sur cet appareil','Opened recently on this device'),cls='recent-strip'}={})=>items.length
+ ?`<section class="${cls}" aria-label="${E(t(title))}"><h2>${E(t(title))}</h2><ul>${items.map(i=>`<li><a href="${E(i.href)}">${E(i.title)}</a></li>`).join('')}</ul></section>`:'';

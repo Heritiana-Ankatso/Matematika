@@ -428,6 +428,59 @@ def canonical(src, number, attach_figures=False, extra=None, skip_sections=None,
     return out
 
 
+LESSON_TOKENS = re.compile(r'\\subsection\{([^}]*)\}|\\begin\{(keypoint|method)\}\[([^\]]*)\]|\\paragraph\{([^}]*)\}')
+
+
+def lesson_slides(src, number):
+    """Terminale: slides taken straight from the lesson unit C??.{fr,en}.tex (figures already replaced by \\figtok).
+    The lesson is the only source (owner, 30 November 2026): its objectives box, then the notes (one slide per prose
+    run, key point, method, worked example, pitfall or proof, headed by its subsection), then the research activity.
+    Exercises, problems and teacher material are not slides. The same function reads both editions, so the two
+    sequences have the same structure by construction (`main` and tests/slides_check.py verify it)."""
+    m = re.search(r'\\mxunit(?:\[[^\]]*\])?\{[^}]*\}\{([^}]*)\}', src)
+    if not m: raise ValueError('lesson without \\mxunit header')
+    ch = src[m.end():]
+    nm = re.search(r'\\section\{([^}]*)\}', ch)   # the first section is the course notes
+    nx = re.search(r'\\section\{', ch[nm.end():]) if nm else None
+    notes = ch[nm.end(): nm.end() + nx.start()] if nm and nx else ''
+    act = re.search(r'\\section\{[^}]*\}(.*?)(?=\\section\{)', ch[nm.end() + nx.start():], re.S) if nm and nx else None
+    act_title = re.match(r'\\section\{([^}]*)\}', ch[nm.end() + nx.start():]).group(1) if act else ''
+    slides = [slide('title', clean_title(m.group(1)), '')]
+    obj = re.search(r'\\begin\{keypoint\}\[[^\]]*\](.*?)\\end\{keypoint\}', ch, re.S)
+    if obj and obj.start() < (nm.start() if nm else len(ch)): slides.append(slide('goals', '', text2html(obj.group(1))))
+    unit = clean_title(nm.group(1)) if nm else ''; i = 0; pending = ''   # prose before the first subsection takes the section title
+    def flush():
+        nonlocal pending
+        t = pending.strip(); pending = ''
+        if len(re.sub(r'\s', '', t)) > 20: slides.append(slide('concept', unit, text2html(t)))
+    while i < len(notes):
+        mm = LESSON_TOKENS.search(notes, i)
+        pending += notes[i: mm.start() if mm else len(notes)]
+        if not mm: break
+        if mm.group(1) is not None: flush(); unit = clean_title(mm.group(1)); i = mm.end()
+        elif mm.group(2):
+            flush(); k = mm.end(); e0, e1 = env_end(notes, k, mm.group(2))
+            slides.append(slide('concept' if mm.group(2) == 'keypoint' else 'method', unit, text2html(notes[k:e0]), None, clean_title(mm.group(3)))); i = e1
+        else:
+            flush(); k = mm.end(); nxt = LESSON_TOKENS.search(notes, k)
+            body = notes[k: nxt.start() if nxt else len(notes)]
+            kind = paragraph_kind(mm.group(4))
+            slides.append(slide(kind, unit, text2html(body), None, clean_title(mm.group(4)) if kind == 'concept' else None)); i = nxt.start() if nxt else len(notes)
+    flush()
+    if act: slides.append(slide('activity', clean_title(act_title), text2html(act.group(1))))
+    return [x for x in slides if x['k'] == 'title' or x['b'].strip()]
+
+
+def paragraph_kind(title):
+    """The kind of a \\paragraph{...} of a lesson, from the start of its title; the same rule for both editions
+    (Piège/Pitfall, Démonstration/Preuve/Proof, Exemple/Example/Worked example): anything else is a concept."""
+    t = clean_title(title).lower()
+    if re.match(r'(piège|pitfall)', t): return 'error'
+    if re.match(r'(démonstration|preuve|proof)', t): return 'proof'
+    if re.match(r'(exemples?|examples?|(fully )?worked example)\b', t): return 'example'
+    return 'concept'
+
+
 # ---------------------------------------------------------------- driver
 END = '<end of the deck>'   # WIDGETS pattern that places a canvas after the last slide
 
@@ -497,11 +550,12 @@ WIDGETS = {
     'stmg-03': [(r'Variations and graph', {'type': 'fn', 'mode': 'log', 'modes': ['log']})], 'stmg-04': [(r'Definition and graph of the reciprocal', {'type': 'fn', 'mode': 'inv', 'modes': ['inv']}), (r'Sign and factorisation', {'type': 'signtable'})],
     'stmg-05': [(r'Linear regression', {'type': 'scatter'})], 'stmg-06': [(r'Weighted trees', {'type': 'tree'}), (r'^Conditioning', {'type': 'twoway', 'n': 500})],
     'stmg-07': [(r'Binomial distribution: recognising', lab('probability/run')), (r'Binomial probabilities', lab('probability/read'))],
-    'terminale-01': [(r'^Proof by induction', lab('cobweb/steps'))], 'terminale-02': [(r'^Vector calculus', lab('space-lines/param'))],
-    'terminale-03': [(r'^Course notes', {'type': 'limit'})], 'terminale-06': [(r'^Convexity', {'type': 'convex'})],
-    'terminale-07': [(r'^Reminders', {'type': 'tree'})], 'terminale-09': [(r'^Line, plane and normal', lab('space-lines/normal'))],
-    'terminale-12': [(r'^Sums and transformations', {'type': 'rv'})], 'terminale-13': [(r'^Parametric lines', lab('space-lines/param')), (r'^Intersections', lab('space-lines/parallel'))],
-    'terminale-14': [(r'^Circle and functions', lab('trig/quadrants'))], 'terminale-11': [(r'^Area and antiderivative', lab('integral/bound'))],
+    # Terminale decks come from the lessons: the pattern is read on the FRENCH unit title and must name one unit
+    'terminale-01': [(r'^Raisonnement par récurrence$', lab('cobweb/steps'))], 'terminale-02': [(r'^Calcul vectoriel$', lab('space-lines/param'))],
+    'terminale-03': [(r'^Notes de cours$', {'type': 'limit'})], 'terminale-06': [(r'^Convexité$', {'type': 'convex'})],
+    'terminale-07': [(r'^Rappels : conditionnement et indépendance$', {'type': 'tree'})], 'terminale-09': [(r'^Droite, plan et vecteur normal$', lab('space-lines/normal'))],
+    'terminale-12': [(r'^Sommes et transformations$', {'type': 'rv'})], 'terminale-13': [(r'^Droites paramétrées$', lab('space-lines/param')), (r'^Intersections$', lab('space-lines/parallel'))],
+    'terminale-14': [(r'^Cercle et fonctions$', lab('trig/quadrants'))], 'terminale-11': [(r'^Aire et primitive$', lab('integral/bound'))],
     'expertes-01': [(r'^Conjugate', {'type': 'complex', 'mode': 'alg'})], 'expertes-02': [(r'^Argument and trigonometric', {'type': 'complex', 'mode': 'polar'}), (r'^Modulus', lab('complex/scale'))],
     'expertes-03': [(r'^Product and arguments', lab('complex/angles')), (r'^Exponential form', lab('trig/exact'))],
     'expertes-04': [(r'^Quadratics with real', {'type': 'cquad'})], 'expertes-05': [(r'roots of unity', {'type': 'roots', 'n': 6})],
@@ -517,17 +571,42 @@ WIDGETS = {
 }
 
 
-def add_widgets(cid, slides):
+LESSON_COURSES = ('terminale',)   # courses whose decks are generated from the lesson units only (no hand-written deck)
+
+
+def unit_runs(slides, key):
+    """The consecutive runs of slides that share a unit title: [(first index, last index, title)]."""
+    runs = []
+    for i, sl in enumerate(slides):
+        title = sl['t'][key] if isinstance(sl['t'], list) else sl['t']
+        if runs and runs[-1][2] == title: runs[-1][1] = i
+        else: runs.append([i, i, title])
+    return runs
+
+
+def add_widgets(cid, slides, problems=None):
+    """Insert the canvases of WIDGETS[cid] after the unit they belong to.
+    Decks generated from lessons are strict: the pattern is read on the French unit title (the lesson's own language,
+    not a translation), must name one unit exactly (never two, never none), and a failure stops the build
+    (`problems`) instead of printing a line, so no canvas can silently sit next to the wrong section."""
+    strict = any(cid.startswith(c + '-') for c in LESSON_COURSES)
     for rx, spec in WIDGETS.get(cid, []):
         if any(sl.get('k') == 'widget' and sl.get('w') == spec for sl in slides):
             continue
-        idx = [len(slides) - 1] if rx == END else [i for i, s in enumerate(slides) if re.search(rx, s['t'][1] or '')]
-        # A French-only source has no English heading to match. The existing shared
-        # exploration then follows its notes rather than inventing a translation.
-        if not idx and slides and not any(s['t'][1] for s in slides): idx = [len(slides) - 1]
-        if not idx: print('  no unit for widget', cid, rx); continue
-        j = idx[0]
-        while j + 1 < len(slides) and slides[j + 1]['t'] == slides[idx[0]]['t']: j += 1
+        if strict:
+            runs = [r for r in unit_runs([s for s in slides if s['k'] != 'widget'], 0) if re.search(rx, r[2] or '')]
+            if len(runs) != 1:
+                msg = f'{cid}: widget pattern {rx!r} names {len(runs)} units ({[r[2] for r in runs]}); it must name exactly one'
+                (problems.append(msg) if problems is not None else sys.exit(msg)); continue
+            j = runs[0][1]
+        else:
+            idx = [len(slides) - 1] if rx == END else [i for i, s in enumerate(slides) if re.search(rx, s['t'][1] or '')]
+            # A French-only source has no English heading to match. The existing shared
+            # exploration then follows its notes rather than inventing a translation.
+            if not idx and slides and not any(s['t'][1] for s in slides): idx = [len(slides) - 1]
+            if not idx: print('  no unit for widget', cid, rx); continue
+            j = idx[0]
+            while j + 1 < len(slides) and slides[j + 1]['t'] == slides[idx[0]]['t']: j += 1
         if spec['type'] == 'lab': t, b = lab_title(spec['ref']), LAB_BODY
         else: t, b = WTEXT.get(f"{spec['type']}:{spec.get('mode')}", WTEXT[spec['type']])
         if cid.startswith('expertes-'):   # brief: experiments give evidence, not proof (audit 2026-10-17)
@@ -555,6 +634,7 @@ def files():
         'premiere': ('chapitres/C{n:02d}', lambda src,n: canonical(src,n,attach_figures=True,extra={'application':'try','proof':'proof'},skip_sections=r'(MCQ|QCM|Diagnostic)',goals_first=True)),
         'seconde': ('s{n:02d}', lambda src,n: canonical(src,n,attach_figures=True)),
         'stmg': ('c{n:02d}', canonical),
+        'terminale': ('chapitres/C{n:02d}', lesson_slides),
         'expertes': ('chapitres/C{n:02d}', lambda src,n: canonical(src,n,attach_figures=True,extra={'proof':'proof'},subsections=True,skip_sections=r'(Automatismes|Fluency|Exercices|Exercises|Problème|Problem)$')),
     }
     # Malagasy books (content/tex/mada/<course>/, copied from the owner's Mada-Boky repository): French only, the n-th chapter file
@@ -575,6 +655,59 @@ def files():
         yield chapter['id'],course,n,SRC/course/(base+'.fr.tex'),SRC/course/(base+'.en.tex'),parser
 
 
+WRAP_AT = 34   # printed width of a display line, in characters of formula (a slide column holds about 40)
+
+
+def printed(tex):
+    """Rough printed width of a formula: a command counts for one character, braces and indices for none."""
+    return len(re.sub(r'[{}_^\\s]', '', re.sub(r'\\q?quad', 'xx', re.sub(r'\\[A-Za-z]+', 'x', tex))))
+
+
+def wrap_display(tex):
+    """A single-line display wider than a slide column breaks at its top-level \\quad and \\qquad separators into a
+    `gathered` block (lines of at most WRAP_AT printed characters); displays that already have line structure are left
+    as written. The lesson keeps its full-width formulas, domain conditions included, so the deck must be able to show them."""
+    body = tex[2:-2].strip()
+    if printed(body) <= WRAP_AT or re.search(r'\\\\|aligned|gathered|array|cases|matrix|\\left|\\right', body): return tex
+    parts, depth, cur, i = [], 0, '', 0
+    while i < len(body):
+        c = body[i]
+        depth += (c == '{') - (c == '}')
+        m = re.match(r'\\q?quad(?![A-Za-z])', body[i:]) if depth == 0 and c == '\\' else None
+        if m and cur.strip():
+            parts.append(cur.strip()); cur = ''; i += m.end(); continue
+        cur += c; i += 1
+    if cur.strip(): parts.append(cur.strip())
+    lines, line = [], ''
+    for part in parts:
+        if line and printed(line) + printed(part) + 2 > WRAP_AT: lines.append(line); line = part
+        else: line = (line + '\\quad ' + part) if line else part
+    lines.append(line)
+    return tex if len(lines) < 2 else '\\[\\begin{gathered}' + ' \\\\ '.join(lines) + '\\end{gathered}\\]'
+
+
+def extract_deck(cid, course, n, fr, en, fn):
+    """The slides of one deck built from TeX units: ({lang: [slides]}, {lang: [(deck, figure number, code)]}).
+    Pure text work (no TeX run); shared by `main` and tests/slides_check.py."""
+    sequences, figs = {}, {}
+    for lang, source in (('fr', fr), ('en', en)):
+        if not source.exists(): continue
+        if course in MADA_COURSES: body, figures = extract_figs(mada_text(cid, course, n, source))
+        else: body, figures = extract_figs(notation.expand(resolve_counts(inline_includes(source.read_text(encoding='utf8'), SRC / course, lang), lang), lang))
+        parsed = fn(body, n); figs[lang] = []
+        for slide in parsed:
+            slide['b'], refs = fig_tokens(slide['b'])
+            if refs: slide['f'] = refs
+            if slide['k'] == 'goals' and not slide['t']: slide['t'] = 'Objectifs' if lang == 'fr' else 'Objectives'
+            if course in LESSON_COURSES:
+                slide['b'] = re.sub(r'\\\[[\s\S]*?\\\]', lambda m: wrap_display(m.group(0)), clean_residue(slide['b']))
+            for key in ('a', 'h'):
+                if not slide.get(key): slide.pop(key, None)
+            for ref in refs: figs[lang].append((cid, ref, figures[ref - 1]))
+        sequences[lang] = parsed
+    return sequences, figs
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for old in OUT.glob('*.json'): old.unlink()
@@ -583,30 +716,22 @@ def main():
     for c in CATALOG['chapters']:
         if c['course'] in MADA_COURSES and c.get('labs'): WIDGETS.setdefault(c['id'], [(END, lab(ref)) for ref in c['labs']])
     for cid, course, n, fr, en, fn in files():
-        sequences = {}
-        for lang, source in (('fr', fr), ('en', en)):
-            if not source.exists(): continue
-            if course in MADA_COURSES: body, figures = extract_figs(mada_text(cid, course, n, source))
-            else: body, figures = extract_figs(notation.expand(resolve_counts(inline_includes(source.read_text(encoding='utf8'), SRC / course, lang), lang), lang))
-            parsed = fn(body, n)
-            for slide in parsed:
-                slide['b'], refs = fig_tokens(slide['b'])
-                if refs: slide['f'] = refs
-                if slide['k'] == 'goals' and not slide['t']: slide['t'] = 'Objectifs' if lang == 'fr' else 'Objectives'
-                for key in ('a', 'h'):
-                    if not slide.get(key): slide.pop(key, None)
-                for ref in refs: jobs.setdefault((course, lang), []).append((cid, ref, figures[ref - 1]))
-            sequences[lang] = parsed
+        sequences, figs = extract_deck(cid, course, n, fr, en, fn)
+        for lang, items in figs.items():
+            for item in items: jobs.setdefault((course, lang), []).append(item)
         if not sequences: problems.append('missing ' + cid); continue
         combined = combine_sequences(sequences)
-        combined['slides'] = add_widgets(cid, combined['slides'])
+        if course in LESSON_COURSES and any('slides' in e for e in combined['editions'].values()):
+            problems.append(f'{cid}: the French and English lessons give different slide sequences (kind or number of slides); fix the lesson twin, never the deck')
+        combined['slides'] = add_widgets(cid, combined['slides'], problems)
         for edition in combined['editions'].values():
-            if 'slides' in edition: edition['slides'] = add_widgets(cid, edition['slides'])
+            if 'slides' in edition: edition['slides'] = add_widgets(cid, edition['slides'], problems)
         decks[cid] = {'course': course, 'number': n, **combined, 'kind': 'extracted'}
     for p in sorted((ROOT / 'content/slides').glob('*.json')) if (ROOT / 'content/slides').exists() else []:
         d = normalise_deck(json.loads(p.read_text(encoding='utf8')))
         if d['id'] not in CH: continue
         d['course']=CH[d['id']]['course'];d['number']=CH[d['id']]['number']
+        if d['course'] in LESSON_COURSES: problems.append(f'{p.name}: a hand-written deck for a course whose slides come from its lessons; delete it and edit the lesson'); continue
         d['slides'] = add_widgets(d['id'], d['slides']); d['kind'] = 'authored'; decks[d['id']] = d
         for edition in d['editions'].values():
             if 'slides' in edition: edition['slides'] = add_widgets(d['id'], edition['slides'])

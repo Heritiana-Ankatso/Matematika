@@ -5,7 +5,11 @@
     "numbers.rational": {
       "label": "Calcul sur les nombres et fractions",
       "requires": [],
-      "patterns": []
+      "patterns": [],
+      "diagnose": [
+        "s4-bilan-qcm",
+        "s4-bilan-error"
+      ]
     },
     "powers.integer": {
       "label": "Puissances entières",
@@ -19,7 +23,11 @@
       "requires": [
         "numbers.rational"
       ],
-      "patterns": []
+      "patterns": [],
+      "diagnose": [
+        "s-solve",
+        "s-inequation"
+      ]
     },
     "algebra.factorisation": {
       "label": "Développement et factorisation",
@@ -29,6 +37,11 @@
       "patterns": [
         "factoris",
         "discriminant"
+      ],
+      "diagnose": [
+        "s-expand",
+        "s-factor",
+        "s4-alg-qcm"
       ]
     },
     "algorithms.loop": {
@@ -50,6 +63,10 @@
       "patterns": [
         "pourcent",
         "coefficient[s]? multiplicateur"
+      ],
+      "diagnose": [
+        "s-percent",
+        "s4-prop-qcm"
       ]
     },
     "geometry.triangle_cosine": {
@@ -64,7 +81,10 @@
       "requires": [
         "algebra.linear"
       ],
-      "patterns": []
+      "patterns": [],
+      "diagnose": [
+        "s-affine-sign"
+      ]
     },
     "numbers.divisibility": {
       "label": "Divisibilité des entiers",
@@ -74,6 +94,10 @@
       "patterns": [
         "divisibilit",
         "congruence"
+      ],
+      "diagnose": [
+        "s4-arith-qcm",
+        "s4-arith-tf"
       ]
     },
     "geometry.vectors": {
@@ -84,6 +108,10 @@
       "patterns": [
         "vecteurs?",
         "\\\\(?:overrightarrow|vect)\\b"
+      ],
+      "diagnose": [
+        "s4-vec-qcm",
+        "s4-vec-tf"
       ]
     },
     "geometry.lines": {
@@ -95,6 +123,10 @@
       "patterns": [
         "\\bdroite\\b",
         "équation cartésienne"
+      ],
+      "diagnose": [
+        "s4-line-qcm",
+        "s4-line-error"
       ]
     },
     "numbers.intervals": {
@@ -102,14 +134,22 @@
       "requires": [
         "algebra.linear"
       ],
-      "patterns": []
+      "patterns": [],
+      "diagnose": [
+        "s-abs-interval",
+        "s4-real-qcm"
+      ]
     },
     "functions.reference": {
       "label": "Fonctions de référence",
       "requires": [
         "algebra.linear"
       ],
-      "patterns": []
+      "patterns": [],
+      "diagnose": [
+        "s-func-evaluate",
+        "s4-func-qcm"
+      ]
     },
     "statistics.univariate": {
       "label": "Statistiques à une variable",
@@ -119,6 +159,10 @@
       "patterns": [
         "quartile",
         "médiane"
+      ],
+      "diagnose": [
+        "s-mean-update",
+        "s4-stat-qcm"
       ]
     },
     "functions.variations": {
@@ -131,6 +175,10 @@
         "extremum",
         "minimum",
         "maximum"
+      ],
+      "diagnose": [
+        "s4-var-qcm",
+        "s4-var-tf"
       ]
     },
     "probability.elementary": {
@@ -149,6 +197,10 @@
         "probabilités? conditionnell",
         "conditionnement",
         "P\\s*\\([^)]*\\\\mid"
+      ],
+      "diagnose": [
+        "s-proba-tree",
+        "s4-proba-qcm"
       ]
     },
     "probability.independence": {
@@ -159,6 +211,10 @@
       "patterns": [
         "événements? indépendants?",
         "tirages? indépendants?"
+      ],
+      "diagnose": [
+        "s4-proba-tf",
+        "s4-proba-draws"
       ]
     },
     "sequences.arithmetic": {
@@ -168,6 +224,9 @@
       ],
       "patterns": [
         "suites? arithmétique"
+      ],
+      "diagnose": [
+        "p-arith-seq"
       ]
     },
     "sequences.geometric": {
@@ -178,6 +237,9 @@
       ],
       "patterns": [
         "suites? géométrique"
+      ],
+      "diagnose": [
+        "p-geo-seq"
       ]
     },
     "sequences.sum": {
@@ -209,6 +271,10 @@
       "patterns": [
         "second degré",
         "discriminant"
+      ],
+      "diagnose": [
+        "p-quad-qcm",
+        "p-quad-tf"
       ]
     },
     "geometry.dot_product": {
@@ -219,16 +285,25 @@
       ],
       "patterns": [
         "produit scalaire"
+      ],
+      "diagnose": [
+        "p-dot",
+        "p-dot-qcm"
       ]
     },
     "analysis.derivative": {
       "label": "Dérivation et tangente",
       "requires": [
-        "functions.reference"
+        "functions.reference",
+        "geometry.lines"
       ],
       "patterns": [
         "dériv(?:ée|er|ation)",
         "tangente"
+      ],
+      "diagnose": [
+        "p-deriv-qcm",
+        "p-deriv-tf"
       ]
     },
     "analysis.optimisation": {
@@ -265,6 +340,10 @@
       "patterns": [
         "espérance",
         "loi de probabilité"
+      ],
+      "diagnose": [
+        "p-rv",
+        "p-rv-qcm"
       ]
     },
     "probability.variance": {
@@ -274,6 +353,9 @@
       ],
       "patterns": [
         "variance"
+      ],
+      "diagnose": [
+        "p-rv"
       ]
     },
     "functions.exponential": {
@@ -285,6 +367,10 @@
         "exponentiell",
         "\\\\exp\\b",
         "(?<![a-z])e\\^\\s*\\{?\\s*[-(]?[a-z]"
+      ],
+      "diagnose": [
+        "p-exp-equation",
+        "p-exp-qcm"
       ]
     },
     "trigonometry.radians": {
@@ -296,6 +382,10 @@
         "radians?",
         "angles? associés?",
         "cercle trigonométrique"
+      ],
+      "diagnose": [
+        "p-trig-qcm",
+        "p-trig-tf"
       ]
     },
     "proof.induction": {
@@ -317,6 +407,10 @@
       "patterns": [
         "plans? de l.espace",
         "repère orthonormé de l.espace"
+      ],
+      "diagnose": [
+        "t-sp-qcm",
+        "t-sp-tf"
       ]
     },
     "analysis.sequence_limit": {
@@ -327,6 +421,10 @@
       "patterns": [
         "limite de (?:la |cette |une )?suite",
         "suite.+converg"
+      ],
+      "diagnose": [
+        "t-seq-limit",
+        "t-lim-qcm"
       ]
     },
     "analysis.function_limit": {
@@ -338,6 +436,10 @@
         "croissance comparée",
         "limite.+fonction",
         "\\\\lim\\b"
+      ],
+      "diagnose": [
+        "t-func-limit",
+        "t-flim-qcm"
       ]
     },
     "combinatorics": {
@@ -384,6 +486,10 @@
         "binomial",
         "\\\\d?binom\\b",
         "\\\\mathcal\\s*B"
+      ],
+      "diagnose": [
+        "t-binom-calc",
+        "t-prob-qcm"
       ]
     },
     "functions.logarithm": {
@@ -395,6 +501,10 @@
         "logarithme népérien",
         "\\\\ln\\b",
         "\\bln\\s*\\("
+      ],
+      "diagnose": [
+        "t-ln-qcm",
+        "t-ln-deriv"
       ]
     },
     "geometry.space_orthogonality": {
@@ -412,6 +522,9 @@
       ],
       "patterns": [
         "primitives?"
+      ],
+      "diagnose": [
+        "t-prim-qcm"
       ]
     },
     "analysis.differential_equation": {
@@ -433,6 +546,10 @@
         "intégral",
         "\\\\int\\b",
         "\\\\displaystyle\\s*\\\\int"
+      ],
+      "diagnose": [
+        "t-integral",
+        "t-int-qcm"
       ]
     },
     "analysis.integral_mean": {
@@ -496,6 +613,10 @@
         "nombres? complexes?",
         "partie imaginaire",
         "\\\\mathbb\\s*\\{?C"
+      ],
+      "diagnose": [
+        "e2-cx-qcm",
+        "e2-cx-tf"
       ]
     },
     "complex.geometry": {
@@ -529,6 +650,10 @@
       "patterns": [
         "congruence",
         "\\\\pmod\\b"
+      ],
+      "diagnose": [
+        "e4-cong-qcm",
+        "e4-cong-tf"
       ]
     },
     "numbers.bezout": {
@@ -557,6 +682,9 @@
       ],
       "patterns": [
         "matrices?"
+      ],
+      "diagnose": [
+        "e5-mat-qcm"
       ]
     },
     "discrete.graphs": {
@@ -646,6 +774,35 @@
         "probability.independence": {
           "chapter": "seconde-14"
         }
+      },
+      "reactivate": {
+        "seconde-05": [
+          "numbers.rational",
+          "numbers.intervals",
+          "geometry.vectors",
+          "geometry.lines"
+        ],
+        "seconde-08": [
+          "numbers.rational",
+          "algebra.linear"
+        ],
+        "seconde-11": [
+          "percentages",
+          "statistics.univariate"
+        ],
+        "seconde-12": [
+          "geometry.vectors",
+          "geometry.lines"
+        ],
+        "seconde-13": [
+          "numbers.divisibility",
+          "algebra.linear"
+        ],
+        "seconde-15": [
+          "functions.reference",
+          "functions.variations",
+          "algebra.factorisation"
+        ]
       }
     },
     "premiere": {
@@ -696,6 +853,12 @@
         "trigonometry.radians": {
           "chapter": "premiere-10"
         }
+      },
+      "reactivate": {
+        "premiere-05": [
+          "probability.conditional",
+          "percentages"
+        ]
       }
     },
     "terminale": {
@@ -796,6 +959,12 @@
         "probability.markov": {
           "chapter": "expertes-11"
         }
+      },
+      "reactivate": {
+        "expertes-05": [
+          "complex.algebra",
+          "geometry.vectors"
+        ]
       }
     },
     "stmg": {
@@ -842,6 +1011,17 @@
         "probability.binomial": {
           "chapter": "stmg-07"
         }
+      },
+      "reactivate": {
+        "stmg-04": [
+          "functions.reference",
+          "functions.variations"
+        ],
+        "stmg-08": [
+          "percentages",
+          "sequences.geometric",
+          "probability.conditional"
+        ]
       }
     }
   },

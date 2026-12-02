@@ -1,5 +1,19 @@
 # Handoff
 
+## Ported from Maths-explorer: FAUX flag, Terminale slides from the lessons, prerequisites, finding again (2 December 2026)
+
+- Maths-explorer #96 (red FAUX flag on every false claim of Erreurs): content ported, drawn with this site's tokens (no
+  comic stamp). #97 (Terminale decks generated from the lessons `C??.{fr,en}.tex`, hand-written Terminale decks and drafts
+  removed, `tests/slides_check.py` guards it; Seconde s01 and s04 without congruences): merged into this site's
+  `build-slides.py` (Malagasy branch kept in `extract_deck`) and `build-lecture-slides.py` (its own `weight` kept, the
+  `split_broken` step added); decks, figures and lecture PDFs rebuilt with TeX. #94 was already here. #98 (navigation
+  rework: five sections, hubs, new home) is Maths-explorer design and is not ported.
+- « Avant de commencer » (diagnostic check and reactivation of prerequisites), starters on prerequisites, and finding pages
+  again (shortcut `/` or Ctrl+K, recents named by their heading, recent items and favorites on the empty search page), as in
+  Maths-explorer's HANDOFF entry of the same day. Here the copybook chapter page shows « Avant de commencer » as a sheet
+  (`site/js/v8/copybook.js`; `#chapter/<id>/demarrer` opens it); there are no hub pages. Only the French courses have
+  prerequisite profiles; extending `content/data/prerequisites.json` to the other curricula would bring the same tab there.
+
 ## Practice programme: batches 2 and 3 ported (29 November 2026)
 
 Ported from Maths-explorer (batch 2: PR #92, merge commit 98bd667; batch 3: the Erreurs and Défis items) in one pull request.

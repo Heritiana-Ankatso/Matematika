@@ -4,7 +4,7 @@ Always read `.claude/skills/slides-interactive-math/SKILL.md` then `.claude/skil
 (owner rule).
 
 - Deck content: source depends on the course, see the table in `docs/SLIDES.md` "Where decks come from"
-  (`content/slides/<deck>.json`, `content/slides/draft/`, or TeX units). Build: `make slides`.
+  (`content/slides/<deck>.json` for Seconde and Première authored decks, or TeX units; Terminale is generated from its lessons, edit the lesson). Build: `make slides`.
 - A laboratory experiment as a canvas: `lab('<experiment>/<mission>')` in the `WIDGETS` table of `scripts/build-slides.py` (or
   `{"type": "lab", "ref": ...}` in an authored deck). Choose the mission from the slide's section title; the experiment file is the
   one source (do not write a new widget for a maths object an experiment already covers). Details in `docs/SLIDES.md`.

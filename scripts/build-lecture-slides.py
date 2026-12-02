@@ -86,6 +86,11 @@ def weight(html_text):
     # displayed maths is a block of its own, and every \\ row in it (matrices, systems, tables) is another line of height
     plain=re.sub('<[^>]*>','',html_text)
     return len(re.sub(r'\\\[[\s\S]*?\\\]','',plain))+110*plain.count('\\[')+45*plain.count('\\\\')+80*html_text.count('<tr')+30*html_text.count('<li')
+def split_broken(piece,limit):
+    # A paragraph holding a display broken into lines (`gathered`, from build-slides.py `wrap_display`) is split at its line ends
+    # outside the displays, so that the frame can be filled to the page; the displays themselves stay whole.
+    if r'\begin{gathered}' not in piece or weight(piece)<=limit:return [piece]
+    return [q for part in re.split(r'(\\\[[\s\S]*?\\\])',piece) for q in ([part] if part.startswith('\\[') else re.split(r'(?<=\n)',part))]
 def flat_items(lst,limit):
     # Items of a list; an oversized item that holds a nested list is cut into its own text and the nested items (shown one level up
     # on the continuation pages) so that a long worked example can be paginated.
@@ -115,6 +120,7 @@ def chunks(fragment,limit=540):
     for c in cuts:glued.append(fragment[last:c]);last=c
     glued.append(fragment[last:])
     pieces=[q for g in glued for q in ([g] if re.match(r'\s*<(?:ul|ol)[ >]',g) else re.split(r'(?:<br\s*/?>\s*){2,}|(?<=</p>)\s*|(?<=\\\])\s+(?=\S)',g))]
+    pieces=[q for piece in pieces for q in split_broken(piece,limit)]
     out=[];current=''
     for piece in pieces:
         if not piece.strip():continue
