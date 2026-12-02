@@ -19,7 +19,7 @@ keyboard navigation (arrows, R answer, G outline, L language, F full screen), Ma
 |---|---|---|
 | Seconde, Première, STMG | bilingual LaTeX under `content/latex` (course boxes, examples, errors, activities) | `python3 scripts/build-slides.py` |
 | Maths expertes | units `content/tex/courses/expertes/chapitres/C??.{fr,en}.tex` (shared TeX system; subsection titles head the slides; automatismes, exercises and problem are left out) | `python3 scripts/build-slides.py` |
-| Terminale | French drafts `content/slides/draft/terminale-NN.fr.json` (from `content/latex/terminale/chapitres/C??.tex`, via `scripts/extract-terminale-slides.py`; the drafts also carry the figure code `figs`/`figs_en`) and English authored decks `content/slides/terminale-NN.json` | same script merges them |
+| Terminale | the lesson units `content/tex/courses/terminale/chapitres/C??.{fr,en}.tex` and nothing else (owner, 30 November 2026): objectives, then one slide per prose run, key point, method, example, pitfall or proof of the course notes (headed by its subsection), then the research activity; exercises and teacher material are left out. There is no hand-written Terminale deck and no draft: an edit of the lesson reaches the slides at the next build | `python3 scripts/build-slides.py` (`lesson_slides`) |
 
 Teacher-only material (solutions boxes, teacher notes, fluency drills) is never included. Seconde answers are revealed
 on demand (R). Interactive canvases (`dist/slides/widgets*.js`) are inserted after the matching unit by the `WIDGETS`
@@ -50,11 +50,14 @@ every figure is recompiled, and a TeX installation without the Palatino fonts of
 
 ## Checks
 `python3 tests/slides_smoke.py` opens every deck in Chromium in both languages (console errors, MathJax errors, undefined macros shown as red text, raw TeX,
-overflow, widget drag). `python3 tests/slides_check.py` compares the English Terminale decks with their French drafts
-(same slides, same mathematics, same HTML structure, no identifiers).
+overflow, widget drag). `python3 tests/slides_check.py` (no TeX needed) guards the Terminale decks: no hand-written deck or draft, the French and English lessons give
+the same slides, the committed `dist/slides/data/terminale-NN.json` equals what the lessons give today (a lesson edited without
+`make slides` fails with the first slide that differs), every canvas names one unit and follows its last slide, no identifiers.
+For decks built from lessons a canvas pattern of `WIDGETS` is read on the French unit title and must name exactly one unit; a
+miss or an ambiguity stops the build instead of printing a line.
 
 ## Limits
 - Decks are extracted from course notes: they follow the booklets' wording and are denser than hand-designed slides.
-- Terminale slides follow the supplied notes dated 6 September; the published Terminale PDFs are a later revision.
+- Terminale slides are generated from the current lessons, so they are as dense as the course notes and follow their wording.
 - Seconde vector slides use the laboratory (determinant and collinearity only, no dot product); the old `vec` canvas (dot product, `noDot`) serves the Première decks.
 - Rendering was checked by script and by screenshots of a few slides, not slide by slide.
