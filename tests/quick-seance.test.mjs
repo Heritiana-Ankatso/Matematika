@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
-import {quickSeance,daySeed,STARTER_MIN,STARTER_MAX} from '../dist/js/quick-seance-model.js';
+import {quickSeance,chapterSequence,deckItems,deckMinutes,defaultSeed,homework,STARTER_MIN,STARTER_MAX,MAX_SEANCES} from '../dist/js/quick-seance-model.js';
 import {noteHtml,studentHtml,mountQuickSeance} from '../dist/js/quick-seance-page.js';
 import {chaptersFor} from '../dist/js/teacher-dashboard.js';
 import {liveCourses} from '../dist/js/live-curriculum.js';
@@ -11,71 +11,128 @@ import {createTeacherState} from '../dist/js/teacher-state.js';
 
 const deckOf=id=>{const p=new URL(`../dist/slides/data/${id}.json`,import.meta.url);return existsSync(p)?JSON.parse(readFileSync(p,'utf8')):null;};
 const DECKS=JSON.parse(readFileSync(new URL('../dist/slides/data/index.json',import.meta.url),'utf8'));
+const all=()=>liveCourses.flatMap(c=>chaptersFor(c.id).map(ch=>({course:c.id,chapter:ch.id,deck:deckOf(ch.id)})));
 
-test('model: every live chapter gives a complete, timed, reproducible note',()=>{
- for(const c of liveCourses)for(const ch of chaptersFor(c.id)){
-  const o={course:c.id,chapter:ch.id,seed:'t1',deck:deckOf(ch.id),decks:DECKS};
-  const n=quickSeance(o);
-  assert.ok(n,ch.id);
-  assert.equal(n.minutes,n.duration,ch.id+' plan fills the lesson');
-  assert.ok(n.plan.every(p=>p.minutes>0&&p.label.length===2),ch.id);
-  assert.deepEqual(cleanSeance(n.seance),n.seance,ch.id+' seance is clean');
-  if(n.starter){const k=n.starter.doc.items.length;assert.ok(k>=STARTER_MIN&&k<=STARTER_MAX,ch.id);assert.ok(n.starter.doc.items.every(i=>i.q&&i.a!==undefined));}
-  for(const e of n.exercises?.exercises||[])assert.ok(e.parts.every(p=>p.q&&p.a!==undefined),ch.id);
-  assert.ok(n.exit===null||(n.exit.q&&n.exit.a),ch.id);
-  assert.deepEqual(JSON.stringify(quickSeance(o)),JSON.stringify(n),ch.id+' same inputs, same note');
-  const h=noteHtml(n);
-  assert.ok(!/undefined|NaN|\[object Object\]/.test(h),ch.id);
-  assert.ok(!/–|—/.test(noteHtml(quickSeance({...o,deck:null}))),ch.id+' no dashes in our copy (deck text is the deck\'s own)');
+test('split: every deck item lands in exactly one séance, in order, content séances never empty',()=>{
+ for(const {chapter,deck} of all()){
+  const {items}=deckItems(deck),W=items.filter(i=>i.kind!=='error').length;
+  for(const count of [undefined,1,2,3,5,8,MAX_SEANCES]){
+   const q=chapterSequence({deck,count});
+   assert.equal(q.seances.length,q.count,chapter);
+   assert.ok(q.count>=1&&q.count<=MAX_SEANCES,chapter);
+   assert.deepEqual(q.seances.map(s=>s.n),q.seances.map((_,i)=>i+1));
+   const ranges=q.seances.map(s=>s.range).filter(([a,b])=>b>a);
+   if(items.length){assert.equal(ranges[0][0],0,chapter);assert.equal(ranges.at(-1)[1],items.length,chapter);ranges.slice(1).forEach((r,i)=>assert.equal(r[0],ranges[i][1],chapter));}
+   if(q.count>1){assert.equal(q.seances.at(-1).kind,'synthesis');assert.equal(q.seances[0].kind,'opening');}
+   else assert.equal(q.seances[0].kind,'single');
+   const content=q.seances.filter(s=>s.kind==='opening'||s.kind==='lesson');
+   if(W)for(const s of content)assert.ok(items.slice(...s.range).some(i=>i.kind!=='error'),`${chapter} ${count} séance ${s.n} empty`);
+   assert.equal(content.length,q.count===1?0:W?Math.min(q.count-1,W):q.count-1,chapter);
+   for(const s of q.seances)if(s.range[1]>s.range[0]&&s.range[0]>0)assert.notEqual(items[s.range[0]].kind,'error',`${chapter}: a warning stays with what it follows`);
+  }
  }
 });
-test('model: wrong class, unknown chapter or no class give null; length and seed change the note',()=>{
+test('split: proposal from the deck budget when stated, else from content; shorter séances give more of them',()=>{
+ assert.equal(deckMinutes(deckOf('premiere-07')),360);
+ assert.equal(chapterSequence({deck:deckOf('premiere-07'),duration:55}).estimate.from,'deck');
+ assert.equal(chapterSequence({deck:deckOf('premiere-07'),duration:55}).proposed,7);
+ assert.equal(chapterSequence({deck:deckOf('premiere-07'),duration:110}).proposed,3);
+ assert.equal(chapterSequence({deck:deckOf('seconde-01')}).estimate.from,'content');
+ assert.equal(deckMinutes(deckOf('seconde-01')),null);
+ const d=deckOf('seconde-08');assert.ok(chapterSequence({deck:d,duration:50}).proposed>=chapterSequence({deck:d,duration:120}).proposed);
+ assert.ok(chapterSequence({deck:d}).proposed>1,'a long chapter is never one séance');
+ const none=chapterSequence({deck:null,count:3});assert.equal(none.estimate.from,'none');assert.deepEqual(none.seances.map(s=>s.kind),['opening','lesson','synthesis']);
+ assert.deepEqual(none.seances[1].part,[2,2]);
+});
+test('notes: every séance of every live chapter is complete, fills its length and is reproducible',()=>{
+ for(const o of all())for(const count of [undefined,1]){
+  const N=chapterSequence({deck:o.deck,count}).count;
+  for(let index=1;index<=N;index++){
+   const args={...o,decks:DECKS,seed:'t1',count,index},n=quickSeance(args),id=`${o.chapter} ${index}/${N}`;
+   assert.ok(n,id);
+   assert.equal(n.minutes,n.duration,id+' plan fills the séance');
+   assert.ok(n.plan.every(p=>p.minutes>0&&p.label.length===2),id);
+   assert.equal(n.plan.some(p=>p.phase==='correction'),index>1,id+' correction from séance 2 on');
+   assert.deepEqual(cleanSeance(n.seance),n.seance,id);
+   if(n.starter){const k=n.starter.doc.items.length;assert.ok(k>=STARTER_MIN&&k<=STARTER_MAX,id);}
+   for(const e of n.exercises?.exercises||[])assert.ok(e.parts.every(p=>p.q&&p.a!==undefined),id);
+   assert.equal(JSON.stringify(quickSeance(args)),JSON.stringify(n),id+' same inputs, same note');
+   assert.ok(!/undefined|NaN|\[object Object\]/.test(noteHtml(n)),id);
+   assert.ok(!/–|—/.test(noteHtml(quickSeance({...args,deck:null}))),id+' no dashes in the site copy');
+  }
+ }
+});
+test('notes: the homework of séance n is the correction of séance n + 1; a draw is stable across days',()=>{
+ const o={course:'premiere',chapter:'premiere-02',deck:deckOf('premiere-02'),decks:DECKS,count:4};
+ for(let k=1;k<4;k++){
+  const a=quickSeance({...o,index:k}),b=quickSeance({...o,index:k+1});
+  assert.equal(b.correction.title,a.homework.title);assert.equal(b.correction.n,k);
+  assert.deepEqual(b.correction.doc,a.homework.doc);
+ }
+ const titles=[1,2,3].map(k=>quickSeance({...o,index:k}).homework.title);
+ assert.equal(new Set(titles).size,3,'a different homework each séance when the bank has enough');
+ assert.equal(defaultSeed('premiere-02'),'premiere-02-1');
+ assert.equal(quickSeance({...o,index:1}).seed,'premiere-02-1');
+ assert.equal(homework('premiere','premiere-02','x',0),null);
+});
+test('notes: opening, lesson and synthesis do their own job; every statement is taught once',()=>{
+ const o={course:'premiere',chapter:'premiere-02',deck:deckOf('premiere-02'),decks:DECKS,count:4};
+ const [s1,s2,,s4]=[1,2,3,4].map(index=>quickSeance({...o,index}));
+ assert.equal(s1.kind,'opening');assert.equal(s1.activity.kind,'lab');assert.ok(s1.diagnostic);assert.equal(s1.starter.on,'prerequisites');assert.ok(s1.goals[0].length);assert.equal(s1.correction,null);
+ assert.equal(s2.kind,'lesson');assert.ok(s2.content.length+s2.examples.length>0);assert.equal(s2.goals[0].length,0);
+ assert.equal(s4.kind,'synthesis');assert.equal(s4.content.length,0);assert.equal(s4.exit.kind,'deck');assert.equal(s4.starter.on,'chapter');
+ assert.ok(s4.errors.every(e=>e.href.startsWith('#errors/')));
+ const taught=[1,2,3,4].flatMap(index=>quickSeance({...o,index}).content.map(c=>c.body[0]));
+ assert.deepEqual(taught,o.deck.slides.filter(s=>['concept','method','proof'].includes(s.k)).map(s=>s.b[0]));
+ assert.equal(quickSeance({...o,count:1}).kind,'single');
  assert.equal(quickSeance({course:'premiere',chapter:'seconde-01'}),null);
  assert.equal(quickSeance({course:'seconde',chapter:'nope'}),null);
- assert.equal(quickSeance({chapter:'seconde-01'}),null);
- const a=quickSeance({course:'seconde',chapter:'seconde-01',seed:'a'}),b=quickSeance({course:'seconde',chapter:'seconde-01',seed:'b'});
- assert.notDeepEqual(a.starter.doc.items.map(i=>i.q),b.starter.doc.items.map(i=>i.q));
- const long=quickSeance({course:'seconde',chapter:'seconde-01',seed:'a',duration:110});
- assert.equal(long.minutes,110);assert.equal(long.seance.duration,110);
- assert.ok(long.exercises.exercises.length>=a.exercises.exercises.length);
- assert.match(daySeed('seconde-01',new Date('2026-12-02T10:00:00Z')),/^seconde-01-20261202-1$/);
 });
-test('model: deck feeds objectives and outline; errors keep their computed repair',()=>{
- const n=quickSeance({course:'premiere',chapter:'premiere-02',seed:'x',deck:deckOf('premiere-02'),decks:DECKS});
- assert.ok(n.goals[0].length>0);assert.ok(n.outline.length>0);
- assert.equal(n.activity.kind,'lab');assert.match(n.activity.href,/^#lab\//);
- for(const e of n.errors)assert.match(e.href,/^#errors\//);
- const bare=quickSeance({course:'premiere',chapter:'premiere-02',seed:'x'});
- assert.deepEqual(bare.goals,[[],[]]);assert.deepEqual(bare.outline,[]);
-});
-test('markup: teacher note has every section in order; student sheet has no answers',()=>{
- const n=quickSeance({course:'seconde',chapter:'seconde-01',seed:'x',deck:deckOf('seconde-01'),decks:DECKS});
- const d=new JSDOM(noteHtml(n)).window.document;
- assert.deepEqual([...d.querySelectorAll('h2')].map(h=>h.textContent),['Objectifs','Déroulé','Automatismes','Activité','Cours','Exercices en classe','Erreurs à prévoir','Bilan']);
- assert.equal(d.querySelectorAll('.qs-plan tbody tr').length,n.plan.length);
- assert.ok(d.querySelectorAll('.sheet-answer').length>=n.starter.doc.items.length);
- const off=new JSDOM(noteHtml(n,{live:()=>false})).window.document;assert.equal(off.querySelectorAll('a').length,0,'print has no links');
- const en=new JSDOM(noteHtml(n,{t:p=>p[1],lang:1})).window.document;assert.equal(en.querySelector('h2').textContent,'Objectives');
+test('markup: teacher note sections in order; print without links; English; student sheet without answers',()=>{
+ const o={course:'premiere',chapter:'premiere-02',deck:deckOf('premiere-02'),decks:DECKS,count:4};
+ const h=i=>new JSDOM(noteHtml(quickSeance({...o,index:i}))).window.document;
+ assert.deepEqual([...h(1).querySelectorAll('h2')].map(x=>x.textContent),['Place dans la séquence','Objectifs','Déroulé','Automatismes','Activité','Cours','Exercices','Bilan']);
+ assert.deepEqual([...h(2).querySelectorAll('h2')].map(x=>x.textContent),['Place dans la séquence','Déroulé','Automatismes','Correction','Activité','Cours','Exercices','Bilan']);
+ const d1=h(1);assert.equal(d1.querySelectorAll('.qs-seq tbody tr').length,4);assert.ok(d1.querySelector('.qs-seq tr.is-current td').textContent.startsWith('1'));
+ assert.match(d1.querySelector('h1').textContent,/^Séance 1 sur 4 : /);
+ const n=quickSeance({...o,index:2});
+ assert.equal(new JSDOM(noteHtml(n,{live:()=>false})).window.document.querySelectorAll('a').length,0);
+ assert.match(new JSDOM(noteHtml(n,{t:p=>p[1],lang:1})).window.document.querySelector('h1').textContent,/^Séance 2 of 4: /);
  const s=new JSDOM(studentHtml(n)).window.document;assert.equal(s.querySelectorAll('.sheet-answer').length,0);assert.ok(s.querySelectorAll('h1').length>=2);
+ assert.equal(new JSDOM(noteHtml(quickSeance({...o,count:1}))).window.document.querySelector('#qs-seq'),null,'one séance: no sequence table');
 });
-test('page: choose class and chapter, note shown, redraw, save as Ma séance with confirmation',async()=>{
+test('page: class and chapter give the proposed sequence; move between séances; count, place and draw remembered',async()=>{
  const dom=new JSDOM('<main id="main"></main>',{url:'https://example.test/#quick'});
  const w=dom.window,state=createTeacherState(w),main=w.document.querySelector('#main');
- const stop=await mountQuickSeance(main,{t:p=>p[0],state,decks:DECKS,loadDeck:async id=>deckOf(id)});
- const $=s=>main.querySelector(s),change=(el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:true}));};
- const tick=()=>new Promise(r=>setTimeout(r,20));
+ const opts={t:p=>p[0],state,decks:DECKS,loadDeck:async id=>deckOf(id)};
+ const stop=await mountQuickSeance(main,opts);
+ const $=s=>main.querySelector(s),$$=s=>[...main.querySelectorAll(s)];
+ const tick=()=>new Promise(r=>setTimeout(r,15)),until=async f=>{for(let i=0;i<100&&!f();i++)await tick();assert.ok(f());};
+ const change=(el,v)=>{el.value=v;el.dispatchEvent(new w.Event('change',{bubbles:true}));};
+ const title=()=>$('.qs-note h1')?.textContent||'';
  assert.equal($('h1').textContent,'Séance rapide');assert.equal($('.qs-note'),null);
- change($('#qs-class'),'seconde');await tick();
- change($('#qs-chapter'),'seconde-01');for(let i=0;i<50&&!$('.qs-note');i++)await tick();
- assert.ok($('.qs-note'));assert.equal(state.getClassroom().chapter,'seconde-01');
- const seed=$('#qs-seed').value;assert.match(seed,/^seconde-01-\d{8}-1$/);
- $('[data-qs="redraw"]').click();for(let i=0;i<50&&$('#qs-seed').value===seed;i++)await tick();
- assert.equal($('#qs-seed').value,seed.replace(/-1$/,'-2'));
- $('[data-qs="save"]').click();
- const blocks=state.getSeance().blocks.length;assert.ok(blocks>=4);
+ change($('#qs-class'),'premiere');await until(()=>!$('#qs-chapter').disabled);
+ change($('#qs-chapter'),'premiere-07');await until(()=>$('.qs-note'));
+ assert.equal($('#qs-count').value,'7');assert.equal($$('[data-qs-go]').length,7);
+ assert.match(title(),/^Séance 1 sur 7/);assert.ok($('[data-qs="prev"]').disabled);
+ $('[data-qs="next"]').click();await until(()=>/^Séance 2 sur 7/.test(title()));
+ assert.equal($('[data-qs-go="2"]').getAttribute('aria-current'),'step');
+ $('[data-qs-go="7"]').click();await until(()=>/^Séance 7 sur 7/.test(title()));
+ assert.ok($('[data-qs="next"]').disabled);
+ change($('#qs-count'),'4');await until(()=>/^Séance 4 sur 4/.test(title()));
+ assert.deepEqual(state.getTools().quick['premiere-07'],{index:4,count:4});
+ const seed=$('#qs-seed').value;$('[data-qs="redraw"]').click();await until(()=>$('#qs-seed').value!==seed);
+ assert.equal($('#qs-seed').value,'premiere-07-2');
+ $('[data-qs="save"]').click();assert.ok(state.getSeance().blocks.length>=3);assert.match(state.getSeance().blocks[0].title,/séance 4 sur 4/);
  $('[data-qs="save"]').click();assert.match($('#qs-live').textContent,/Appuie encore/);
- $('[data-qs="save"]').click();assert.match($('#qs-live').textContent,/Enregistré/);
- change($('#qs-duration'),'110');for(let i=0;i<50&&!/110 min/.test($('.qs-note header')?.textContent||'');i++)await tick();
- assert.match($('.qs-note header').textContent,/110 min/);
  stop();
+ // a new visit comes back to the same place
+ const main2=w.document.createElement('main');w.document.body.append(main2);
+ const stop2=await mountQuickSeance(main2,opts);
+ assert.match(main2.querySelector('.qs-note h1').textContent,/^Séance 4 sur 4/);assert.equal(main2.querySelector('#qs-seed').value,'premiere-07-2');
+ // another length goes back to the proposal
+ const d=main2.querySelector('#qs-duration');d.value='110';d.dispatchEvent(new w.Event('change',{bubbles:true}));
+ for(let i=0;i<100&&!/^Séance 1 sur 3/.test(main2.querySelector('.qs-note h1')?.textContent||'');i++)await tick();
+ assert.match(main2.querySelector('.qs-note h1').textContent,/^Séance 1 sur 3/);
+ stop2();
 });
