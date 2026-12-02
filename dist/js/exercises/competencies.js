@@ -86,6 +86,7 @@ export const COMPETENCY_OF = {
   's4-bilan-tf': [R],
   's4-bilan-error': [R, C],
   's4-bilan-speed': [C, M],
+  'e0-powers-qcm': [C], 'e0-proba-qcm': [C, M], 'e0-loop-qcm': [C, R], 'e0-cos-qcm': [C],   // entry knowledge (templates-entree.js)
   // seconde-06
   's-func-evaluate': [C, P],
   's-domain': [C],

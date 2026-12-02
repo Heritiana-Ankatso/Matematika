@@ -20,11 +20,11 @@ How a generator is classified (by reading its generated instances, not by keywor
 | raisonner | true/false with justification, find the error, counter-example, implication, proof |
 | chercher | open investigation. **No generator has it as main competency, on purpose**: a timed starter is not an investigation. Investigations live in the chapter tab "Manipuler" ("Chercher avant de formaliser") and in the laboratory. |
 
-## Coverage (main competency: all generators / short ones), 13 November 2026
+## Coverage (main competency: all generators / short ones), 13 November 2026, updated 2 December 2026
 
 | Class | chercher | modéliser | représenter | raisonner | calculer |
 |---|---|---|---|---|---|
-| Seconde | 0 / 0 | 9 / 4 | 11 / 5 | 38 / 3 | 67 / 43 |
+| Seconde | 0 / 0 | 9 / 4 | 11 / 5 | 38 / 3 | 71 / 47 |
 | Première | 0 / 0 | 10 / 2 | 5 / 2 | 20 / 10 | 51 / 24 |
 | Terminale | 0 / 0 | 6 / 2 | 4 / 2 | 29 / 14 | 75 / 25 |
 | Maths expertes | 0 / 0 | 3 / 1 | 8 / 3 | 25 / 3 | 42 / 19 |
@@ -35,6 +35,10 @@ Audit: the bank is dominated by *calculer*; *représenter* and *modéliser* are 
 variations, a tree, a law, convexity from the sign of $f''$; translating an evolution into a recurrence, an exponential
 or a transition matrix; an area to optimise; a short true/false on evolutions). Remaining gaps: short *représenter* and
 *modéliser* items in every class, short *raisonner* items in Seconde, Maths expertes and STMG.
+
+Entry knowledge (2 December 2026): `site/js/exercises/templates-entree.js` adds four short four-choice generators in
+Seconde (integer powers, elementary probability, a loop with an accumulator, the cosine in a right triangle), all
+*calculer*, so that the diagnostic check of « Avant de commencer » can ask about the concepts the courses assume.
 
 Illustrated starters (14 November 2026): `site/js/exercises/starter-visual.js` adds twenty short starters with a figure
 (vectors, lines, parabolas, a scatter plot with its fitted line, the graph of $f'$ or $f''$, the complex plane), for the
