@@ -1,12 +1,13 @@
 // Every page of the site (MAP.md section 3): its world (docs/DESIGN_V8.md) and the groups of code it needs. app.js keeps
 // only the shell (router, header, footer, theme, language, search trigger) and loads a page's groups with import() the
 // first time the page is opened (docs/REBUILD_PLAN.md stage 1). The groups are defined by LOADERS in app.js.
-// Pages loaded entirely by their own module (teacher, prepare, relax, review, search) need no group here.
+// Pages loaded entirely by their own module (teacher, prepare, quick, relax, review, search) need no group here.
 export const ROUTES = {
   home: { world: 'home', needs: ['welcome'] },
   search: { world: 'home', needs: [] },
   teacher: { world: 'lycee', needs: [] },
   prepare: { world: 'lycee', needs: [] },
+  quick: { world: 'lycee', needs: [] },
   relax: { world: 'home', needs: [] },
   review: { world: 'lycee', needs: [] },
   resources: { world: 'lycee', needs: ['library'] },

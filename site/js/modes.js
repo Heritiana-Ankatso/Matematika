@@ -7,7 +7,7 @@ export const MODES = [
  {id:'detente',label:['Détente','Relax'],hash:'#relax'},
 ];
 export const MODE_IDS = MODES.map(m => m.id);
-const OWN = {teacher:'classe',prepare:'preparer',sheets:'preparer',pack:'preparer',sources:'preparer'};
+const OWN = {teacher:'classe',prepare:'preparer',quick:'preparer',sheets:'preparer',pack:'preparer',sources:'preparer'};
 for (const p of ['relax','biographies','stories','history','gallery','olympiad','challenges','topics','lab']) OWN[p] = 'detente';
 // Mode a page belongs to. Every other page keeps the remembered mode, so a tool opened from a mode stays under it.
 export function modeOfRoute(page, remembered = '') {
