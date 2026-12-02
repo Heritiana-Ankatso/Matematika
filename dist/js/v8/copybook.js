@@ -17,6 +17,8 @@ import { typeset } from '../mathjax.js';
 import { keepOnRuling } from '../seyes-rhythm.js';
 import { topBar, bindMenu, bindSheets, sheet, sayer, E } from './kit.js';
 import { chapterPrerequisites } from '../prerequisite-paths.js';
+import { chapterSplit, lessonBySeance, KIND_LABEL } from '../sequence-split.js';
+import { getTools } from '../teacher-state.js';
 
 const P = (fr, en) => [fr, en];
 const catalog = liveCompanionCatalog(completeCatalog);
@@ -71,30 +73,46 @@ function aboutBody(c, L, s, goals) {
 }
 
 // The course: one section per notion (title in red pen, notion in a green frame, proofs folded, examples with their
-// solution folded, points to watch). Returns the markup and the outline entries.
-export function courseText(model, c, L, s) {
-  const sections = model.lessons.map((n, i) => ({ id: `v8-n-${i + 1}`, num: String(i + 1), title: E(pick(n.title, L)) }));
-  const html = model.lessons.map((n, i) => `<section id="v8-n-${i + 1}" aria-labelledby="v8-n-${i + 1}-h"><h2 id="v8-n-${i + 1}-h"><span class="v8-num">${i + 1}.</span> ${E(pick(n.title, L))}</h2>`
-    + n.statements.map((x) => (x.k === 'proof'
-      ? `<details class="v8-proof"><summary>${s(P('Démonstration', 'Proof'))}</summary>${body(x, c.id, L)}</details>`
-      : x.k === 'method' ? `<h3>${s(P('Méthode', 'Method'))}</h3>${body(x, c.id, L)}`
-        : x.k === 'concept' ? `<div class="v8-frame-def">${body(x, c.id, L)}</div>` : body(x, c.id, L))).join('')
-    + n.examples.map((x) => `<h3>${s(P('Exemple', 'Example'))}</h3>${body(x, c.id, L)}${x.a ? `<details class="v8-proof"><summary>${s(P('Solution', 'Solution'))}</summary><div class="v8-text" data-math>${pick(x.a, L)}</div></details>` : ''}`).join('')
-    + n.warnings.map((x) => `<h3 class="v8-watch">${s(P('Attention', 'Watch out'))}</h3>${body(x, c.id, L)}`).join('')
-    + `</section>`).join('');
+// solution folded, points to watch). With the chapter deck, the notions are written séance by séance, as in a pupil's
+// cahier: a line opens each séance (the split of sequence-split.js, the one of Séance rapide and the teacher note), and a
+// notion cut between two séances goes on under the next line, its first part keeping the address v8-n-<n>.
+// Returns the markup and the outline entries (séance lines and notions).
+export function courseText(model, c, L, s, deck = null, memo = {}) {
+  const split = deck ? chapterSplit(deck, memo) : null;
+  const groups = split && split.count > 1 ? lessonBySeance(model, deck, split) : [{ n: 1, kind: 'single', parts: model.lessons.map((x, i) => ({ i, first: true, last: true, ...x })) }];
+  const N = split && split.count > 1 ? split.count : 1, sections = [];
+  const part = (p, sn) => {
+    const n = model.lessons[p.i], id = p.first ? `v8-n-${p.i + 1}` : `v8-n-${p.i + 1}-${sn}`;
+    const mark = p.first && p.last ? '' : ` <small class="v8-part">${s(p.first ? P('(début)', '(start)') : P('(suite)', '(continued)'))}</small>`;
+    sections.push({ id, num: String(p.i + 1), title: E(pick(n.title, L)) + (p.first ? '' : ` ${s(P('(suite)', '(continued)'))}`) });
+    return `<section id="${id}" aria-labelledby="${id}-h"><h2 id="${id}-h"><span class="v8-num">${p.i + 1}.</span> ${E(pick(n.title, L))}${mark}</h2>`
+      + p.statements.map((x) => (x.k === 'proof'
+        ? `<details class="v8-proof"><summary>${s(P('Démonstration', 'Proof'))}</summary>${body(x, c.id, L)}</details>`
+        : x.k === 'method' ? `<h3>${s(P('Méthode', 'Method'))}</h3>${body(x, c.id, L)}`
+          : x.k === 'concept' ? `<div class="v8-frame-def">${body(x, c.id, L)}</div>` : body(x, c.id, L))).join('')
+      + p.examples.map((x) => `<h3>${s(P('Exemple', 'Example'))}</h3>${body(x, c.id, L)}${x.a ? `<details class="v8-proof"><summary>${s(P('Solution', 'Solution'))}</summary><div class="v8-text" data-math>${pick(x.a, L)}</div></details>` : ''}`).join('')
+      + p.warnings.map((x) => `<h3 class="v8-watch">${s(P('Attention', 'Watch out'))}</h3>${body(x, c.id, L)}`).join('')
+      + `</section>`;
+  };
+  const html = groups.map((g) => {
+    if (N === 1) return g.parts.map((p) => part(p, 1)).join('');
+    const label = `${s(P('Séance', 'Séance'))} ${g.n} ${s(P('sur', 'of'))} ${N} · ${s(P(...KIND_LABEL[g.kind]))}`;
+    sections.push({ id: `v8-s-${g.n}`, seance: true, title: label });
+    const empty = g.kind === 'synthesis' ? s(P('On fait le point sur tout le chapitre : la feuille Exercices et son bilan.', 'Taking stock of the whole chapter: the Exercises sheet and its review.'))
+      : g.kind === 'practice' ? s(P('Entraînement sur tout ce qui a été vu : la feuille Exercices.', 'Practice on everything seen so far: the Exercises sheet.')) : '';
+    return `<p class="v8-seance" id="v8-s-${g.n}" role="heading" aria-level="2">${label}</p>${g.parts.length ? g.parts.map((p) => part(p, g.n)).join('') : `<p>${empty}</p>`}`;
+  }).join('');
   // the chapter's laboratory, drawn live at the end of the lesson (owner review, 22 November 2026: a chapter of drawings
   // must show them); the first reference is mounted when it nears the viewport, the others are links
   const refs = (c.labs || []).map((ref) => resolveLine(ref)).filter(Boolean);
   if (!refs.length) return { html, sections };
-  const n = sections.length + 1, title = s(P('Voir et manipuler', 'See and handle'));
+  const n = model.lessons.length + 1, title = s(P('Voir et manipuler', 'See and handle'));
+  const lab = `<section id="v8-n-${n}" class="v8-handle" aria-labelledby="v8-n-${n}-h"><h2 id="v8-n-${n}-h"><span class="v8-num">${n}.</span> ${title}</h2>`
+    + `<p>${s(P('La figure suit le cours : on déplace les points, on change les réglages, et ce qui reste vrai apparaît.', 'The figure follows the lesson: move the points, change the settings, and what stays true shows.'))}</p>`
+    + `<div class="v8-lab-host" data-rhythm-off data-lab-ref="${E(refs[0].ref)}"></div>`
+    + `<ul>${refs.map((x) => `<li><a href="#lab/${E(x.ref)}">${E(pick(x.line.title, L))}</a></li>`).join('')}</ul></section>`;
   sections.push({ id: `v8-n-${n}`, num: String(n), title });
-  return {
-    sections,
-    html: html + `<section id="v8-n-${n}" class="v8-handle" aria-labelledby="v8-n-${n}-h"><h2 id="v8-n-${n}-h"><span class="v8-num">${n}.</span> ${title}</h2>`
-      + `<p>${s(P('La figure suit le cours : on déplace les points, on change les réglages, et ce qui reste vrai apparaît.', 'The figure follows the lesson: move the points, change the settings, and what stays true shows.'))}</p>`
-      + `<div class="v8-lab-host" data-rhythm-off data-lab-ref="${E(refs[0].ref)}"></div>`
-      + `<ul>${refs.map((x) => `<li><a href="#lab/${E(x.ref)}">${E(pick(x.line.title, L))}</a></li>`).join('')}</ul></section>`,
-  };
+  return { sections, html: html + lab };
 }
 
 // the laboratory of the chapter: its code is fetched only when the host comes into view, destroyed with the page
@@ -142,13 +160,14 @@ export function bindCopybook(root, { lang }) {
     try {
       const r = await fetch(assetHref(`./slides/data/${encodeURIComponent(c.id)}.json`), { signal: controller.signal });
       if (!r.ok) throw Error(r.status);
-      const model = sequenceModel(await r.json());
+      const deck = await r.json(), model = sequenceModel(deck);
       if (cancelled) return;
-      const { html, sections } = courseText(model, c, L, s);
+      let memo = {}; try { memo = getTools().quick?.[c.id] || {}; } catch { /* storage blocked: the proposal */ }
+      const { html, sections } = courseText(model, c, L, s, deck, memo);
       courseBox.innerHTML = html;
       courseBox.setAttribute('aria-busy', 'false');
       courseBox.querySelectorAll('.v8-lab-host').forEach((h) => stops.push(lazyLab(h, lang === 'fr' ? 'fr' : 'en')));
-      page.querySelector('[data-v8-margin]').innerHTML = `<ol>${sections.map((x) => `<li><a href="#${x.id}" data-outline="${x.id}"><span class="v8-num">${x.num}</span><span>${x.title}</span></a></li>`).join('')}</ol>`;
+      page.querySelector('[data-v8-margin]').innerHTML = `<ol>${sections.map((x) => x.seance ? `<li class="v8-margin-seance"><a href="#${x.id}" data-outline="${x.id}"><span>${x.title}</span></a></li>` : `<li><a href="#${x.id}" data-outline="${x.id}"><span class="v8-num">${x.num}</span><span>${x.title}</span></a></li>`).join('')}</ol>`;
       root.querySelector('#v8-exercises .v8-sheet-body').innerHTML = exercisesText(model, c, L, s);
       root.querySelector('#v8-about .v8-sheet-body').innerHTML = aboutBody(c, L, s, goalFields(model.goals, L));
       // the outline in the margin scrolls to its notion and marks the one being read

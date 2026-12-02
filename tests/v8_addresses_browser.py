@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get('MATHS_EXPLORER_URL', 'http://localhost:4173').rstrip('/')
 ADDRESSES = [
-    'home', 'musee', 'topics', 'topics/algebra', 'search', 'search/vecteur', 'teacher', 'prepare', 'relax', 'review',
+    'home', 'musee', 'topics', 'topics/algebra', 'search', 'search/vecteur', 'teacher', 'prepare', 'quick', 'relax', 'review',
     'basics', 'basics/fractions', 'resources', 'resources/t10', 'chapter/seconde-01', 'chapter/seconde-01/exercices',
     'library', 'workshop/quadratic', 'pack', 'sources', 'automatismes', 'sheets', 'bank', 'bank/seconde/seconde-01',
     'slides', 'slides/premiere', 'lab', 'lab/quadratic/vertex', 'history/advances', 'history/advances/babylonian-calculation',
