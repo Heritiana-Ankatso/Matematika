@@ -13,6 +13,9 @@
   Maths-explorer's HANDOFF entry of the same day. Here the copybook chapter page shows « Avant de commencer » as a sheet
   (`site/js/v8/copybook.js`; `#chapter/<id>/demarrer` opens it); there are no hub pages. Only the French courses have
   prerequisite profiles; extending `content/data/prerequisites.json` to the other curricula would bring the same tab there.
+- Follow-up (same day, Maths-explorer #100): `site/js/exercises/templates-entree.js`, four-choice generators for the four
+  assumed concepts that had none (integer powers, elementary probability, loops, the cosine in a right triangle); every
+  prerequisite of every French chapter now has a checked question (`tests/prerequisite-start.test.mjs` guards it).
 
 ## Practice programme: batches 2 and 3 ported (29 November 2026)
 

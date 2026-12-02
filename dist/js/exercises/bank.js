@@ -43,6 +43,7 @@ import { problemsSeconde3 } from './problems-seconde-3.js';
 import { problemsStmg } from './problems-stmg.js';
 import { problemsExpertes } from './problems-expertes.js';
 import { competences } from './templates-competences.js';
+import { entree } from './templates-entree.js';
 import { visualStartersFor } from './starter-visual.js';
 
 export const DOMAINS = {
@@ -50,7 +51,7 @@ export const DOMAINS = {
   'stats-proba': 'Statistiques et probabilités', complexes: 'Nombres complexes', arithmetique: 'Arithmétique', matrices: 'Matrices', graphes: 'Graphes',
 };
 export const LEVELS = [[1, 'Niveau 1 : routine'], [2, 'Niveau 2 : standard'], [3, 'Niveau 3 : exigeant']];
-export const TEMPLATES = [...seconde, ...seconde2, ...seconde3, ...tidy(seconde4), ...tidy(seconde5), ...tidy(seconde6), ...tidy(seconde7), ...tidy(seconde8), ...premiere, ...robust(premiere2), ...robust(premiere3), ...robust(premiere4), ...terminale, ...tidy(terminale2), ...tidy(terminale3), ...tidy(terminale4), ...tidy(terminale5), ...expertes, ...tidy(expertes2), ...tidy(expertes3), ...tidy(expertes4), ...tidy(expertes5), ...stmg, ...tidy(stmg2), ...tidy(stmg3), ...tidy(stmg4), ...competences];
+export const TEMPLATES = [...seconde, ...seconde2, ...seconde3, ...tidy(seconde4), ...tidy(seconde5), ...tidy(seconde6), ...tidy(seconde7), ...tidy(seconde8), ...premiere, ...robust(premiere2), ...robust(premiere3), ...robust(premiere4), ...terminale, ...tidy(terminale2), ...tidy(terminale3), ...tidy(terminale4), ...tidy(terminale5), ...expertes, ...tidy(expertes2), ...tidy(expertes3), ...tidy(expertes4), ...tidy(expertes5), ...stmg, ...tidy(stmg2), ...tidy(stmg3), ...tidy(stmg4), ...competences, ...tidy(entree)];
 export const AUTHORED = [...authored, ...authoredExams, ...authoredSeconde, ...problems, ...problemsSeconde, ...problemsSeconde2, ...problemsSeconde3, ...problemsPremiere, ...problemsTerminale, ...problemsStmg, ...problemsExpertes];   // fixed exercises, then seeded problems (those have make(r))
 // The classes offered by the generators: every course of the catalogue (content/data/manifest.json) that has at least one
 // generator or worked exercise, in catalogue order, labelled by its catalogue title. Nothing is listed by hand: a new level

@@ -71,6 +71,12 @@ test('declared diagnostic generators exist, and each prerequisite with one gives
   }
 });
 
+test('every prerequisite of every chapter has a checked question (no card without one)', () => {
+  const missing = [];
+  for (const c of chapters) for (const p of chapterPrerequisites(c.id)) if (!itemFor(p, c.id, 0)) missing.push(`${c.id}: ${p.concept}`);
+  assert.deepEqual(missing, []);
+});
+
 test('the same chapter and round give the same diagnostic; another round can change it', () => {
   const p = chapterPrerequisites('premiere-04')[0];
   assert.deepEqual(itemFor(p, 'premiere-04', 0), itemFor(p, 'premiere-04', 0));
