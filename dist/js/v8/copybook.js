@@ -102,9 +102,8 @@ export function courseText(model, c, L, s, deck = null, memo = {}) {
       : g.kind === 'practice' ? s(P('Entraînement sur tout ce qui a été vu : la feuille Exercices.', 'Practice on everything seen so far: the Exercises sheet.')) : '';
     return `<p class="v8-seance" id="v8-s-${g.n}" role="heading" aria-level="2">${label}</p>${g.parts.length ? g.parts.map((p) => part(p, g.n)).join('') : `<p>${empty}</p>`}`;
   }).join('');
-  // the chapter's laboratory, drawn live (owner review, 22 November 2026: a chapter of drawings must show them); the first
-  // reference is mounted when it nears the viewport, the others are links. Written séance by séance, it closes séance 1,
-  // whose activity it is in the teacher note; else it ends the lesson.
+  // the chapter's laboratory, drawn live at the end of the lesson (owner review, 22 November 2026: a chapter of drawings
+  // must show them); the first reference is mounted when it nears the viewport, the others are links
   const refs = (c.labs || []).map((ref) => resolveLine(ref)).filter(Boolean);
   if (!refs.length) return { html, sections };
   const n = model.lessons.length + 1, title = s(P('Voir et manipuler', 'See and handle'));
@@ -112,10 +111,8 @@ export function courseText(model, c, L, s, deck = null, memo = {}) {
     + `<p>${s(P('La figure suit le cours : on déplace les points, on change les réglages, et ce qui reste vrai apparaît.', 'The figure follows the lesson: move the points, change the settings, and what stays true shows.'))}</p>`
     + `<div class="v8-lab-host" data-rhythm-off data-lab-ref="${E(refs[0].ref)}"></div>`
     + `<ul>${refs.map((x) => `<li><a href="#lab/${E(x.ref)}">${E(pick(x.line.title, L))}</a></li>`).join('')}</ul></section>`;
-  const entry = { id: `v8-n-${n}`, num: String(n), title }, at = html.indexOf('<p class="v8-seance" id="v8-s-2"');
-  if (at < 0) { sections.push(entry); return { sections, html: html + lab }; }
-  sections.splice(sections.findIndex((x) => x.id === 'v8-s-2'), 0, entry);
-  return { sections, html: html.slice(0, at) + lab + html.slice(at) };
+  sections.push({ id: `v8-n-${n}`, num: String(n), title });
+  return { sections, html: html + lab };
 }
 
 // the laboratory of the chapter: its code is fetched only when the host comes into view, destroyed with the page

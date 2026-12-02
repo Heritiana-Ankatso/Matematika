@@ -75,14 +75,3 @@ test('the chapter text is written séance by séance, with the split of the teac
   }
 });
 
-test('the chapter laboratory closes séance 1 when the course is written séance by séance', async () => {
-  const { courseText } = await import('../dist/js/v8/copybook.js');
-  const deck = JSON.parse(readFileSync(new URL('../dist/slides/data/premiere-02.json', import.meta.url)));
-  const model = sequenceModel(deck), s = sayer('fr'), c = { id: 'premiere-02', labs: ['quadratic'] };
-  const { html, sections } = courseText(model, c, 0, s, deck, {});
-  const lab = html.indexOf('class="v8-handle"'), s2 = html.indexOf('id="v8-s-2"');
-  assert.ok(lab > 0 && lab < s2, 'laboratory before the line of séance 2');
-  assert.equal(sections.findIndex((x) => x.id === 'v8-s-2') - 1, sections.findIndex((x) => x.id === `v8-n-${model.lessons.length + 1}`));
-  const one = courseText(model, c, 0, s, deck, { count: 1 });
-  assert.ok(one.html.endsWith('</section>') && one.html.lastIndexOf('v8-handle') > one.html.lastIndexOf('v8-n-1"'), 'one séance: at the end, as before');
-});
