@@ -183,3 +183,15 @@ test('Cours tab: a slide repeated word for word in a deck is placed in each of i
  assert.equal(split.count,5);assert.equal(d.querySelectorAll('.sequence-seances > li').length,5);
  setTools({quick:{}});
 });
+test('no séance length is shown on the chapter page or in the note header',async()=>{
+ const {coursBody}=await import('../dist/js/chapter-sequence.js');
+ const {sequenceModel}=await import('../dist/js/sequence-model.js');
+ const {discoveryChapters}=await import('../dist/js/catalogue-data.js');
+ const deck=deckOf('premiere-07'),c=discoveryChapters.find(x=>x.id==='premiere-07');
+ for(const L of [0,1])assert.doesNotMatch(new JSDOM(coursBody(c,sequenceModel(deck),deck,L)).window.document.querySelector('#le-cours').nextElementSibling.textContent,/\d\s*(min|h)\b/);
+ for(const duration of [55,110]){
+  const n=quickSeance({course:'premiere',chapter:'premiere-07',deck,decks:DECKS,duration}),d=new JSDOM(noteHtml(n)).window.document;
+  assert.doesNotMatch(d.querySelector('header').textContent,new RegExp(`${duration}\\s*min`));
+  assert.doesNotMatch(d.querySelector('#qs-seq').textContent+d.querySelector('#qs-plan .qs-small').textContent,new RegExp(`${duration}\\s*min`));
+ }
+});

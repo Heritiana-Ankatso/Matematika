@@ -42,7 +42,7 @@ export function noteHtml(n,{t=p=>p[0],lang=0,live=()=>true}={}){
   :s.part?E(L(`Cours, partie ${s.part[0]} sur ${s.part[1]}`,`Lesson, part ${s.part[0]} of ${s.part[1]}`))
   :s.kind==='practice'?L('Exercices sur tout ce qui a été vu','Exercises on everything seen'):s.kind==='synthesis'?L('Bilan du chapitre, erreurs à retravailler, préparation de l’évaluation','Chapter check, errors to rework, preparing the test'):'';
  const overview=`<table class="qs-plan qs-seq"><thead><tr><th scope="col">${L('Séance','Séance')}</th><th scope="col">${L('Rôle','Role')}</th><th scope="col">${L('Contenu','Content')}</th></tr></thead><tbody>${seq.seances.map(s=>`<tr${s.n===n.index?' class="is-current"':''}><td>${s.n}${s.n===n.index?` <span class="qs-small">(${L('celle-ci','this one')})</span>`:''}</td><td>${E(P(KIND_LABEL[s.kind]))}</td><td>${what(s)}</td></tr>`).join('')}</tbody></table>
-<p class="qs-small">${L(`Découpage proposé : ${seq.proposed} séance${seq.proposed>1?'s':''} de ${n.duration} min (${estText})${n.count===seq.proposed?', à ajuster selon la classe':`, ici ${n.count} séances choisies par le professeur`}.`,`Proposed split: ${seq.proposed} séance${seq.proposed>1?'s':''} of ${n.duration} min (${estText})${n.count===seq.proposed?', to adjust to the class':`, here ${n.count} séances chosen by the teacher`}.`)}</p>`;
+<p class="qs-small">${L(`Découpage proposé : ${seq.proposed} séance${seq.proposed>1?'s':''} (${estText})${n.count===seq.proposed?', à ajuster selon la classe':`, ici ${n.count} séances choisies par le professeur`}.`,`Proposed split: ${seq.proposed} séance${seq.proposed>1?'s':''} (${estText})${n.count===seq.proposed?', to adjust to the class':`, here ${n.count} séances chosen by the teacher`}.`)}</p>`;
  const act=n.activity;
  const cours=(n.content.length||n.examples.length||n.warnings.length)?`${n.content.map(c=>`<div class="qs-statement"><h3>${E(P(c.title))}${c.kind==='proof'?` <small class="qs-level">(${L('démonstration','proof')})</small>`:c.kind==='method'?` <small class="qs-level">(${L('méthode','method')})</small>`:''}</h3><div>${P(c.body)}</div></div>`).join('')}
 ${n.examples.length?`<h3>${L('Exemples','Examples')}</h3><ol class="qs-outline">${n.examples.map(x=>`<li><div>${P(x.body)}</div>${x.answer&&P(x.answer)?`<div class="sheet-answer">${P(x.answer)}</div>`:''}</li>`).join('')}</ol>`:''}
@@ -55,12 +55,12 @@ ${n.warnings.length?`<h3>${L('Points de vigilance','Watch out for')}</h3><ul cla
   +(n.further?`<section class="sheet-ex"><h3>${L('Pour les plus rapides','For the fastest')}</h3><div>${M(n.further.q)}</div>${ans(M(n.further.a),n.further.s?M(n.further.s):'')}</section>`:'');
  const hw=n.homework;
  return `<article class="sheet-doc is-teacher qs-note" lang="fr"><header><h1>${L(`Séance ${n.index} sur ${n.count} : `,`Séance ${n.index} of ${n.count}: `)}${E(P(n.title))}</h1>
-<p>${E(n.className)} · ${L('chapitre','chapter')} ${n.number} · ${E(P(KIND_LABEL[n.kind]))} · ${n.duration} min</p>
+<p>${E(n.className)} · ${L('chapitre','chapter')} ${n.number} · ${E(P(KIND_LABEL[n.kind]))}</p>
 <p class="sheet-fields">${L('Date','Date')} : <span></span> ${L('Groupe','Group')} : <span></span></p>
 <p class="sheet-meta">${L('Fiche professeur','Teacher note')} · ${L('tirage','draw')} ${E(n.seed)}</p></header>
 ${n.count>1?sec('seq','Place dans la séquence','Place in the sequence',overview):''}
 ${goals.length?sec('goals','Objectifs','Objectives',`<dl class="qs-goals">${goals.map(f=>`<dt>${f.label}</dt><dd>${f.body}</dd>`).join('')}</dl>`):''}
-${sec('plan','Déroulé','Plan',`<table class="qs-plan"><thead><tr><th scope="col">${L('Temps','Time')}</th><th scope="col">${L('Phase','Phase')}</th><th scope="col">${L('Contenu','Content')}</th></tr></thead><tbody>${rows}</tbody></table><p class="qs-small">${L(`Durées proposées pour ${n.duration} min, à ajuster : ce sont des repères, pas une règle.`,`Suggested times for ${n.duration} min, to adjust: guides, not a rule.`)}</p>`)}
+${sec('plan','Déroulé','Plan',`<table class="qs-plan"><thead><tr><th scope="col">${L('Temps','Time')}</th><th scope="col">${L('Phase','Phase')}</th><th scope="col">${L('Contenu','Content')}</th></tr></thead><tbody>${rows}</tbody></table><p class="qs-small">${L('Durées proposées, à ajuster : ce sont des repères, pas une règle.','Suggested times, to adjust: guides, not a rule.')}</p>`)}
 ${sec('auto','Automatismes','Warm-up',(n.starter?`<p class="qs-small">${n.starter.on==='prerequisites'?L('Sur les prérequis du chapitre.','On the chapter prerequisites.'):L('Sur le chapitre.','On the chapter.')} ${a('#automatismes/go',L('Projeter une série chronométrée','Project a timed series'))}</p><ol class="sheet-starter">${n.starter.doc.items.map(i=>`<li><div>${M(i.q)}</div>${ans(M(i.a),i.s?M(i.s):'')}</li>`).join('')}</ol>`:none('Pas de générateur pour ce chapitre.','No generator for this chapter.'))+(n.diagnostic?`<h3>${L('Diagnostic du diaporama','Deck diagnostic')}</h3>${deckTask(n.diagnostic)}`:''))}
 ${n.correction?sec('corr','Correction','Correction',`<p><strong>${a(n.correction.href,E(n.correction.title))}</strong> <span class="qs-small">(${L(`donné à la séance ${n.correction.n}`,`set in séance ${n.correction.n}`)})</span></p>${n.correction.doc.exercises.map(e=>`${e.intro?`<p>${M(e.intro)}</p>`:''}${parts(e)}`).join('')}`):''}
 ${act?sec('act','Activité','Activity',`<p><strong>${a(act.href,E(P(act.title)))}</strong>${act.mission?` : ${E(P(act.mission))}`:''}</p>${act.prompt?`<p>${E(P(act.prompt))}</p>`:''}${act.body?`<div>${P(act.body)}</div>`:''}<p class="qs-small">${L('Prédire, manipuler, conjecturer, puis justifier : l’expérience donne une piste, pas une preuve.','Predict, handle, conjecture, then justify: the experiment gives a lead, not a proof.')}</p>`):''}
@@ -181,7 +181,7 @@ export async function mountQuickSeance(main,{t,state,isGone=()=>false,decks,load
   else if(el.id==='qs-duration'){
    const v=Math.round(Number(el.value)),duration=Number.isFinite(v)&&el.value!==''?Math.min(MAX_DURATION,Math.max(MIN_DURATION,v)):DEFAULT_DURATION;
    if(chapter)remember(chapter,{duration,count:0,index:1});else baseDuration=duration;   // another length gives another split: back to the proposal
-   await draw();if(note)announce(`${note.count} ${L('séances de','séances of')} ${note.duration} min`);
+   await draw();if(note)announce(`${note.count} ${L('séances','séances')}`);
   }
   else if(el.id==='qs-count'){
    const v=Math.round(Number(el.value)),count=Number.isFinite(v)&&el.value!==''?Math.min(MAX_SEANCES,Math.max(1,v)):0;
