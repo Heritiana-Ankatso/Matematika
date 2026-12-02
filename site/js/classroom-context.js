@@ -46,10 +46,11 @@ export function mountContextStrip(main,html){
 
 // The items opened recently on this device, newest first, optionally only those whose address starts with one of `pages`
 // (hub pages show the recent pages of their own section). Storage failures give an empty list.
-export function recentItems({pages=null,limit=6}={}){
+// `deep`: only pages below a tab (a chapter, a curiosity, an experiment...), never a tab the page already links to.
+export function recentItems({pages=null,limit=6,deep=false}={}){
  let list=[];try{list=getRecent();}catch{}
- const pageOf=h=>String(h||'').replace(/^#/,'').split('/')[0];
- return list.filter(i=>i.href&&(!pages||pages.includes(pageOf(i.href)))).slice(0,limit);
+ const parts=h=>String(h||'').replace(/^#/,'').split('/').filter(Boolean);
+ return list.filter(i=>i.href&&(!pages||pages.includes(parts(i.href)[0]))&&(!deep||(parts(i.href).length>1&&!/^#bank\/annales$/.test(i.href)))).slice(0,limit);
 }
 export const recentListHtml=(items,t,{title=P('Ouverts récemment sur cet appareil','Opened recently on this device'),cls='recent-strip'}={})=>items.length
  ?`<section class="${cls}" aria-label="${E(t(title))}"><h2>${E(t(title))}</h2><ul>${items.map(i=>`<li><a href="${E(i.href)}">${E(i.title)}</a></li>`).join('')}</ul></section>`:'';
