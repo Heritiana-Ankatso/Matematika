@@ -4,7 +4,7 @@ import { choice, P } from "../common/helpers.js";
 import { svg, dot } from "../common/icon.js";
 import { SP_BOUNDS, spSteps, spSolution, goodSums } from "./maths.js";
 export { activity } from "./activity.js";
-export { diagram } from "./solution.js";
+export { diagram, scene } from "./solution.js";
 
 export const card = {
   id: "sumproduct",

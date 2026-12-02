@@ -114,3 +114,7 @@ crossing of the two days (`crossing`); no time on the way is ever shown, only th
 version in the same parameter list (ids `b<N>,<k>`): two clear bags of white and red beans (every bean visible) and a bowl (`art.js` `makeSack`,
 `makeBowl`; `maths.js` `bagsStart`, `move`, `grab`); the learner grabs or picks a handful, pours, shakes and counts, and
 the solution pairs the foreign beans one for one. Tests: `hiker.test.mjs`, `coffee.test.mjs`.
+
+Update of 2 December 2026: `sumproduct/` solution is a `scene`: Sam (the sum) and Paula (the product) stand on either
+side of the map of pairs and say each sentence of the dialogue in a bubble while the pairs it rules out fade away. The
+other diagram solutions (gauss-sum, knights, pegs) stay diagrams: characters there would be decoration.
