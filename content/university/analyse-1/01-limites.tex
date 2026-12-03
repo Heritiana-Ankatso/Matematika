@@ -1,0 +1,525 @@
+\chapitre[Secondary-school functions and limits of sequences; quantifiers.]{1}{Fonctions et limites}{Functions and limits}
+\resume{Les fonctions d'une variable réelle et leurs propriétés globales (domaine, parité, périodicité, bornes, monotonie), puis la notion centrale du cours : la limite, définie avec $\varepsilon$ et $\delta$, ses règles de calcul, son lien avec les suites et les limites usuelles.}
+\summary{Real functions of one variable and their global properties (domain, parity, period, bounds, monotonicity), then the central notion of the course: the limit, defined with epsilon and delta, its rules, its link with sequences and the standard limits.}
+\begin{objectifs}
+\item Déterminer un domaine de définition et exploiter parité et périodicité pour réduire l'étude d'une fonction.
+\item Écrire, nier et utiliser la définition de la limite en $\varepsilon$ et $\delta$.
+\item Calculer une limite : factorisation, quantité conjuguée, encadrement, limites usuelles, changement de variable.
+\item Distinguer limite à gauche et limite à droite ; prouver qu'une limite n'existe pas à l'aide de deux suites.
+\end{objectifs}
+\begin{prerequis}
+Fonctions usuelles du lycée, tableaux de signes, limites de suites (définition et règles de calcul), valeur absolue et inégalité triangulaire, partie entière.
+\end{prerequis}
+
+\section{Fonctions d'une variable réelle}
+\begin{definition}[Fonction, domaine, graphe]\label{def-fonction}
+Une \textbf{fonction réelle d'une variable réelle} est une application $f:D\to\R$ où $D\subset\R$ est son \textbf{domaine de définition}. Son \textbf{graphe} est la partie $\ens{(x,f(x)) \mid x\in D}$ du plan. Quand une fonction est donnée par une formule, son domaine est, sauf mention contraire, l'ensemble des réels $x$ pour lesquels la formule a un sens.
+\end{definition}
+\begin{methode}[Déterminer un domaine]
+On liste les contraintes : dénominateur non nul, radicande $\ge0$ pour une racine carrée, argument $>0$ pour $\ln$, $\cos x\neq0$ pour $\tan$, puis on résout le système, le plus souvent avec un tableau de signes.
+\end{methode}
+\begin{exemple}[Un domaine par tableau de signes]\label{ex-domaine}
+Soit $f(x)=\ln\big(\frac{x+1}{3-x}\big)$. Il faut $x\neq3$ et $\frac{x+1}{3-x}>0$. Le numérateur change de signe en $-1$, le dénominateur en $3$ ; le quotient est positif exactement entre ses deux racines. Donc $\Df_f=\oo{-1}{3}$.
+\end{exemple}
+\begin{definition}[Parité, périodicité]
+Soit $f:D\to\R$.
+\begin{itemize}
+\item $f$ est \textbf{paire} si $D$ est symétrique par rapport à $0$ et $f(-x)=f(x)$ pour tout $x\in D$ ; \textbf{impaire} si $D$ est symétrique et $f(-x)=-f(x)$ pour tout $x\in D$.
+\item Pour $T>0$, $f$ est \textbf{$T$-périodique} si pour tout $x\in D$, $x+T\in D$, $x-T\in D$ et $f(x+T)=f(x)$.
+\end{itemize}
+\end{definition}
+\begin{remarque}
+Le graphe d'une fonction paire est symétrique par rapport à l'axe des ordonnées, celui d'une fonction impaire par rapport à l'origine. Si $f$ est $T$-périodique, son graphe est invariant par la translation de vecteur $T\vec\imath$. On étudie donc une fonction paire ou impaire sur $D\cap\fo{0}{+\infty}$, une fonction $T$-périodique sur un intervalle de longueur $T$, et une fonction paire et $T$-périodique sur $\ff{0}{T/2}$.
+\end{remarque}
+\begin{exemple}[Période d'une fonction trigonométrique]
+Pour $\omega>0$, $x\mapsto\cos(\omega x+\varphi)$ est $\frac{2\pi}{\omega}$-périodique, car $\cos(\omega(x+\frac{2\pi}\omega)+\varphi)=\cos(\omega x+\varphi+2\pi)$. Ainsi $x\mapsto 3\sin(\frac{x}{2})$ est $4\pi$-périodique et impaire : on l'étudie sur $\ff{0}{2\pi}$.
+\end{exemple}
+\begin{definition}[Fonctions majorées, bornées, monotones]
+Soit $f:D\to\R$ et $I\subset D$.
+\begin{itemize}
+\item $f$ est \textbf{majorée} sur $I$ s'il existe $M$ tel que $f(x)\le M$ pour tout $x\in I$ ; \textbf{minorée} de même ; \textbf{bornée} si elle est majorée et minorée, c'est-à-dire s'il existe $M$ avec $\abs{f(x)}\le M$ pour tout $x\in I$.
+\item $f$ est \textbf{croissante} sur $I$ si pour tous $x\le y$ dans $I$, $f(x)\le f(y)$ ; \textbf{strictement croissante} si $x<y$ entraîne $f(x)<f(y)$. Décroissante de même ; \textbf{monotone} si elle est croissante ou décroissante.
+\end{itemize}
+\end{definition}
+\begin{definition}[Image directe]
+L'\textbf{image directe} de $A\subset D$ par $f$ est $f(A)=\ens{f(x)\mid x\in A}$. Le tableau de variations la donne quand $f$ est continue (chapitre 2) : sur chaque intervalle où $f$ est monotone, l'image est l'intervalle compris entre les valeurs (ou limites) aux bornes.
+\end{definition}
+\begin{attention}[Bornes ouvertes]
+Avec $f(x)=x^2$ et $A=\fo{-2}{1}$ : $f(\fo{0}{1})=\fo{0}{1}$, mais $f(\ff{-2}{0})=\ff{0}{4}$, donc $f(A)=\ff{0}{4}$. Une borne exclue de $A$ n'implique pas que la valeur correspondante soit exclue de $f(A)$ : elle peut être atteinte ailleurs.
+\end{attention}
+
+\section{Limite en un point}
+\begin{intuition}
+Dire que $f(x)$ tend vers $\ell$ quand $x$ tend vers $a$, c'est dire qu'on peut rendre $f(x)$ \emph{aussi proche qu'on veut} de $\ell$ pourvu que $x$ soit \emph{assez proche} de $a$. \og Aussi proche qu'on veut \fg{} : une tolérance $\varepsilon>0$ est imposée d'avance. \og Assez proche \fg{} : on doit trouver un rayon $\delta>0$ qui convient. C'est un jeu à deux joueurs : l'adversaire choisit $\varepsilon$, on répond par $\delta$.
+\end{intuition}
+Dans tout ce chapitre, $f:D\to\R$ et $a$ est un réel \textbf{adhérent} à $D$ : tout intervalle $\ff{a-\delta}{a+\delta}$ avec $\delta>0$ contient des points de $D$ autres que $a$. C'est le cas si $D$ contient un intervalle ouvert dont $a$ est une borne ou un point intérieur.
+\begin{definition}[Limite finie en un point]\label{def-limite}
+On dit que $f$ admet la \textbf{limite} $\ell\in\R$ en $a$, et l'on note $\lim_{x\to a}f(x)=\ell$, si
+\[\forall\varepsilon>0,\ \exists\delta>0,\ \forall x\in D,\quad 0<\abs{x-a}\le\delta\ \Rightarrow\ \abs{f(x)-\ell}\le\varepsilon.\]
+\end{definition}
+\begin{remarque}[La valeur en $a$ ne compte pas]
+La condition $0<\abs{x-a}$ exclut $x=a$ : la limite décrit le comportement \emph{près} de $a$, pas en $a$. La fonction peut ne pas être définie en $a$ (c'est le cas de $\frac{\sin x}{x}$ en $0$), ou y prendre une valeur sans rapport avec la limite. Comparer $f(a)$ et la limite, c'est précisément la question de la continuité (chapitre 2).
+\end{remarque}
+\widget{epsdelta}
+\begin{exemple}[Une preuve en $\varepsilon$ et $\delta$]\label{ex-epsdelta}
+Montrons que $\lim_{x\to 2}x^2=4$. Soit $\varepsilon>0$. Pour $\abs{x-2}\le1$, on a $x\in\ff13$, donc $\abs{x+2}\le5$ et $\abs{x^2-4}=\abs{x-2}\,\abs{x+2}\le5\abs{x-2}$. Posons $\delta=\min(1,\varepsilon/5)$. Si $0<\abs{x-2}\le\delta$, alors $\abs{x^2-4}\le5\delta\le\varepsilon$.
+\end{exemple}
+\begin{methode}[Trouver $\delta$]
+On majore $\abs{f(x)-\ell}$ par $C\abs{x-a}$ (ou par une quantité qui tend vers $0$ avec $\abs{x-a}$) \emph{sous une condition provisoire} du type $\abs{x-a}\le1$ qui rend $C$ constant ; on prend ensuite $\delta=\min(1,\varepsilon/C)$. Le brouillon part de la conclusion, la rédaction part de $\varepsilon$.
+\end{methode}
+\begin{definition}[Négation : $f$ n'admet pas $\ell$ pour limite]
+$\exists\varepsilon>0,\ \forall\delta>0,\ \exists x\in D,\quad 0<\abs{x-a}\le\delta \text{ et } \abs{f(x)-\ell}>\varepsilon.$ Une tolérance est mise en défaut aussi près de $a$ qu'on le veut.
+\end{definition}
+\begin{proposition}[Unicité de la limite]\label{prop-unicite}
+Si $f$ admet les limites $\ell$ et $\ell'$ en $a$, alors $\ell=\ell'$.
+\end{proposition}
+\begin{preuve}
+Supposons $\ell\neq\ell'$ et posons $\varepsilon=\abs{\ell-\ell'}/3>0$. On dispose de $\delta_1$ et $\delta_2$ associés à $\varepsilon$ pour $\ell$ et pour $\ell'$. Comme $a$ est adhérent à $D$, il existe $x\in D$ avec $0<\abs{x-a}\le\min(\delta_1,\delta_2)$. Alors $\abs{\ell-\ell'}\le\abs{\ell-f(x)}+\abs{f(x)-\ell'}\le2\varepsilon=\frac23\abs{\ell-\ell'}$, ce qui est absurde puisque $\abs{\ell-\ell'}>0$.
+\end{preuve}
+\begin{definition}[Limites infinies, limites en l'infini]
+\begin{itemize}
+\item $\lim_{x\to a}f(x)=+\infty$ si $\forall A\in\R,\ \exists\delta>0,\ \forall x\in D,\ 0<\abs{x-a}\le\delta\Rightarrow f(x)\ge A$ (de même pour $-\infty$ avec $f(x)\le A$).
+\item Si $D$ n'est pas majoré, $\lim_{x\to+\infty}f(x)=\ell$ si $\forall\varepsilon>0,\ \exists B\in\R,\ \forall x\in D,\ x\ge B\Rightarrow\abs{f(x)-\ell}\le\varepsilon$ ; et $\lim_{x\to+\infty}f(x)=+\infty$ si $\forall A,\ \exists B,\ \forall x\in D,\ x\ge B\Rightarrow f(x)\ge A$. En $-\infty$ de même avec $x\le B$.
+\end{itemize}
+\end{definition}
+\begin{definition}[Limites à gauche et à droite]\label{def-lateral}
+$f$ admet $\ell$ pour \textbf{limite à droite} en $a$, notée $\lim_{x\to a^+}f(x)$, si la restriction de $f$ à $D\cap\oo{a}{+\infty}$ admet $\ell$ pour limite en $a$ ; limite à gauche $\lim_{x\to a^-}f(x)$ avec $D\cap\oo{-\infty}{a}$.
+\end{definition}
+\begin{proposition}[Limite et limites latérales]\label{prop-lateral}
+Si $a$ est adhérent à $D\cap\oo{-\infty}{a}$ et à $D\cap\oo{a}{+\infty}$, alors $f$ admet une limite $\ell$ en $a$ si et seulement si elle admet une limite à gauche et une limite à droite en $a$, toutes deux égales à $\ell$.
+\end{proposition}
+\begin{preuve}
+Si $f$ tend vers $\ell$, le $\delta$ associé à $\varepsilon$ convient a fortiori pour les $x$ d'un seul côté. Réciproquement, pour $\varepsilon>0$, prenons $\delta_g$ et $\delta_d$ donnés par les deux limites latérales et $\delta=\min(\delta_g,\delta_d)$ : tout $x\in D$ avec $0<\abs{x-a}\le\delta$ est à gauche ou à droite de $a$, et $\abs{f(x)-\ell}\le\varepsilon$ dans les deux cas.
+\end{preuve}
+\begin{exemple}[Une valeur absolue]\label{ex-abs}
+$f(x)=\frac{x^2+3\abs{x}}{x}$ sur $\R^*$. Pour $x>0$, $f(x)=x+3\to3$ ; pour $x<0$, $f(x)=x-3\to-3$. Les limites à droite et à gauche diffèrent : $f$ n'a pas de limite en $0$.
+\end{exemple}
+
+\section{Règles de calcul et comparaison}
+\begin{proposition}[Une fonction qui a une limite finie est localement bornée]\label{prop-locbornee}
+Si $\lim_{x\to a}f(x)=\ell\in\R$, il existe $\delta>0$ tel que $f$ est bornée sur $\ens{x\in D\mid 0<\abs{x-a}\le\delta}$. Si de plus $\ell>0$, on peut choisir $\delta$ pour que $f(x)\ge\ell/2>0$ sur cet ensemble.
+\end{proposition}
+\begin{preuve}
+Avec $\varepsilon=1$ : $\abs{f(x)}\le\abs{\ell}+1$ près de $a$. Avec $\varepsilon=\ell/2$ : $f(x)\ge\ell-\ell/2=\ell/2$ près de $a$.
+\end{preuve}
+\begin{theoreme}[Opérations]\label{thm-operations}
+Si $\lim_{x\to a}f(x)=\ell$ et $\lim_{x\to a}g(x)=m$ avec $\ell,m$ réels, alors $f+g\to\ell+m$, $\lambda f\to\lambda\ell$, $fg\to\ell m$, et si $m\neq0$, $f/g\to\ell/m$ (la fonction $f/g$ étant définie près de $a$). Pour les limites infinies, les règles du lycée restent vraies, avec les mêmes formes indéterminées : $\infty-\infty$, $0\times\infty$, $\frac00$, $\frac\infty\infty$.
+\end{theoreme}
+\begin{preuve}[Démonstration pour le produit]
+Écrivons $f(x)g(x)-\ell m=f(x)\big(g(x)-m\big)+m\big(f(x)-\ell\big)$. D'après la proposition \voir{prop-locbornee}, $\abs{f}\le M$ près de $a$. Soit $\varepsilon>0$ ; on choisit $\delta$ tel que, pour $0<\abs{x-a}\le\delta$, $\abs{f(x)}\le M$, $\abs{g(x)-m}\le\varepsilon$ et $\abs{f(x)-\ell}\le\varepsilon$ (minimum de trois rayons). Alors $\abs{f(x)g(x)-\ell m}\le(M+\abs m)\varepsilon$, quantité aussi petite qu'on veut. Les autres règles se démontrent de la même manière.
+\end{preuve}
+\begin{theoreme}[Composition]\label{thm-composition}
+Si $\lim_{x\to a}f(x)=b$, si $\lim_{y\to b}g(y)=c$, et si $f(x)\neq b$ pour $x$ proche de $a$ (ou si $g$ est définie en $b$ avec $g(b)=c$), alors $\lim_{x\to a}g(f(x))=c$. Le résultat vaut aussi pour $a$, $b$, $c$ infinis.
+\end{theoreme}
+\begin{preuve}
+Soit $\varepsilon>0$. On choisit $\eta>0$ tel que $0<\abs{y-b}\le\eta$ entraîne $\abs{g(y)-c}\le\varepsilon$, puis $\delta>0$ tel que $0<\abs{x-a}\le\delta$ entraîne $\abs{f(x)-b}\le\eta$ et $f(x)\neq b$. Pour un tel $x$, $y=f(x)$ vérifie $0<\abs{y-b}\le\eta$, donc $\abs{g(f(x))-c}\le\varepsilon$. Si $g(b)=c$, le cas $f(x)=b$ donne aussi $\abs{g(f(x))-c}=0$.
+\end{preuve}
+\begin{attention}[L'hypothèse de composition n'est pas décorative]
+Soit $f$ la fonction nulle et $g$ définie par $g(0)=1$, $g(y)=0$ pour $y\neq0$. Alors $f(x)\to0$, $g(y)\to0$ quand $y\to0$, mais $g(f(x))=1$ pour tout $x$ : la composée tend vers $1$, pas vers $0$.
+\end{attention}
+\begin{theoreme}[Passage à la limite dans une inégalité]\label{thm-inegalite}
+Si $f(x)\le g(x)$ pour $x$ proche de $a$ et si $f\to\ell$, $g\to m$, alors $\ell\le m$.
+\end{theoreme}
+\begin{preuve}
+Si $\ell>m$, alors $g-f\to m-\ell<0$, et la proposition \voir{prop-locbornee} appliquée à $f-g$ donne $f(x)-g(x)\ge(\ell-m)/2>0$ près de $a$ : contradiction.
+\end{preuve}
+\begin{attention}[Les inégalités strictes deviennent larges]
+Pour $x\neq0$, $0<x^2$, et pourtant $\lim_{x\to0}x^2=0$. On écrit $\ell\le m$, jamais $\ell<m$.
+\end{attention}
+\begin{theoreme}[Théorème des gendarmes]\label{thm-gendarmes}
+Si $f(x)\le g(x)\le h(x)$ pour $x$ proche de $a$ et si $f$ et $h$ tendent vers la même limite $\ell\in\R$, alors $g$ admet une limite en $a$ et $\lim_{x\to a}g(x)=\ell$. Si $g\ge f$ près de $a$ et $f\to+\infty$, alors $g\to+\infty$.
+\end{theoreme}
+\begin{preuve}
+Soit $\varepsilon>0$. Pour $x$ assez proche de $a$ : $\ell-\varepsilon\le f(x)\le g(x)\le h(x)\le\ell+\varepsilon$, donc $\abs{g(x)-\ell}\le\varepsilon$. Contrairement au théorème \voir{thm-inegalite}, on ne suppose pas que $g$ a une limite : on le démontre.
+\end{preuve}
+\begin{corollaire}[Borné fois petit]\label{cor-borne}
+Si $g$ est bornée près de $a$ et $f\to0$, alors $fg\to0$. Par exemple $x\sin(\frac1x)\to0$ quand $x\to0$, car $\abs{x\sin(\frac1x)}\le\abs x$.
+\end{corollaire}
+
+\section{Limites et suites}
+\begin{theoreme}[Caractérisation séquentielle]\label{thm-sequentielle}
+Soient $\ell\in\R\cup\ens{\pm\infty}$. Les propriétés suivantes sont équivalentes :
+\begin{enumerate}
+\item $\lim_{x\to a}f(x)=\ell$ ;
+\item pour toute suite $(u_n)$ d'éléments de $D\setminus\ens{a}$ qui converge vers $a$, la suite $(f(u_n))$ tend vers $\ell$.
+\end{enumerate}
+\end{theoreme}
+\begin{preuve}
+On traite $\ell\in\R$ ; les autres cas sont identiques.
+(1)$\Rightarrow$(2). Soit $(u_n)$ comme dans (2) et $\varepsilon>0$. On prend $\delta$ donné par la définition, puis $N$ tel que $\abs{u_n-a}\le\delta$ pour $n\ge N$. Comme $u_n\neq a$, $\abs{f(u_n)-\ell}\le\varepsilon$ pour $n\ge N$.
+
+(2)$\Rightarrow$(1), par contraposée. Si $f$ ne tend pas vers $\ell$, il existe $\varepsilon>0$ tel que pour tout $\delta>0$ il y a un $x\in D$ avec $0<\abs{x-a}\le\delta$ et $\abs{f(x)-\ell}>\varepsilon$. Avec $\delta=\frac1{n+1}$, on obtient $u_n\in D\setminus\ens a$ avec $\abs{u_n-a}\le\frac1{n+1}$ et $\abs{f(u_n)-\ell}>\varepsilon$ : la suite $(u_n)$ tend vers $a$ mais $(f(u_n))$ ne tend pas vers $\ell$.
+\end{preuve}
+\begin{methode}[Prouver qu'une limite n'existe pas]
+On exhibe deux suites $(u_n)$ et $(v_n)$ de $D\setminus\ens a$, tendant vers $a$, telles que $(f(u_n))$ et $(f(v_n))$ aient des limites différentes (ou qu'une des deux n'ait pas de limite). Si $f$ avait une limite $\ell$, les deux suites images tendraient vers $\ell$.
+\end{methode}
+\widget{sequences}
+\begin{exemple}[$\sin(1/x)$ n'a pas de limite en $0$]\label{ex-sin1x}
+Avec $u_n=\frac{1}{2n\pi}$ et $v_n=\frac{1}{2n\pi+\pi/2}$ ($n\ge1$), les deux suites tendent vers $0$ en restant non nulles, mais $\sin(1/u_n)=0$ et $\sin(1/v_n)=1$ pour tout $n$.
+\end{exemple}
+
+\section{Limites usuelles}
+\begin{lemme}[Encadrement fondamental]\label{lem-sin}
+Pour $0<x<\frac\pi2$ : $\sin x<x<\tan x$.
+\end{lemme}
+\begin{preuve}
+Sur le cercle trigonométrique, soit $M$ le point d'angle $x$ et $T$ le point d'abscisse $1$ de la demi-droite $[OM)$. Le triangle $OAM$ (avec $A=(1,0)$) est inclus dans le secteur angulaire $OAM$, lui-même inclus dans le triangle $OAT$. Leurs aires valent $\frac12\sin x$, $\frac12x$ et $\frac12\tan x$, et les inclusions sont strictes.
+\end{preuve}
+\begin{theoreme}[Limites de référence]\label{thm-usuelles}
+\[\lim_{x\to0}\frac{\sin x}{x}=1,\qquad \lim_{x\to0}\frac{1-\cos x}{x^2}=\frac12,\qquad \lim_{x\to0}\frac{\ln(1+x)}{x}=1,\qquad \lim_{x\to0}\frac{\ee^x-1}{x}=1.\]
+Croissances comparées : pour $\alpha>0$ et $\beta>0$, $\lim_{x\to+\infty}\frac{(\ln x)^\beta}{x^\alpha}=0$, $\lim_{x\to+\infty}\frac{x^\alpha}{\ee^{\beta x}}=0$, $\lim_{x\to0^+}x^\alpha\abs{\ln x}^\beta=0$.
+\end{theoreme}
+\begin{preuve}
+Pour $0<x<\frac\pi2$, le lemme \voir{lem-sin} donne $\cos x<\frac{\sin x}{x}<1$ ; comme $\cos x\to1$ (continuité du cosinus, admise ici), les gendarmes donnent la limite à droite $1$ ; la fonction $\frac{\sin x}x$ est paire, d'où la limite à gauche. Ensuite $\frac{1-\cos x}{x^2}=\frac{2\sin^2(x/2)}{x^2}=\frac12\Big(\frac{\sin(x/2)}{x/2}\Big)^2\to\frac12$. Les deux limites suivantes sont les nombres dérivés de $\ln$ en $1$ et de $\exp$ en $0$ (chapitre 4). Les croissances comparées sont admises (elles se déduisent de $\ln x\le x-1$, voir l'exercice \voir{exo-lnx}).
+\end{preuve}
+\begin{methode}[Lever une indétermination]
+\begin{itemize}
+\item \textbf{Fraction rationnelle en $a$} : factoriser numérateur et dénominateur par $(x-a)$ puis simplifier.
+\item \textbf{Racines} : multiplier et diviser par la quantité conjuguée, $\sqrt A-\sqrt B=\frac{A-B}{\sqrt A+\sqrt B}$.
+\item \textbf{En l'infini} : mettre en facteur le terme dominant.
+\item \textbf{Fonctions usuelles} : faire apparaître une limite de référence, souvent après un changement de variable ($u=x-a$, $u=1/x$, $u=kx$).
+\item \textbf{Valeur absolue, partie entière, définition par morceaux} : étudier séparément les deux côtés.
+\end{itemize}
+\end{methode}
+\begin{exemple}[Quantité conjuguée et changement de variable]
+$\frac{\sqrt{9+x}-3}{x}=\frac{(9+x)-9}{x(\sqrt{9+x}+3)}=\frac{1}{\sqrt{9+x}+3}\to\frac16$ quand $x\to0$. Et $\frac{\sin(4x)}{x}=4\cdot\frac{\sin u}{u}$ avec $u=4x\to0$, donc la limite vaut $4$.
+\end{exemple}
+
+\begin{erreurs}
+\item Écrire $\lim f(x)=\dots$ dès la première ligne, avant d'avoir montré que la limite existe.
+\item Oublier que la limite ignore la valeur en $a$ : une fonction peut valoir $5$ en $a$ et tendre vers $2$.
+\item Simplifier $\frac{\abs{x}}{x}$ en $1$, ou $\sqrt{x^2}$ en $x$ : on a $\sqrt{x^2}=\abs x$.
+\item Conclure $\ell<m$ en passant à la limite dans $f<g$.
+\item Croire qu'il suffit d'une suite pour prouver l'existence d'une limite : il en faut \emph{toutes} ; une seule suite (ou deux) suffit pour la non-existence.
+\item Composer des limites sans vérifier l'hypothèse du théorème \voir{thm-composition}.
+\end{erreurs}
+
+\exercices
+
+\banque{analysis1-bank-c1}
+
+\begin{qcm}[Domaines, limites, suites]
+\begin{question}
+Quel est le domaine de définition de $f(x)=\sqrt{\frac{x-1}{x+2}}$ ?
+\choix{$\fo{1}{+\infty}$}{On oublie les $x<-2$ : numérateur et dénominateur y sont tous deux négatifs.}
+\bonchoix{$\oo{-\infty}{-2}\cup\fo{1}{+\infty}$}{Le quotient est $\ge0$ hors de $\ff{-2}{1}$, avec $x\neq-2$ et $x=1$ autorisé.}
+\choix{$\ff{-2}{1}$}{C'est l'ensemble où le quotient est négatif ou non défini.}
+\choix{$\R\setminus\ens{-2}$}{La racine impose une condition de signe.}
+\begin{explication}
+Tableau de signes : $x-1$ s'annule en $1$, $x+2$ en $-2$ ; le quotient est positif à l'extérieur de $\ff{-2}{1}$, nul en $1$, non défini en $-2$.
+\end{explication}
+\end{question}
+\begin{question}
+La définition $\lim_{x\to a}f(x)=\ell$ s'écrit :
+\bonchoix{$\forall\varepsilon>0,\ \exists\delta>0,\ \forall x\in D,\ 0<\abs{x-a}\le\delta\Rightarrow\abs{f(x)-\ell}\le\varepsilon$}{C'est la définition du cours.}
+\choix{$\exists\delta>0,\ \forall\varepsilon>0,\ \forall x\in D,\ 0<\abs{x-a}\le\delta\Rightarrow\abs{f(x)-\ell}\le\varepsilon$}{Ici $\delta$ ne dépend pas de $\varepsilon$ : cela force $f(x)=\ell$ près de $a$.}
+\choix{$\forall\delta>0,\ \exists\varepsilon>0,\ \forall x\in D,\ 0<\abs{x-a}\le\delta\Rightarrow\abs{f(x)-\ell}\le\varepsilon$}{Cela dit seulement que $f$ est bornée près de $a$.}
+\choix{$\forall\varepsilon>0,\ \forall\delta>0,\ \exists x\in D,\ 0<\abs{x-a}\le\delta \text{ et } \abs{f(x)-\ell}\le\varepsilon$}{Une seule valeur proche de $\ell$ dans chaque intervalle ne suffit pas.}
+\begin{explication}
+L'ordre des quantificateurs compte : la tolérance $\varepsilon$ est choisie d'abord, puis le rayon $\delta$, qui dépend de $\varepsilon$, et la conclusion vaut pour \emph{tous} les $x$ assez proches de $a$.
+\end{explication}
+\end{question}
+\begin{question}
+Que vaut $\lim_{x\to3}\frac{x^2-9}{x^2-2x-3}$ ?
+\choix{$1$}{On a remplacé brutalement : on obtient $\frac00$, pas $1$.}
+\bonchoix{$\frac32$}{$\frac{(x-3)(x+3)}{(x-3)(x+1)}=\frac{x+3}{x+1}\to\frac64$.}
+\choix{$+\infty$}{Le dénominateur tend vers $0$, mais le numérateur aussi.}
+\choix{elle n'existe pas}{Après simplification par $x-3$, la fonction a une limite.}
+\begin{explication}
+Factoriser par $(x-3)$ : $x^2-2x-3=(x-3)(x+1)$. Pour $x\neq3$, $-1$, le quotient vaut $\frac{x+3}{x+1}$, qui tend vers $\frac64=\frac32$.
+\end{explication}
+\end{question}
+\begin{question}[plusieurs]
+Soit $f(x)=\frac{\abs{x-1}}{x-1}$ sur $\R\setminus\ens1$. Quelles affirmations sont vraies ?
+\bonchoix{$\lim_{x\to1^+}f(x)=1$}{Pour $x>1$, $\abs{x-1}=x-1$ et $f(x)=1$.}
+\bonchoix{$f$ n'a pas de limite en $1$}{Les limites à gauche ($-1$) et à droite ($1$) diffèrent.}
+\choix{$\lim_{x\to1}f(x)=0$}{$0$ serait la moyenne des deux limites latérales, ce n'est pas une limite de $f$.}
+\choix{$\lim_{x\to1^-}f(x)=1$}{Pour $x<1$, $\abs{x-1}=1-x$ et $f(x)=-1$.}
+\begin{explication}
+Pour $x>1$, $f(x)=1$ ; pour $x<1$, $f(x)=-1$. Les deux limites latérales existent et diffèrent, donc $f$ n'a pas de limite en $1$ (proposition \voir{prop-lateral}).
+\end{explication}
+\end{question}
+\begin{question}
+Que vaut $\lim_{x\to0}\frac{\sin(3x)}{\tan(2x)}$ ?
+\choix{$1$}{Les coefficients $3$ et $2$ ne se simplifient pas en $1$.}
+\choix{$6$}{On a multiplié les coefficients au lieu de les diviser.}
+\bonchoix{$\frac32$}{$\frac{\sin 3x}{3x}\cdot\frac{2x}{\tan 2x}\cdot\frac{3}{2}\to\frac32$.}
+\choix{elle n'existe pas}{Numérateur et dénominateur se comportent comme $3x$ et $2x$.}
+\begin{explication}
+On écrit $\frac{\sin(3x)}{\tan(2x)}=\frac{\sin 3x}{3x}\cdot\frac{2x}{\sin 2x}\cdot\cos(2x)\cdot\frac32$. Les trois premiers facteurs tendent vers $1$ (limites de référence et continuité du cosinus), d'où $\frac32$.
+\end{explication}
+\end{question}
+\begin{question}[plusieurs]
+Pour prouver qu'une fonction $f$ n'a \emph{pas} de limite en $a$, quelles méthodes sont valables ?
+\bonchoix{Trouver deux suites $u_n\to a$, $v_n\to a$ (dans $D\setminus\ens a$) avec $f(u_n)$ et $f(v_n)$ de limites différentes.}{C'est la méthode du cours, conséquence du théorème \voir{thm-sequentielle}.}
+\bonchoix{Montrer que les limites à gauche et à droite existent et sont différentes.}{Proposition \voir{prop-lateral}.}
+\choix{Trouver une suite $u_n\to a$ telle que $f(u_n)$ converge vers un réel différent de $f(a)$.}{Cela prouve que $f$ n'est pas continue en $a$, pas qu'elle n'a pas de limite : la limite ignore $f(a)$.}
+\choix{Constater que $f$ n'est pas définie en $a$.}{$\frac{\sin x}{x}$ n'est pas définie en $0$ et y a pour limite $1$.}
+\begin{explication}
+La caractérisation séquentielle impose que \emph{toutes} les suites images aient la même limite. Deux suites de limites images différentes, ou deux limites latérales différentes, suffisent donc à exclure toute limite. La valeur en $a$, elle, n'intervient pas.
+\end{explication}
+\end{question}
+\begin{question}
+Que vaut $\lim_{x\to+\infty}\big(\sqrt{x^2+4x}-x\big)$ ?
+\choix{$0$}{$\sqrt{x^2+4x}$ et $x$ sont équivalents, mais leur différence ne tend pas vers $0$.}
+\bonchoix{$2$}{Quantité conjuguée : $\frac{4x}{\sqrt{x^2+4x}+x}=\frac{4}{\sqrt{1+4/x}+1}\to2$.}
+\choix{$4$}{On a oublié le dénominateur $\sqrt{x^2+4x}+x\sim2x$.}
+\choix{$+\infty$}{C'est une forme $\infty-\infty$, qu'il faut lever.}
+\begin{explication}
+$\sqrt{x^2+4x}-x=\frac{(x^2+4x)-x^2}{\sqrt{x^2+4x}+x}=\frac{4x}{x\sqrt{1+4/x}+x}$ pour $x>0$, et cela tend vers $\frac42=2$.
+\end{explication}
+\end{question}
+\begin{question}
+Si $f(x)<g(x)$ pour tout $x\neq a$ proche de $a$, et si $f\to\ell$ et $g\to m$ en $a$, que peut-on affirmer ?
+\choix{$\ell<m$}{Faux en général : $0<x^2$ pour $x\neq0$ mais les deux limites en $0$ valent $0$.}
+\bonchoix{$\ell\le m$}{Passage à la limite dans une inégalité (théorème \voir{thm-inegalite}).}
+\choix{rien}{Le théorème \voir{thm-inegalite} donne bien $\ell\le m$.}
+\begin{explication}
+Le passage à la limite conserve les inégalités larges et transforme les inégalités strictes en inégalités larges. L'exemple $f=0$, $g(x)=x^2$ en $0$ montre que l'égalité peut se produire.
+\end{explication}
+\end{question}
+\begin{question}[plusieurs]
+Quelles fonctions sont $\pi$-périodiques ?
+\bonchoix{$x\mapsto\sin(2x)$}{$\sin(2(x+\pi))=\sin(2x+2\pi)=\sin(2x)$.}
+\bonchoix{$x\mapsto\abs{\cos x}$}{$\cos(x+\pi)=-\cos x$, et la valeur absolue efface le signe.}
+\choix{$x\mapsto\sin(x/2)$}{Sa période est $4\pi$ : $\sin(\frac{x+\pi}{2})=\cos(\frac{x}{2})$ en général différent de $\sin(\frac x2)$.}
+\bonchoix{$x\mapsto\tan x$}{$\tan(x+\pi)=\tan x$ sur son domaine, lui-même invariant par $x\mapsto x\pm\pi$.}
+\begin{explication}
+Une fonction $x\mapsto g(\omega x)$ avec $g$ de période $T$ est de période $T/\omega$. Pour $\abs{\cos}$ et $\tan$, on utilise $\cos(x+\pi)=-\cos x$ et $\sin(x+\pi)=-\sin x$.
+\end{explication}
+\end{question}
+\end{qcm}
+
+\rubrique{A}
+\begin{exo}[S][Domaines de définition]\label{exo-domaines}
+Déterminer le domaine de définition de chacune des fonctions suivantes :
+\[g_1(x)=\sqrt{6-x-x^2},\qquad g_2(x)=\ln\Big(\frac{x+3}{x^2-4}\Big),\qquad g_3(x)=\sqrt{\ln x},\qquad g_4(x)=\frac{1}{\Ent(x)},\]
+où $\Ent$ désigne la partie entière.
+\begin{indication}
+Pour $g_1$, factoriser le trinôme. Pour $g_2$, un tableau de signes à trois valeurs remarquables. Pour $g_4$, quand a-t-on $\Ent(x)=0$ ?
+\end{indication}
+\begin{corrige}
+\begin{itemize}
+\item $6-x-x^2=-(x^2+x-6)=-(x+3)(x-2)$ est positif entre les racines : $\Df_{g_1}=\ff{-3}{2}$.
+\item Il faut $x\neq\pm2$ et $\frac{x+3}{(x-2)(x+2)}>0$. Valeurs remarquables $-3$, $-2$, $2$ : le quotient est négatif sur $\oo{-\infty}{-3}$, positif sur $\oo{-3}{-2}$, négatif sur $\oo{-2}{2}$, positif sur $\oo{2}{+\infty}$. Donc $\Df_{g_2}=\oo{-3}{-2}\cup\oo{2}{+\infty}$.
+\item Il faut $x>0$ et $\ln x\ge0$, soit $x\ge1$ : $\Df_{g_3}=\fo{1}{+\infty}$.
+\item $\Ent(x)=0\iff0\le x<1$. Donc $\Df_{g_4}=\oo{-\infty}{0}\cup\fo{1}{+\infty}$.
+\end{itemize}
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Parité, période, tableau de variations]
+Pour chacune des fonctions suivantes, étudier la parité, déterminer une période $T>0$, dresser le tableau de variations sur un intervalle bien choisi et en déduire l'allure du graphe sur $\R$ :
+\[h_1(x)=3\cos\Big(\frac{\pi x}{3}\Big)-1,\qquad h_2(x)=2\sin\Big(\frac x2\Big).\]
+\begin{corrige}
+\textbf{$h_1$.} $h_1(-x)=h_1(x)$ : $h_1$ est paire. $h_1(x+6)=3\cos(\frac{\pi x}3+2\pi)-1=h_1(x)$ : période $6$. Par parité et périodicité, il suffit d'étudier $h_1$ sur $\ff03$. Là, $\frac{\pi x}{3}\in\ff0\pi$ où le cosinus décroît : $h_1$ décroît de $h_1(0)=2$ à $h_1(3)=-4$. On complète par symétrie d'axe $(Oy)$, puis par translations de $6k$ : maxima $2$ en $x=6k$, minima $-4$ en $x=3+6k$.
+
+\textbf{$h_2$.} $h_2(-x)=-h_2(x)$ : $h_2$ est impaire. $h_2(x+4\pi)=2\sin(\frac x2+2\pi)=h_2(x)$ : période $4\pi$. Sur $\ff0{2\pi}$, $\frac x2\in\ff0\pi$ : $h_2$ croît de $0$ à $2$ sur $\ff0\pi$ puis décroît de $2$ à $0$ sur $\ff\pi{2\pi}$. Symétrie de centre $O$ pour obtenir $\ff{-2\pi}{2\pi}$, puis translations de $4\pi k$ : sinusoïde d'amplitude $2$.
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Limites en un point]\label{exo-limites-point}
+Déterminer, si elles existent, les limites suivantes :
+\[1)\ \lim_{x\to3}\frac{x^2-9}{x^2-5x+6},\qquad 2)\ \lim_{x\to0}\frac{\sqrt{4+x}-2}{x},\qquad 3)\ \lim_{x\to0}\frac{x^2-3\abs x}{x},\qquad 4)\ \lim_{x\to-2}\frac{\abs{x+2}}{x^2-4}.\]
+\begin{indication}
+1) factoriser ; 2) quantité conjuguée ; 3) et 4) distinguer les deux côtés.
+\end{indication}
+\begin{corrige}
+\begin{enumerate}
+\item Pour $x\neq2,3$ : $\frac{(x-3)(x+3)}{(x-3)(x-2)}=\frac{x+3}{x-2}\to\frac61=6$.
+\item Pour $x\in\fo{-4}{+\infty}\setminus\ens0$ : $\frac{\sqrt{4+x}-2}{x}=\frac{(4+x)-4}{x(\sqrt{4+x}+2)}=\frac1{\sqrt{4+x}+2}\to\frac14$.
+\item Pour $x>0$ : $x-3\to-3$. Pour $x<0$ : $\frac{x^2+3x}{x}=x+3\to3$. Les limites latérales diffèrent : pas de limite.
+\item Pour $x>-2$, $x\neq2$ : $\frac{x+2}{(x+2)(x-2)}=\frac1{x-2}\to-\frac14$. Pour $x<-2$ : $\frac{-(x+2)}{(x+2)(x-2)}=-\frac1{x-2}\to\frac14$. Pas de limite.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Limites en l'infini]
+Déterminer les limites suivantes :
+\[1)\ \lim_{x\to+\infty}\frac{3x^2-x+1}{2x^2+5},\quad 2)\ \lim_{x\to+\infty}\big(\sqrt{x^2+x}-x\big),\quad 3)\ \lim_{x\to-\infty}\big(\sqrt{x^2+x}+x\big),\quad 4)\ \lim_{x\to+\infty}\frac{x+\sin x}{x-\cos x}.\]
+\begin{corrige}
+\begin{enumerate}
+\item $\frac{3-1/x+1/x^2}{2+5/x^2}\to\frac32$.
+\item $\frac{x}{\sqrt{x^2+x}+x}=\frac{1}{\sqrt{1+1/x}+1}\to\frac12$ (pour $x>0$).
+\item Posons $t=-x\to+\infty$ : $\sqrt{t^2-t}-t=\frac{-t}{\sqrt{t^2-t}+t}=\frac{-1}{\sqrt{1-1/t}+1}\to-\frac12$.
+\item Pour $x>1$ : $\frac{1+\frac{\sin x}x}{1-\frac{\cos x}x}$, et $\abs{\frac{\sin x}{x}}\le\frac1x\to0$, de même pour $\frac{\cos x}x$ (corollaire \voir{cor-borne}). La limite vaut $1$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Limites de référence]
+Déterminer les limites suivantes :
+\[1)\ \lim_{x\to0}\frac{\sin(5x)}{\sin(2x)},\quad 2)\ \lim_{x\to0}\frac{1-\cos(3x)}{x^2},\quad 3)\ \lim_{x\to0}\frac{\tan x-\sin x}{x^3},\]
+\[4)\ \lim_{x\to0}\frac{\ln(1+3x)}{\ee^{2x}-1},\quad 5)\ \lim_{x\to\pi/2}\frac{\cos x}{x-\pi/2}.\]
+\begin{indication}
+Faire apparaître $\frac{\sin u}{u}$, $\frac{1-\cos u}{u^2}$, $\frac{\ln(1+u)}{u}$ ou $\frac{\ee^u-1}{u}$ avec un $u$ qui tend vers $0$. Pour 3), factoriser par $\sin x$. Pour 5), poser $u=x-\frac\pi2$.
+\end{indication}
+\begin{corrige}
+\begin{enumerate}
+\item $\frac{\sin 5x}{5x}\cdot\frac{2x}{\sin 2x}\cdot\frac52\to\frac52$.
+\item $9\cdot\frac{1-\cos(3x)}{(3x)^2}\to\frac92$.
+\item $\tan x-\sin x=\sin x\cdot\frac{1-\cos x}{\cos x}$, donc le quotient vaut $\frac{\sin x}{x}\cdot\frac{1-\cos x}{x^2}\cdot\frac1{\cos x}\to1\cdot\frac12\cdot1=\frac12$.
+\item $\frac{\ln(1+3x)}{3x}\cdot\frac{2x}{\ee^{2x}-1}\cdot\frac32\to\frac32$.
+\item Avec $u=x-\frac\pi2\to0$ : $\cos x=\cos(u+\frac\pi2)=-\sin u$, et $\frac{-\sin u}{u}\to-1$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Ajuster des paramètres]\label{exo-param}
+Déterminer les réels $a$ et $b$ pour lesquels $\lim_{x\to0}\dfrac{\sqrt{1+x}-a-bx}{x^2}$ existe et est finie, et calculer alors cette limite.
+\begin{indication}
+Si la limite $L$ existe, le numérateur, égal au produit du quotient par $x^2$, tend vers $0$. Ensuite, diviser par $x$ seulement.
+\end{indication}
+\begin{corrige}
+\emph{Analyse.} Supposons que le quotient $q(x)$ tende vers $L\in\R$. Alors $\sqrt{1+x}-a-bx=x^2q(x)\to0$, et par continuité $1-a=0$ : $a=1$. Ensuite $\frac{\sqrt{1+x}-1-bx}{x}=x\,q(x)\to0$. Or $\frac{\sqrt{1+x}-1}{x}=\frac1{\sqrt{1+x}+1}\to\frac12$, donc $\frac{\sqrt{1+x}-1}{x}-b\to\frac12-b$, et il faut $b=\frac12$.
+
+\emph{Synthèse.} Pour $a=1$, $b=\frac12$ :
+\[\sqrt{1+x}-1-\frac x2=\frac{(1+x)-\big(1+\frac x2\big)^2}{\sqrt{1+x}+1+\frac x2}=\frac{-x^2/4}{\sqrt{1+x}+1+\frac x2},\]
+donc $q(x)=\frac{-1/4}{\sqrt{1+x}+1+x/2}\to-\frac18$. Le seul couple est $(a,b)=(1,\frac12)$ et la limite vaut $-\frac18$.
+\end{corrige}
+\end{exo}
+
+\rubrique{B}
+\begin{exo}[S][Des preuves en $\varepsilon$ et $\delta$]
+Démontrer avec la définition \voir{def-limite} que $\lim_{x\to2}(3x-1)=5$, puis que $\lim_{x\to1}\frac{1}{x}=1$.
+\begin{indication}
+Pour la seconde, imposer d'abord $\abs{x-1}\le\frac12$ pour minorer $\abs x$.
+\end{indication}
+\begin{corrige}
+\textbf{Première limite.} Soit $\varepsilon>0$ et $\delta=\varepsilon/3$. Si $0<\abs{x-2}\le\delta$, alors $\abs{(3x-1)-5}=3\abs{x-2}\le\varepsilon$.
+
+\textbf{Seconde limite.} Soit $\varepsilon>0$. Si $\abs{x-1}\le\frac12$, alors $x\ge\frac12$ et $\abs{\frac1x-1}=\frac{\abs{x-1}}{\abs x}\le2\abs{x-1}$. Posons $\delta=\min(\frac12,\frac\varepsilon2)$ : si $0<\abs{x-1}\le\delta$, alors $\abs{\frac1x-1}\le2\delta\le\varepsilon$.
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Gendarmes et suites autour de $\sin(1/x)$]
+\begin{enumerate}
+\item Montrer que $\lim_{x\to0}x^2\sin\big(\frac1x\big)=0$.
+\item Montrer que $x\mapsto\cos\big(\frac1x\big)$ n'a pas de limite en $0$.
+\item La fonction $x\mapsto x\cos\big(\frac1x\big)$ a-t-elle une limite en $0$ ? Et $x\mapsto\frac1x\cos\big(\frac1x\big)$ ?
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item $\abs{x^2\sin(1/x)}\le x^2\to0$ : théorème des gendarmes.
+\item $u_n=\frac1{2n\pi}$ et $v_n=\frac1{(2n+1)\pi}$ tendent vers $0$ ; $\cos(1/u_n)=1$ et $\cos(1/v_n)=-1$. Par la caractérisation séquentielle, pas de limite.
+\item $\abs{x\cos(1/x)}\le\abs x$ : limite $0$. Pour $g(x)=\frac1x\cos(\frac1x)$ : $g(u_n)=2n\pi\to+\infty$ et $g\big(\frac{1}{\pi/2+2n\pi}\big)=0$. Deux suites images de limites différentes : pas de limite, même infinie.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Croissances comparées à partir de $\ln x\le x-1$]\label{exo-lnx}
+On admet que $\ln x\le x-1$ pour tout $x>0$.
+\begin{enumerate}
+\item En appliquant cette inégalité à $\sqrt x$, montrer que $0\le\ln x\le2\sqrt x$ pour $x\ge1$.
+\item En déduire $\lim_{x\to+\infty}\frac{\ln x}{x}=0$, puis, pour $\alpha>0$, $\lim_{x\to+\infty}\frac{\ln x}{x^\alpha}=0$.
+\item En déduire $\lim_{x\to0^+}x\ln x=0$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item Pour $x\ge1$ : $\ln x\ge0$, et $\ln x=2\ln\sqrt x\le2(\sqrt x-1)\le2\sqrt x$.
+\item Pour $x\ge1$, $0\le\frac{\ln x}{x}\le\frac2{\sqrt x}\to0$ : gendarmes. Ensuite $\frac{\ln x}{x^\alpha}=\frac1\alpha\cdot\frac{\ln(x^\alpha)}{x^\alpha}$, et $u=x^\alpha\to+\infty$ : la limite est $0$ par composition.
+\item Avec $u=\frac1x\to+\infty$ : $x\ln x=-\frac{\ln u}{u}\to0$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Signe au voisinage d'un point]
+Soit $f:D\to\R$ admettant une limite $\ell$ en $a$.
+\begin{enumerate}
+\item Montrer que si $\ell>0$, il existe $\delta>0$ tel que $f(x)>0$ pour tout $x\in D$ vérifiant $0<\abs{x-a}\le\delta$.
+\item En déduire que si $f(x)\le0$ pour tout $x\in D$ proche de $a$, alors $\ell\le0$.
+\item La fonction $x\mapsto\frac{x^2-1}{x^2+1}+\sin x$ est-elle positive au voisinage de $\frac\pi2$ ? Justifier sans calculatrice.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item Définition avec $\varepsilon=\ell/2>0$ : pour $0<\abs{x-a}\le\delta$, $f(x)\ge\ell-\frac\ell2=\frac\ell2>0$.
+\item Si $\ell>0$, la question 1 contredit $f\le0$ près de $a$. Donc $\ell\le0$.
+\item Par les opérations sur les limites (le sinus tend vers $1$ en $\frac\pi2$), la fonction tend en $\frac\pi2$ vers $\frac{\pi^2/4-1}{\pi^2/4+1}+1>0$ (car $\pi^2>4$). Elle est donc strictement positive au voisinage de $\frac\pi2$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+
+\rubrique{C}
+\begin{exo}[S][Vrai ou faux]
+Dire si chaque affirmation est vraie ou fausse, avec une preuve ou un contre-exemple. Les fonctions sont définies au voisinage de $a$, sauf peut-être en $a$.
+\begin{enumerate}
+\item Si $f+g$ a une limite en $a$, alors $f$ et $g$ ont une limite en $a$.
+\item Si $\abs f$ a une limite en $a$, alors $f$ a une limite en $a$.
+\item Si $f$ est bornée près de $a$ et $\lim_{x\to a}g(x)=0$, alors $\lim_{x\to a}f(x)g(x)=0$.
+\item Si $f$ a une limite en $a$ et $g$ n'en a pas, alors $f+g$ n'en a pas.
+\item Si $f$ a une limite nulle en $a$, alors $\frac1f$ tend vers $+\infty$ ou vers $-\infty$ en $a$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item \textbf{Faux.} En $0$, $f(x)=\sin(1/x)$ et $g=-f$ n'ont pas de limite, mais $f+g=0$.
+\item \textbf{Faux.} $f(x)=\frac{x}{\abs x}$ en $0$ : $\abs f=1$, mais $f$ n'a pas de limite.
+\item \textbf{Vrai.} Si $\abs f\le M$ près de $a$, alors $\abs{fg}\le M\abs g\to0$ (corollaire \voir{cor-borne}).
+\item \textbf{Vrai.} Si $f+g$ avait une limite, $g=(f+g)-f$ en aurait une (théorème \voir{thm-operations}).
+\item \textbf{Faux.} $f(x)=x$ en $0$ : $\frac1x$ tend vers $+\infty$ à droite et $-\infty$ à gauche, sans limite. Pire : $f(x)=x\sin(1/x)$ s'annule aussi près de $0$ qu'on veut, et $\frac1f$ n'est même pas définie au voisinage de $0$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Fonctions périodiques ayant une limite]
+Soit $f:\R\to\R$ une fonction $T$-périodique qui admet une limite finie $\ell$ en $+\infty$. Montrer que $f$ est constante. Que dire si la limite est infinie ?
+\begin{indication}
+Fixer $x$ et regarder la suite $u_n=x+nT$.
+\end{indication}
+\begin{corrige}
+Soit $x\in\R$. La suite $u_n=x+nT$ tend vers $+\infty$, donc $f(u_n)\to\ell$ (caractérisation séquentielle en $+\infty$). Or $f(u_n)=f(x)$ pour tout $n$ : la suite est constante, donc $f(x)=\ell$. Ainsi $f$ est constante, égale à $\ell$. Une limite infinie est impossible : la suite constante $f(u_n)=f(x)$ ne tend pas vers $\pm\infty$.
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Partie entière]
+Pour $n\in\Z$, étudier les limites à gauche et à droite en $n$ des fonctions $x\mapsto\Ent(x)$, $x\mapsto x-\Ent(x)$ et $x\mapsto\Ent(x)+\Ent(-x)$. Lesquelles ont une limite en $n$ ?
+\begin{corrige}
+Pour $x\in\fo{n}{n+1}$, $\Ent(x)=n$ ; pour $x\in\fo{n-1}{n}$, $\Ent(x)=n-1$. Donc $\lim_{n^+}\Ent=n$ et $\lim_{n^-}\Ent=n-1$ : pas de limite. Pour $x-\Ent(x)$ : limite à droite $0$, à gauche $n-(n-1)=1$ : pas de limite. Enfin $\Ent(x)+\Ent(-x)=-1$ si $x\notin\Z$ et $0$ si $x\in\Z$ ; près de $n$ (en excluant $n$) elle vaut $-1$ : la limite en $n$ existe et vaut $-1$, différente de la valeur $0$ en $n$.
+\end{corrige}
+\end{exo}
+
+\rubrique{D}
+\begin{exo}[A][Partie entière de $1/x$]
+Soit $f(x)=x\,\Ent\big(\frac1x\big)$ pour $x\neq0$.
+\begin{enumerate}
+\item Montrer que pour $x>0$, $1-x<f(x)\le1$, et trouver un encadrement analogue pour $x<0$.
+\item En déduire $\lim_{x\to0}f(x)$.
+\item Calculer $f(x)$ pour $x>1$, puis pour $x<-1$. En déduire les limites de $f$ en $+\infty$ et en $-\infty$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item On a $\frac1x-1<\Ent(\frac1x)\le\frac1x$. Pour $x>0$, en multipliant par $x$ : $1-x<f(x)\le1$. Pour $x<0$, la multiplication renverse les inégalités : $1\le f(x)<1-x$.
+\item Dans les deux cas, $f(x)$ est coincé entre $1$ et $1-x$, qui tendent vers $1$ : $\lim_{x\to0}f(x)=1$.
+\item Pour $x>1$, $\frac1x\in\oo01$, donc $\Ent(\frac1x)=0$ et $f(x)=0$ : $\lim_{+\infty}f=0$. Pour $x<-1$, $\frac1x\in\oo{-1}0$, donc $\Ent(\frac1x)=-1$ et $f(x)=-x$ : $\lim_{-\infty}f=+\infty$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[D][Rationnels et irrationnels]
+Soit $f:\R\to\R$ définie par $f(x)=x$ si $x\in\Q$ et $f(x)=0$ sinon.
+\begin{enumerate}
+\item Montrer que $\lim_{x\to0}f(x)=0$.
+\item Soit $a\neq0$. Construire une suite de rationnels et une suite d'irrationnels tendant vers $a$ (en restant différents de $a$), et en déduire que $f$ n'a pas de limite en $a$.
+\end{enumerate}
+\begin{indication}
+Distinguer $a\in\Q$ et $a\notin\Q$ ; penser à $a+\frac1n$, $a+\frac{\sqrt2}n$ et aux troncatures décimales $\frac{\Ent(10^na)}{10^n}$.
+\end{indication}
+\begin{corrige}
+\begin{enumerate}
+\item Pour tout $x$, $\abs{f(x)}\le\abs x$ : gendarmes.
+\item Si $a\in\Q$ : $r_n=a+\frac1n$ est rationnel et $s_n=a+\frac{\sqrt2}{n}$ est irrationnel (sinon $\sqrt2=n(s_n-a)$ serait rationnel). Si $a\notin\Q$ : $r_n=\frac{\Ent(10^na)}{10^n}$ est rationnel, vérifie $a-10^{-n}<r_n\le a$ et $r_n\neq a$, et $s_n=a+\frac1n$ est irrationnel. Dans les deux cas, $r_n\to a$, $s_n\to a$, ces suites évitent $a$, et $f(r_n)=r_n\to a$ tandis que $f(s_n)=0\to0$. Comme $a\neq0$, les deux limites diffèrent : $f$ n'a pas de limite en $a$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[D][Une équation fonctionnelle]
+Soit $f:\R\to\R$ telle que $f(x+y)=f(x)+f(y)$ pour tous réels $x,y$, et qui admet une limite finie $\ell$ en $0$.
+\begin{enumerate}
+\item Calculer $f(0)$, puis montrer que $f(2x)=2f(x)$ pour tout $x$.
+\item En passant à la limite en $0$ dans $f(2x)=2f(x)$, montrer que $\ell=0$.
+\item Soit $a\in\R$. Montrer que $\lim_{x\to a}f(x)=f(a)$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item $f(0)=f(0+0)=2f(0)$ donc $f(0)=0$. Puis $f(2x)=f(x+x)=2f(x)$.
+\item Quand $x\to0$, $2x\to0$ (et $2x\neq0$ si $x\neq0$), donc $f(2x)\to\ell$ par composition, tandis que $2f(x)\to2\ell$. Par unicité de la limite, $\ell=2\ell$, soit $\ell=0$.
+\item Pour $x\neq a$, $f(x)=f(a)+f(x-a)$. Quand $x\to a$, $h=x-a\to0$ avec $h\neq0$, donc $f(x-a)\to0$ et $f(x)\to f(a)$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+
+\begin{bilan}
+\item Je détermine un domaine de définition avec un tableau de signes, et j'exploite parité et périodicité.
+\item J'écris de mémoire la définition de $\lim_{x\to a}f(x)=\ell$ et sa négation.
+\item Je rédige une preuve en $\varepsilon$ et $\delta$ pour une fonction polynomiale ou rationnelle simple.
+\item Je lève une indétermination par factorisation, quantité conjuguée ou limite de référence.
+\item Je prouve qu'une limite n'existe pas avec deux suites ou deux limites latérales.
+\item J'utilise le théorème des gendarmes et la règle \og borné fois petit \fg.
+\end{bilan}

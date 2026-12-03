@@ -40,6 +40,7 @@ export const LINKS = ('log-ens log-info ens-cat ens-alg cat-alg cat-galg comb-nb
 // Which fields each university course (a section of manifest.json `university`) lights on the map.
 export const LIT = {
   'algebre-1': ['ens', 'alg', 'grp', 'lin'],
+  'analyse-1': ['ar'],
   foundations: ['log', 'ens'],
   'module-maths': ['ar', 'ed', 'lin'],
 };
