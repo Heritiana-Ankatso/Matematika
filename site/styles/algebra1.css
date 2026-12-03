@@ -1,4 +1,5 @@
-/* Algèbre 1 university lessons (dist/resources/university/algebre-1/lecons/*.html) and their interactive figures.
+/* University lessons (every collection of the Université: Algèbre 1, Fondements, Mathématiques appliquées; pages
+   written by scripts/unilesson.py) and the Algèbre 1 interactive figures.
    Design v7 "Pavage": bone and graphite, indigo for definitions and actions, ochre for methods, laterite for warnings;
    square corners, 2 px rules, § numbered sections. Standalone pages: tokens repeated here from explorer.css. */
 @font-face { font-family: "Archivo"; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url(../fonts/archivo-latin-wdth-normal.woff2) format("woff2"); }
@@ -360,6 +361,37 @@ input[type="checkbox"] { accent-color: var(--accent); }
   .exo[hidden] { display: block !important; }
   .qcm-mode, .qcm-foot, .qcm-actions, .qbank { display: none !important; }
 }
+
+/* ------------------------------------------------------------------ folded examples, reminders, framed figures, reference cards */
+details.box-fold { padding-bottom: 6px; }
+details.box-fold > summary { cursor: pointer; list-style: none; min-height: 40px; margin: 0; align-items: center; }
+details.box-fold > summary::-webkit-details-marker { display: none; }
+details.box-fold > summary::before { content: "▸"; color: var(--muted); font-size: .9rem; width: 1em; transition: transform .15s; }
+details.box-fold[open] > summary::before { transform: rotate(90deg); }
+details.box-fold[open] > summary { margin-bottom: 6px; }
+.fold-hint { margin-left: auto; font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+details.box-fold[open] .fold-hint { visibility: hidden; }
+.rappels { display: flex; flex-direction: column; gap: 0; margin: .6em 0 .2em; }
+details.rappel { border-top: 1px solid var(--line); }
+details.rappel > summary { cursor: pointer; min-height: 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-family: var(--display); font-size: .9rem; color: var(--ink-2); }
+.rappel-k { font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; color: var(--accent); }
+details.rappel[open] { background: var(--accent-soft); margin: 0 -14px; padding: 0 14px 4px; border-left: 4px solid var(--accent); }
+.rappel-body > p:first-child { margin-top: .2em; }
+.rappel-src { font-family: var(--display); font-size: .82rem; margin: .4em 0; }
+.embed { margin: 2em 0; background: var(--surface); border: 2px solid var(--ink); }
+.embed figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-family: var(--display); font-weight: 600; }
+.embed figcaption .site-link { margin-left: auto; font-size: .85rem; font-weight: 600; }
+.embed-kicker { font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; color: var(--accent); }
+.embed iframe { display: block; width: 100%; border: 0; background: transparent; }
+.embed-lab iframe { height: 560px; }
+.embed-deck iframe { aspect-ratio: 16 / 10; min-height: 420px; background: #0f172a; }
+@media (max-width: 760px) { .embed-deck iframe { aspect-ratio: auto; height: 760px; } }
+.embed noscript p { padding: 12px 16px; margin: 0; }
+.peek { position: absolute; z-index: 40; width: min(560px, calc(100vw - 16px)); max-height: min(60vh, 460px); overflow: auto; background: var(--bg); border: 2px solid var(--ink); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); font-size: .98rem; }
+.peek > .box, .peek > .exo { margin: 0; }
+.peek > details > summary { pointer-events: none; }
+.peek .fold-hint { display: none; }
+@media print { details.box-fold, details.rappel { display: block; } .embed, .peek { display: none !important; } }
 
 /* Embedded in the University page (iframe): the host provides navigation, documents and the theme. */
 .embedded .topbar, .embedded .foot, .embedded .pager, .embedded .entry, .embedded .railbox.host-only { display: none; }
