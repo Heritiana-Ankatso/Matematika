@@ -12,9 +12,9 @@ const pair = (x) => Array.isArray(x) && x.length === 2 && x.every((s) => typeof 
 const balanced = (s) => (s.match(/\\\(/g) || []).length === (s.match(/\\\)/g) || []).length && (s.match(/\\\[/g) || []).length === (s.match(/\\\]/g) || []).length;
 const texts = (s) => [s.title, s.hook, s.theme, ...s.idea, s.example.q, s.example.s, ...s.problems.flatMap((p) => [p.title, p.q, p.s, ...p.hints, ...(p.source ? [p.source] : [])])];
 
-test('ten strategies, each complete in French and English', () => {
-  assert.equal(STRATEGIES.length, 10);
-  assert.equal(new Set(STRATEGIES.map((s) => s.id)).size, 10);
+test('fourteen strategies, each complete in French and English', () => {
+  assert.equal(STRATEGIES.length, 14);
+  assert.equal(new Set(STRATEGIES.map((s) => s.id)).size, 14);
   for (const s of STRATEGIES) {
     for (const x of texts(s)) {
       assert.ok(pair(x), `${s.id}: missing text in one language`);
@@ -46,7 +46,7 @@ test('every link names an existing experiment mission or challenge, and every fi
       if (kind === 'lab') assert.ok(resolveRef(ref)?.explicit, `${s.id}: lab ${ref}`);
       else { assert.equal(kind, 'challenge'); assert.ok(ids.has(ref), `${s.id}: challenge ${ref}`); }
     }
-    if (s.widget) assert.ok(['nearest', 'inscribed', 'amgm'].includes(s.widget), s.id);
+    if (s.widget) assert.ok(['nearest', 'inscribed', 'amgm', 'games', 'river', 'viviani', 'treasure'].includes(s.widget), s.id);
   }
 });
 
