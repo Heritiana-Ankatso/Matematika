@@ -47,8 +47,6 @@ def university_index(manifest, previous, measure=file_record):
     index = copy.deepcopy(manifest['university'])
     files, ids = {}, set()
     old_sequences = {s['id']: s for c in previous.get('sections', []) for s in c['sequences']}
-    from runpy import run_path
-    fourier_lessons = {x['id']: x for x in run_path(str(ROOT / 'content/university/fourier/lessons.py'))['LESSONS']} if any(s['id']=='fourier' for s in index['sections']) else {}
     for section in index['sections']:
         if section['id'] in ids:
             raise ValueError('Duplicate collection ID: ' + section['id'])
@@ -57,9 +55,6 @@ def university_index(manifest, previous, measure=file_record):
             if seq['id'] in ids:
                 raise ValueError('Duplicate sequence ID: ' + seq['id'])
             ids.add(seq['id'])
-            if section['id']=='fourier':
-                lesson=fourier_lessons[seq['id']]
-                seq.update(title=[lesson['title'],lesson['title']],summary=[lesson['objectives'][0],lesson['objectives'][0]],prerequisites=[lesson['prerequisites'],lesson['prerequisites']])
             if section.get('lessonSource'):
                 # Titles, summaries, prerequisites and outline come from the lesson sources, through their build receipt.
                 seq.update(lesson_meta(section).get(seq['id'], {}))
@@ -67,8 +62,13 @@ def university_index(manifest, previous, measure=file_record):
             for key in ('studentPage', 'teacherPage'):
                 if key in old_sequences.get(seq['id'], {}):
                     seq[key] = old_sequences[seq['id']][key]
-            path = f"resources/university/{section['id']}/{seq.get('folder', 'slides')}/{seq['slide']}"
-            files[seq['id']] = measure(DIST / path)
+            deck = f"resources/university/{section['id']}/{seq.get('folder', 'slides')}/{seq['slide']}"
+            if seq.get('lesson'):
+                # A web lesson built from the sources; the interactive deck it embeds stays recorded under its own key.
+                files[seq['id']] = measure(DIST / f"resources/university/{section['id']}/{seq['lesson']}")
+                files[seq['id'] + '-deck'] = measure(DIST / deck)
+            else:
+                files[seq['id']] = measure(DIST / deck)
         for doc in section['documents']:
             record = measure(DIST / doc['path'])
             if doc['key'] in files and files[doc['key']] != record:

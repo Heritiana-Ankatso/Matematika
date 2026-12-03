@@ -42,7 +42,6 @@ export const LIT = {
   'algebre-1': ['ens', 'alg', 'grp', 'lin'],
   foundations: ['log', 'ens'],
   'module-maths': ['ar', 'ed', 'lin'],
-  fourier: ['harm'],
 };
 export const fieldById = (id) => FIELDS.find((f) => f.id === id) || null;
 export const litFields = () => new Set(Object.values(LIT).flat());

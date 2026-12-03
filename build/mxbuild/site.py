@@ -71,7 +71,7 @@ def pairs():
 
 
 # dist/ paths that are copies of site/ (anything else in them is an orphan); generated files are listed apart.
-MANAGED = ['index.html', 'styles/*', 'fonts/**/*', 'vendor/*', 'js/**/*', 'slides/*.html', 'slides/*.css', 'slides/*.js',
+MANAGED = ['index.html', 'lab-embed.html', 'styles/*', 'fonts/**/*', 'vendor/*', 'js/**/*', 'slides/*.html', 'slides/*.css', 'slides/*.js',
            'resources/document-theme.css', 'data/**/*']
 GENERATED = {'js/resources-data.js', 'js/enrichment-data.js'}
 
@@ -117,6 +117,10 @@ def write(check=False):
     player_text=versioned_player()
     if not check: player.write_text(player_text)
     elif player.read_text()!=player_text: stale.append(player.relative_to(ROOT))
+    embed = SITE / 'lab-embed.html'
+    embed_text = versioned_embed()
+    if not check: embed.write_text(embed_text, encoding='utf-8')
+    elif embed.read_text(encoding='utf-8') != embed_text: stale.append(embed.relative_to(ROOT))
     if not check: (SITE / 'index.html').write_text(versioned_index(), encoding='utf-8')
     elif versioned_index() != (SITE / 'index.html').read_text(encoding='utf-8'): stale.append((SITE / 'index.html').relative_to(ROOT))
     for src, dst in pairs():
@@ -132,6 +136,18 @@ def write(check=False):
     from . import offline
     stale += offline.write(check=check)
     return stale
+
+
+def versioned_embed():
+    """lab-embed.html (one laboratory experiment framed by a university lesson) with the same versioned URLs as index.html."""
+    import json
+    text = (SITE / 'lab-embed.html').read_text(encoding='utf-8')
+    index = versioned_index()
+    imports = json.loads(re.search(r'<script type="importmap">(.*?)</script>', index, re.S)[1])['imports']
+    block = (MAP_START + '\n    <script type="importmap">' + json.dumps({'imports': imports}) + '</script>\n    '
+             + f'<script type="module" src="{imports["./js/lab-embed.js"]}"></script>\n    ' + MAP_END)
+    text = re.sub(re.escape(MAP_START) + r'.*?' + re.escape(MAP_END), lambda m: block, text, flags=re.S)
+    return re.sub(r'href="\./(styles/[\w-]+\.css)(?:\?v=\w+)?"', lambda m: f'href="./{m.group(1)}?v={_hash(SITE / m.group(1))}"', text)
 
 
 def versioned_player():

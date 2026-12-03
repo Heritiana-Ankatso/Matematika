@@ -21,7 +21,11 @@ rubrics (A techniques, B proofs, C decisions and counterexamples, D synthesis) a
 | `\label{key}` inside a box or an exercise, `\voir{key}` anywhere | cross-reference, rendered "Théorème 4.7" with a link |
 | `\begin{preuve}[titre] ... \end{preuve}` | proof (open by default on the web) |
 | `\widget{venn}`, `\widget[ring]{zn}` | interactive figure (`site/js/algebra1-widgets.js`): `venn`, `maps`, `zn`, `lu`, `cayley`, `perms`, `dihedral`, `burnside` (colourings up to symmetry); a note in the PDFs |
-| `\exercices` | starts the exercise part of the lesson |
+| `\exercices`, `\exercices[simple]` | starts the exercise part of the lesson; `[simple]` drops the level and rubric filters (exercises without S, A, D levels) |
+| `\rappel{key}` inside an exercise | a reminder folded above the hint: the box labelled `key` repeated in full (title, statement, link to it in the course). Boxes the statement cites with `\voir` are recalled too; an exercise with no reminder gets up to two, matched by the words of the statement (`auto_reminders` in `scripts/unilesson.py`, Fondements and module only). Ignored by the PDFs |
+| `\begin{rappel}[titre] ... \end{rappel}` | a free reminder (a formula list, a short note), folded like the others |
+| `\labo[légende]{shuffles/lcm}` | a laboratory experiment (`<experiment>[/<mission>]`) embedded in the lesson, loaded when scrolled to; ignored by the PDFs |
+| `\diaporama{../slides/x.html}{titre}` | an interactive deck embedded in the lesson; ignored by the PDFs |
 | `\rubrique{A}` | rubric A, B, C or D |
 | `\begin{exo}[S][titre] ... \begin{indication} ... \end{indication} \begin{corrige} ... \end{corrige} \end{exo}` | exercise, level S, A or D |
 | `\begin{qcm}[titre] intro \begin{question} ... \end{question} ... \end{qcm}` | a QCM series (numbered QCM 4.1, anchor `<lesson id>-qcm-<k>`), placed after `\exercices`; web: instant or end-of-series correction (`site/js/algebra1-widgets.js`, grading in `algebra1-model.js`); PDF: questions in the exercise edition, explained answers in the solutions edition |
@@ -32,6 +36,8 @@ rubrics (A techniques, B proofs, C decisions and counterexamples, D synthesis) a
 | `$...$`, `\[...\]`, `\begin{align*}` | mathematics; macros from `MACROS` in the builder (`\Z`, `\K`, `\Ker`, `\Img`, `\GL`, `\cl{a}`, `\ens{...}`, `\parties`, `\Card`, `\tr`...) |
 | `\site{lab/rubik}{texte}` | a page of the site (hash without `#`): a link opened in the whole window on the web, the text followed by « (site Matematika) » in the PDFs |
 | `\textbf`, `\emph`, `\og ... \fg`, `\nom{Cantor}`, `\href{url}{text}`, `~` | inline text |
+
+On the web, examples are folded (« voir ») and a cross-reference shows its box in a card on hover or focus.
 
 A reference after a word that names its kind (`le théorème \voir{thm-x}`, `l'exercice \voir{exo-y}`) prints only the number; alone, `\voir{thm-x}` prints « Théorème 4.7 ».
 

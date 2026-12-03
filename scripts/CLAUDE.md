@@ -28,7 +28,9 @@ Builders called by `build/mxbuild` (see `pipeline.py` `COURSES`) or by `make`. E
 
 `build-algebre1.py`: the Algèbre 1 course from `content/university/algebre-1/*.tex` (one parse, two renderers): eight web lessons with interactives and QCM series, three XeLaTeX editions (cours, exercices, corrigés), source bundle, receipt `content/data/algebre1-build.json` (also feeds titles, summaries and outlines to `content_index.py`); `--check` verifies it, `--web` rebuilds only the pages while drafting. Called by `make site` (job `algebre-1`).
 
-`build-fourier.py`: six web lessons, four XeLaTeX PDF editions, source bundle and checked build receipt.
+`unilesson.py`: the one lesson parser and HTML renderer of the university (dialect in `content/university/algebre-1/README.md`), so every university lesson looks and behaves the same: folded examples, reminders in exercises (`\rappel`, and automatic ones from `\voir` and from the words of the statement, `auto_reminders`), cross-reference previews, embedded laboratory (`\labo`) and deck (`\diaporama`), progress kept per collection. Used by both lesson builders.
+
+`build-university-lessons.py`: the web lessons of Fondements (`content/tex/university/foundations/sections`, solutions from its sibling folder of answers) and of the applied mathematics module (`content/university/module-maths/3_Sources_LaTeX/cahier`), converted to the dialect and rendered by `unilesson.py` into the lessons folder of each collection; receipt `content/data/university-lessons-build.json` (titles stay in the manifest; exercises and outline go to the catalogue); `--check`. Job `university-lessons` of `refresh.py`; the PDFs stay with `build-university.py` and `build-module-maths.py`.
 
 
 `prerequisite-model.mjs`: internal concept DAG, course scope/order, local question scaffolding and source fingerprints. `check-prerequisites.mjs`: advisory scan of the real bank, generated samples, authored French decks and chapter TeX; reports in ignored build output. See `docs/PREREQUISITES.md`.
