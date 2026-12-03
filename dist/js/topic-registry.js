@@ -3,7 +3,7 @@ const P = (fr, en) => [fr, en];
 const sub = (id, fr, en, concepts, words) => ({id, title:P(fr,en), concepts:concepts.split(' '), words});
 export const TOPICS = [
   {id:'arithmetic', title:P('Arithmétique','Arithmetic'), preview:'numbers', subtopics:[
-    sub('integers','Entiers et divisibilité','Integers and divisibility','arithmetic primes bezout congruences modular diophantine factorial factorials valuations jugs euler-primes fermat doors','(?<!log)arithm|divisib|prime|premier|congru|factoriel|factorial|entier'),
+    sub('integers','Entiers et divisibilité','Integers and divisibility','arithmetic primes euclid bezout congruences modular diophantine factorial factorials valuations jugs euler-primes fermat doors','(?<!log)arithm|divisib|prime|premier|congru|factoriel|factorial|entier'),
     sub('calculation','Calcul et proportions','Calculation and proportions','percentages reals gauss-sum coffee','calcul mental|calcul numérique|calcul décimal|proportion|pourcent|percent|fraction')]},
   {id:'algebra', title:P('Algèbre','Algebra'), preview:'parabola', subtopics:[
     sub('equations','Équations et polynômes','Equations and polynomials','algebra quadratic polynomials inequalities sumproduct','algebr|algèbr|equation|équation|polyn|trinôme|quadratic'),

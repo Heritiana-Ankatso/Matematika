@@ -1,5 +1,23 @@
 # Handoff
 
+## Arithmétique: Euclid's algorithm and the extended algorithm (3 December 2026, owner request)
+
+Owner request: the arithmetic section needs more resources, above all on Euclid's algorithm and the extended algorithm.
+
+- Three laboratory experiments, section « L’algorithme d’Euclide » (`site/js/lab/experiments/euclid.js`, models
+  `site/js/lab/models/euclid.js`, `bezout.js`, `modular.js`): `euclid` (the rectangle a × b cut into squares, one size per
+  division, the last of side PGCD; a grid of side PGCD), `bezout` (the line ax + by = c, its integer points, the extended
+  table and the step (b/d, −a/d) between solutions), `modular` (multiplication by a on the dial of the residues mod n: a
+  permutation exactly when PGCD(a, n) = 1, the inverse read from Bézout). Five or six missions each, guides, scenes.
+- Links: chapters seconde-01, expertes-06, -07, -08, the shared arithmetic chapters, explore-modular and
+  explore-diophantine, t11s-10 and t12c-01 (`manifest.json` `labs`); slide widgets in the decks expertes-07 and
+  seconde-01 (`scripts/build-slides.py` `WIDGETS`), the Malagasy decks get them from the chapter `labs`.
+- Exercises: `site/js/exercises/templates-euclid.js`, eight generators (extended table, number of divisions with
+  Fibonacci pairs, all Bézout pairs, sign error of the extended table to find, modular inverse four-choice,
+  true/false on Bézout's relation; Seconde: irreducible fraction through Euclid, gcd by subtractions). Coverage table
+  of `docs/AUTOMATISMES_COMPETENCES.md` updated.
+- Open: the French and general part is to be mirrored in Maths-explorer (no Malagasy links there).
+
 ## Université: Analyse 1, functions of one real variable (3 December 2026, owner request)
 
 Owner request: a full resource bundle for a first-year course on functions of one real variable, aimed at the kind of

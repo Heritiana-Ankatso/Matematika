@@ -528,10 +528,18 @@ def lab(ref):
 
 
 def lab_title(ref):
-    src = (ROOT / 'site/js/lab/experiments' / (ref.split('/')[0] + '.js')).read_text(encoding='utf8')
-    m = re.search(r'^\s*title:\s*\[\s*"([^"]+)",\s*"([^"]+)"\s*\]', src, flags=re.M)
-    if not m: raise SystemExit('build-slides: no title in the experiment of ' + ref)
-    return [m.group(1), m.group(2)]
+    """The [fr, en] title of the experiment of a lab reference: in experiments/<id>.js, or else in the file that declares
+    `id: "<id>"` (several experiments share a file, like the Euclid section)."""
+    eid = ref.split('/')[0]
+    own = ROOT / 'site/js/lab/experiments' / (eid + '.js')
+    files = [own] if own.exists() else sorted((ROOT / 'site/js/lab/experiments').glob('*.js'))
+    for f in files:
+        src = f.read_text(encoding='utf8')
+        start = re.search(r'\bid:\s*"' + re.escape(eid) + r'"', src)
+        if not start: continue
+        m = re.search(r'^\s*title:\s*\[\s*"([^"]+)",\s*"([^"]+)"\s*\]', src[start.start():], flags=re.M)
+        if m: return [m.group(1), m.group(2)]
+    raise SystemExit('build-slides: no title in the experiment of ' + ref)
 
 
 # (deck id) -> [(regex on the unit title, widget spec)]: the widget slide is inserted after that unit
@@ -560,12 +568,12 @@ WIDGETS = {
     'expertes-03': [(r'^Product and arguments', lab('complex/angles')), (r'^Exponential form', lab('trig/exact'))],
     'expertes-04': [(r'^Quadratics with real', {'type': 'cquad'})], 'expertes-05': [(r'roots of unity', {'type': 'roots', 'n': 6})],
     'expertes-06': [(r'^Congruences', {'type': 'modclock', 'mode': 'powers', 'n': 9, 'a': 2})],
-    'expertes-07': [(r'^Gauss', {'type': 'modclock', 'mode': 'inverse', 'n': 26, 'a': 7})],
+    'expertes-07': [(r"^GCD and Euclid's algorithm", lab('euclid/six')), (r"^Bézout's theorem", lab('bezout/find')), (r'^Gauss', {'type': 'modclock', 'mode': 'inverse', 'n': 26, 'a': 7}), (r'^Gauss', lab('bezout/divides'))],
     'expertes-08': [(r'^Fermat', {'type': 'modclock', 'mode': 'powers', 'n': 13, 'a': 2})],
     'expertes-09': [(r'^Inverse and systems', lab('matrix/flat')), (r'^Vocabulary and operations', lab('matrix/columns'))], 'expertes-10': [(r'^Adjacency matrix', {'type': 'walks'})],
     'expertes-11': [(r'^Markov chains', {'type': 'markov'})],
     'premiere-06': [(r'Sign of the derivative and extrema', lab('derivative/where')), (r'^Optimisation', lab('quadratic/vertex'))],
-    'seconde-01': [(r'Parity and prime numbers', lab('euler-primes/hunt'))],
+    'seconde-01': [(r'Parity and prime numbers', lab('euler-primes/hunt')), (r'^GCD and irreducible fractions', lab('euclid/six'))],
     'seconde-11': [(r'Two-way tables and marginal', {'type': 'twoway', 'n': 200})],
     'seconde-08': [(r'Sign of an affine expression', {'type': 'signtable'}), (r'Sign of a quotient', {'type': 'signtable', 'mode': 'quotient'})],
 }
