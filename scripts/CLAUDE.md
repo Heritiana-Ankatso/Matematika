@@ -27,6 +27,7 @@ Builders called by `build/mxbuild` (see `pipeline.py` `COURSES`) or by `make`. E
 | `build-gallery-data.py` | Gerver's sofa from Romik's equations (`site/js/gallery/gallery-sofa-gerver.js`); best known square packings from a checkout of github.com/jlevy/squares (`site/js/gallery/gallery-squares-data.js`); needs numpy, scipy, shapely, pyyaml | by hand |
 
 `build-algebre1.py`: the Algèbre 1 course from `content/university/algebre-1/*.tex` (one parse, two renderers): eight web lessons with interactives and QCM series, three XeLaTeX editions (cours, exercices, corrigés), source bundle, receipt `content/data/algebre1-build.json` (also feeds titles, summaries and outlines to `content_index.py`); `--check` verifies it, `--web` rebuilds only the pages while drafting. Called by `make site` (job `algebre-1`).
+`build-analyse1.py`: the Analyse 1 course from `content/university/analyse-1/*.tex` with the same engine (`configure` of `build-algebre1.py`): eight web lessons (guide, five chapters, partiel, examen) with figures and question banks, three editions (cours, exercices, corrigés), the two papers as subject and corrected PDFs, source bundle, receipt `content/data/analyse1-build.json`; `--check` verifies it. Called by `make site` (job `analyse-1`).
 
 `build-fourier.py`: six web lessons, four XeLaTeX PDF editions, source bundle and checked build receipt.
 

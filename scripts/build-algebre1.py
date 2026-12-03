@@ -13,6 +13,20 @@ OUT = ROOT / 'dist/resources/university/algebre-1'
 RECEIPT = ROOT / 'content/data/algebre1-build.json'
 SECTION = 'algebre-1'
 FONTS = ROOT / 'content/tex/core/fonts'
+# What differs from one course to another. Another course (scripts/build-analyse1.py) loads this module and calls
+# configure(): same dialect, same parser and the same two renderers.
+COURSE = {
+    'name': 'Algèbre 1', 'tex_name': 'Algèbre~1', 'sty': 'algebre1', 'store': 'algebre1-progress', 'prefix': 'mx-algebre1-',
+    'subject': 'Ensembles, matrices, espaces vectoriels, groupes, anneaux',
+    'footer': 'Algèbre 1 · cours de première année de licence · Matematika. Textes, démonstrations, figures et exercices originaux.',
+    'bank_size': 'plus de soixante', 'scripts': [Path(__file__)], 'css': ['css'], 'modules': ['js'], 'exams': {},
+}
+
+def configure(source, out, receipt, section, **course):
+    """Point the builder at another course (see COURSE for the keys)."""
+    global SOURCE, OUT, RECEIPT, SECTION
+    SOURCE, OUT, RECEIPT, SECTION = source, out, receipt, section
+    COURSE.update(course)
 
 # Mathematics macros: one table for MathJax and for LaTeX.
 MACROS = {
@@ -365,6 +379,11 @@ def html_blocks(nodes, ctx):
             name = nd['args'][0]; mode = f' data-mode="{nd["opt"]}"' if nd['opt'] else ''
             ctx['widgets'] += 1
             out.append(f'<figure class="widget" data-a1-widget="{name}"{mode}><noscript>La figure interactive « {WIDGET_TITLES[name]} » demande JavaScript.</noscript></figure>')
+        elif t == 'exercices' and ctx.get('exam'):
+            ctx['toc'].append((2, 'exercices', 'Sujet'))
+            out.append('<section class="exercises" id="exercices" aria-labelledby="exercices-h"><h2 id="exercices-h"><span class="secnum">✎</span> Sujet</h2>'
+                       '<p class="lede">Compose d’abord en temps limité, sans document ni calculatrice. Ouvre ensuite, exercice par exercice, l’indication si tu bloques puis le corrigé détaillé avec son barème.</p>')
+            ctx['in_ex'] = True
         elif t == 'exercices':
             ctx['toc'].append((2, 'exercices', 'Exercices et problèmes'))
             out.append('<section class="exercises" id="exercices" aria-labelledby="exercices-h"><h2 id="exercices-h"><span class="secnum">✎</span> Exercices et problèmes</h2>'
@@ -425,7 +444,7 @@ def version(*keys):
     return '?v=' + h.hexdigest()[:12]
 
 def page_html(ch, chapters, labels, pdfs):
-    ctx = {'labels': labels, 'page': ch['slide'], 'toc': [], 'sec': 0, 'sub': 0, 'rub': 'A', 'exos': 0, 'qcms': 0, 'widgets': 0, 'prefix': ch['prefix'], 'in_ex': False}
+    ctx = {'labels': labels, 'page': ch['slide'], 'toc': [], 'sec': 0, 'sub': 0, 'rub': 'A', 'exos': 0, 'qcms': 0, 'widgets': 0, 'prefix': ch['prefix'], 'in_ex': False, 'exam': ch.get('exam')}
     body = html_blocks(ch['nodes'], ctx)
     meta = ch['meta']; inl = lambda s: html_inline(s, labels, ch['slide'])
     get = lambda t: next((n for n in ch['nodes'] if n['t'] == t), None)
@@ -461,24 +480,24 @@ def page_html(ch, chapters, labels, pdfs):
     downloads = ''.join(f'<li><a href="../{f}">{label}</a></li>' for f, label in pdfs)
     return f'''<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(meta["title"][0])} · Algèbre 1 · Matematika</title>
+<title>{html.escape(meta["title"][0])} · {COURSE["name"]} · Matematika</title>
 <meta name="description" content="{html.escape(meta["summary"][0])}">
 <script>try{{if(window.top!==window.self)document.documentElement.classList.add('embedded')}}catch(e){{}}</script>
 <script>try{{var t=localStorage.getItem('maths-explorer-theme');if(t==='jour'||t==='nuit')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
-<link rel="stylesheet" href="../../../../styles/algebra1.css{version('css')}">
+{''.join(f'<link rel="stylesheet" href="../../../../styles/{ASSETS[k].name}{version(k)}">' for k in COURSE['css'])}
 <script>window.MathJax={{tex:{{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']],macros:{macros}}},svg:{{fontCache:'global'}},options:{{enableAssistiveMml:true}}}};</script>
 <script defer src="../../../../vendor/mathjax-tex-svg.js"></script>
-<script type="module" src="../../../../js/algebra1-widgets.js{version(*[k for k in ASSETS if k != 'css'])}"></script>
+{''.join(f'<script type="module" src="../../../../js/{ASSETS[k].name}{version(*[a for a in ASSETS if not a.endswith("css")])}"></script>' for k in COURSE['modules'])}
 </head><body>
 <a class="skip" href="#main">Aller au contenu</a>
-<div class="topbar"><a class="brand" href="../../../../index.html#university">Matematika</a><span class="crumbs"><a href="../../../../index.html#university">Université</a> / <a href="index.html">Algèbre 1</a></span><button type="button" class="theme" data-theme-toggle aria-label="Changer de thème"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div>
+<div class="topbar"><a class="brand" href="../../../../index.html#university">Matematika</a><span class="crumbs"><a href="../../../../index.html#university">Université</a> / <a href="index.html">{COURSE["name"]}</a></span><button type="button" class="theme" data-theme-toggle aria-label="Changer de thème"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div>
 <div class="layout">
 <aside class="rail" aria-label="Sommaire"><details open class="railbox"><summary>Dans ce chapitre</summary><ol class="toc">{toc}</ol></details>
 <details class="railbox host-only"><summary>Tous les chapitres</summary><ol class="chapters">{chapters_nav}</ol></details>
 <details class="railbox host-only"><summary>Télécharger (PDF)</summary><ul class="dl">{downloads}</ul></details></aside>
 <main id="main">{hero}<div id="cours" class="course">{body}</div>{nav}</main></div>
-<footer class="foot"><p>Algèbre 1 · cours de première année de licence · Matematika. Textes, démonstrations, figures et exercices originaux.</p></footer>
-<script>{PAGE_SCRIPT}</script>
+<footer class="foot"><p>{COURSE["footer"]}</p></footer>
+<script>{PAGE_SCRIPT.replace('algebre1-progress', COURSE['store'])}</script>
 </body></html>
 '''
 
@@ -508,7 +527,7 @@ def tex_blocks(nodes, ctx, edition):
         t = nd['t']
         if t == 'exercices':
             ctx['in_ex'] = True
-            if edition != 'cours': out.append(r'\section*{Exercices et problèmes}\addcontentsline{toc}{section}{Exercices et problèmes}' + '\n')
+            if edition != 'cours' and not ctx.get('exam'): out.append(r'\section*{Exercices et problèmes}\addcontentsline{toc}{section}{Exercices et problèmes}' + '\n')
             continue
         if t in ('erreurs', 'bilan') and edition != 'cours': continue
         if ctx['in_ex'] and edition == 'cours' and t not in ('erreurs', 'bilan'): continue
@@ -535,7 +554,7 @@ def tex_blocks(nodes, ctx, edition):
         elif t == 'cadre': out.append(r'\begin{a1box}{key}{}' + tex_blocks(nd['body'], ctx, edition) + r'\end{a1box}' + '\n')
         elif t == 'widget':
             title = WIDGET_TITLES[nd['args'][0]].replace('ℤ/nℤ', r'$\Z/n\Z$').replace('Dₙ', r'$D_n$')
-            out.append(r'\begin{a1box}{web}{Figure interactive \textperiodcentered{} ' + title + r'}Cette figure se manipule dans la version web de la leçon (site Matematika, rubrique Université, Algèbre~1).' + r'\end{a1box}' + '\n')
+            out.append(r'\begin{a1box}{web}{Figure interactive \textperiodcentered{} ' + title + r'}Cette figure se manipule dans la version web de la leçon (site Matematika, rubrique Université, ' + COURSE['tex_name'] + r').' + r'\end{a1box}' + '\n')
         elif t == 'rubrique':
             k = nd['args'][0]; out.append(r'\subsection*{' + k + '. ' + RUBRIQUES[k] + '}\n')
         elif t == 'exo':
@@ -547,7 +566,7 @@ def tex_blocks(nodes, ctx, edition):
                 if x['t'] == 'corrige' and edition == 'corriges': out.append(r'\begin{a1sol}{Corrigé}' + tex_blocks(x['body'], ctx, edition) + r'\end{a1sol}' + '\n')
             out.append(r'\end{a1exo}' + '\n')
         elif t == 'banque':
-            if edition == 'exercices': out.append(r'\begin{a1box}{web}{Banque de questions en ligne}La version web de ce chapitre propose une banque de plus de soixante questions de QCM et de quiz à réponse courte, tirées au hasard, aux nombres renouvelés à chaque série et corrigées immédiatement (site Matematika, rubrique Université, Algèbre~1).\end{a1box}' + '\n')
+            if edition == 'exercices': out.append(r'\begin{a1box}{web}{Banque de questions en ligne}La version web de ce chapitre propose une banque de ' + COURSE['bank_size'] + r' questions de QCM et de quiz à réponse courte, tirées au hasard, aux nombres renouvelés à chaque série et corrigées immédiatement (site Matematika, rubrique Université, ' + COURSE['tex_name'] + r').\end{a1box}' + '\n')
         elif t == 'qcm':
             title = box_opts(nd)
             out.append(r'\subsection*{QCM ' + nd['num'] + ((r' \textperiodcentered{} ' + inl(title)) if title else '') + r'}\hypertarget{' + nd['anchor'] + '}{}\n')
@@ -573,16 +592,17 @@ def tex_blocks(nodes, ctx, edition):
 
 EDITIONS = {'cours': 'Cours : définitions, théorèmes et démonstrations', 'exercices': 'Exercices et problèmes, avec indications', 'corriges': 'Exercices et problèmes corrigés'}
 
-def tex_document(chapters, labels, edition):
-    sty = (SOURCE / 'algebre1.sty').read_text()
+def tex_document(chapters, labels, edition, exam=None):
+    """One LaTeX edition. `exam` = (title, line): an exam paper (edition 'sujet' or 'corriges' of one exam lesson)."""
+    sty = (SOURCE / (COURSE['sty'] + '.sty')).read_text()
     macros = ''.join((r'\providecommand{\%s}{}\renewcommand{\%s}%s{%s}' % (k, k, f'[{n}]' if n else '', body)) + '\n' for k, (n, body) in MACROS.items())
-    doc = r'\documentclass[11pt,a4paper,oneside]{book}' + '\n' + r'\usepackage{algebre1}' + '\n' + macros
-    doc += r'\begin{document}\algtitle{' + EDITIONS[edition] + '}\n'
+    doc = r'\documentclass[11pt,a4paper,oneside]{book}' + '\n' + r'\usepackage{' + COURSE['sty'] + '}\n' + macros
+    doc += (r'\begin{document}\examtitle{' + exam[0] + '}{' + exam[1] + '}\n') if exam else (r'\begin{document}\algtitle{' + EDITIONS[edition] + '}\n')
     for ch in chapters:
         if edition != 'cours' and not any(n['t'] == 'exercices' for n in ch['nodes']): continue
         num = ch['prefix'].isdigit()
-        ctx = {'labels': labels, 'in_ex': False, 'star': '' if num else '*'}
-        doc += (r'\chapter{' if num else r'\chapter*{') + ch['meta']['title'][0] + '}' + ('' if num else r'\addcontentsline{toc}{chapter}{' + ch['meta']['title'][0] + '}') + r'\markboth{' + ch['meta']['title'][0] + '}{}\n'
+        ctx = {'labels': labels, 'in_ex': False, 'star': '' if num else '*', 'exam': bool(exam)}
+        if not exam: doc += (r'\chapter{' if num else r'\chapter*{') + ch['meta']['title'][0] + '}' + ('' if num else r'\addcontentsline{toc}{chapter}{' + ch['meta']['title'][0] + '}') + r'\markboth{' + ch['meta']['title'][0] + '}{}\n'
         if edition == 'cours':
             res = next((n for n in ch['nodes'] if n['t'] == 'resume'), None)
             if res: doc += r'{\large\itshape ' + tex_inline(res['args'][0], labels) + r'\par}\medskip' + '\n'
@@ -593,9 +613,9 @@ def tex_document(chapters, labels, edition):
         doc += tex_blocks(ch['nodes'], ctx, edition)
     return doc + r'\end{document}' + '\n', sty
 
-def compile_tex(name, doc, sty):
-    with tempfile.TemporaryDirectory(prefix='mx-algebre1-') as tmp:
-        p = Path(tmp); (p / (name + '.tex')).write_text(doc); (p / 'algebre1.sty').write_text(sty.replace('FONTPATH', str(FONTS) + '/'))
+def compile_tex(name, doc, sty, title=None):
+    with tempfile.TemporaryDirectory(prefix=COURSE['prefix']) as tmp:
+        p = Path(tmp); (p / (name + '.tex')).write_text(doc); (p / (COURSE['sty'] + '.sty')).write_text(sty.replace('FONTPATH', str(FONTS) + '/'))
         for _ in range(3):
             r = subprocess.run(['xelatex', '-interaction=nonstopmode', '-halt-on-error', name + '.tex'], cwd=p, capture_output=True, text=True)
             if r.returncode: raise RuntimeError(r.stdout[-6000:])
@@ -604,7 +624,7 @@ def compile_tex(name, doc, sty):
         if bad: raise RuntimeError(name + ':\n' + '\n'.join(bad[:30]))
         import pymupdf
         d = pymupdf.open(p / (name + '.pdf'))
-        d.set_metadata({'title': 'Algèbre 1 : ' + EDITIONS[name], 'author': '', 'subject': 'Ensembles, matrices, espaces vectoriels, groupes, anneaux', 'keywords': '', 'creator': '', 'producer': ''})
+        d.set_metadata({'title': COURSE['name'] + ' : ' + (title or EDITIONS[name]), 'author': '', 'subject': COURSE['subject'], 'keywords': '', 'creator': '', 'producer': ''})
         d.del_xml_metadata(); d.save(OUT / (name + '.pdf'), garbage=4, deflate=True); d.close()
 
 # ------------------------------------------------------------------ driver
@@ -623,12 +643,13 @@ def load():
         meta = {'title': [title, title_en], 'summary': [plain(summary), plain(summary_en)],
                 'prerequisites': [plain(text_of(pre['body'])) if pre else 'Aucun.', head['opt'] or 'See the French text.']}
         kicker_, _, own = number_.partition('|')  # « Complément au chapitre 4|4C »: unnumbered chapter, its own prefix
-        chapters.append({'id': seq['id'], 'slide': seq['slide'], 'nodes': nodes, 'prefix': number_ if number_.isdigit() else own, 'kicker': '' if number_.isdigit() else kicker_, 'meta': meta})
+        chapters.append({'id': seq['id'], 'slide': seq['slide'], 'nodes': nodes, 'prefix': number_ if number_.isdigit() else own, 'kicker': '' if number_.isdigit() else kicker_, 'meta': meta,
+                         'exam': COURSE['exams'].get(seq['id'])})
     return section, chapters
 
 def digest():
     h = hashlib.sha256()
-    for p in sorted(SOURCE.rglob('*')) + [Path(__file__), *ASSETS.values()]:
+    for p in sorted(SOURCE.rglob('*')) + [*COURSE['scripts'], *ASSETS.values()]:
         if p.is_file(): h.update(p.relative_to(ROOT).as_posix().encode()); h.update(p.read_bytes())
     manifest = json.loads((ROOT / 'content/data/manifest.json').read_text())
     h.update(json.dumps(next(s for s in manifest['university']['sections'] if s['id'] == SECTION), sort_keys=True, ensure_ascii=False).encode())
@@ -656,36 +677,47 @@ def count_exos(nodes):
 def outline(ch):
     return [plain(n['args'][0]) for n in ch['nodes'] if n['t'] == 'section']
 
+def exam_line(ch):
+    """The paper's subtitle on its first page: the lesson summary (what it covers, how long)."""
+    return ch['meta']['summary'][0]
+
 def build(check=False, web_only=False):
+    name = COURSE['name']
     if check:
-        saved = json.loads(RECEIPT.read_text()); assert saved['sourceDigest'] == digest(), 'Algèbre 1 sources changed: run python3 scripts/build-algebre1.py'
+        saved = json.loads(RECEIPT.read_text()); assert saved['sourceDigest'] == digest(), f'{name} sources changed: run python3 {COURSE["scripts"][-1].relative_to(ROOT)}'
         for p, hsh in saved['outputs'].items(): assert hashlib.sha256((ROOT / p).read_bytes()).hexdigest() == hsh, p
-        print('Algèbre 1: source fingerprint and published file hashes match.'); return
+        print(f'{name}: source fingerprint and published file hashes match.'); return
     section, chapters = load()
     labels = number(chapters)
     (OUT / 'lecons').mkdir(parents=True, exist_ok=True)
+    main = [c for c in chapters if not c['exam']]
+    exams = [c for c in chapters if c['exam']]
     pdfs = [('cours.pdf', 'Cours complet'), ('exercices.pdf', 'Exercices avec indications'), ('corriges.pdf', 'Exercices corrigés')]
+    for c in exams: pdfs += [(c['exam'] + '.pdf', c['meta']['title'][0] + ' (sujet)'), (c['exam'] + '-corrige.pdf', c['meta']['title'][0] + ' (corrigé)')]
     for ch in chapters:
         (OUT / 'lecons' / ch['slide']).write_text(page_html(ch, chapters, labels, pdfs))
     if not web_only:
-        for edition in EDITIONS:
-            doc, sty = tex_document(chapters, labels, edition)
-            compile_tex(edition, doc, sty)
+        docs, titles = {edition: tex_document(main, labels, edition) for edition in EDITIONS}, {}
+        for c in exams:
+            head = (c['meta']['title'][0], exam_line(c))
+            docs[c['exam']] = tex_document([c], labels, 'sujet', head); titles[c['exam']] = head[0]
+            docs[c['exam'] + '-corrige'] = tex_document([c], labels, 'corriges', (head[0] + ' : corrigé et barème', head[1])); titles[c['exam'] + '-corrige'] = head[0] + ' : corrigé et barème'
+        for key, (doc, sty) in docs.items():
+            compile_tex(key, doc, sty, titles.get(key))
         with zipfile.ZipFile(OUT / 'sources-latex.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-            for edition in EDITIONS:
-                doc, sty = tex_document(chapters, labels, edition)
-                z.writestr(f'{edition}.tex', doc)
-            z.writestr('algebre1.sty', (SOURCE / 'algebre1.sty').read_text().replace('FONTPATH', './fonts/'))
+            for key, (doc, sty) in docs.items():
+                z.writestr(f'{key}.tex', doc)
+            z.writestr(COURSE['sty'] + '.sty', (SOURCE / (COURSE['sty'] + '.sty')).read_text().replace('FONTPATH', './fonts/'))
             for p in sorted(SOURCE.glob('*.tex')): z.write(p, 'source/' + p.name)
             z.write(SOURCE / 'README.md', 'source/README.md')
             for f in ('STIXTwoText-Regular.otf', 'STIXTwoText-Italic.otf', 'STIXTwoText-Bold.otf', 'STIXTwoText-BoldItalic.otf', 'STIXTwoText-SemiBold.otf', 'STIXTwoMath-Regular.otf', 'LICENSE-stix-two-text.txt'):
                 z.write(FONTS / f, 'fonts/' + f)
-            z.writestr('LISEZMOI.txt', 'Algèbre 1 : trois éditions LaTeX autonomes (cours, exercices, corrigés) produites par scripts/build-algebre1.py\n'
+            z.writestr('LISEZMOI.txt', f'{name} : éditions LaTeX autonomes (cours, exercices, corrigés' + (', sujets d’examen' if exams else '') + f') produites par {COURSE["scripts"][-1].relative_to(ROOT).as_posix()}\n'
                        'depuis les sources du dossier source/. Compiler chaque fichier .tex trois fois avec XeLaTeX ; les polices STIX Two sont dans fonts/.\n')
     outputs = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(OUT.rglob('*')) if p.is_file()}
     sequences = {ch['id']: dict(ch['meta'], outline=outline(ch), exercises=count_exos(ch['nodes']), **({'mcq': count_qcm(ch['nodes'])} if count_qcm(ch['nodes']) else {})) for ch in chapters}
     RECEIPT.write_text(json.dumps({'sourceDigest': digest(), 'sequences': sequences, 'outputs': outputs}, ensure_ascii=False, indent=2) + '\n')
-    print(f'Algèbre 1: {len(chapters)} web lessons' + ('' if web_only else ', three PDF editions and LaTeX sources') + ' built.')
+    print(f'{name}: {len(chapters)} web lessons' + ('' if web_only else ', PDF editions and LaTeX sources') + ' built.')
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--check', action='store_true'); ap.add_argument('--web', action='store_true', help='web pages only (drafting)')

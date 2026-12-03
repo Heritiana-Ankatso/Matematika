@@ -1,5 +1,24 @@
 # Handoff
 
+## Université: Analyse 1, functions of one real variable (3 December 2026, owner request)
+
+Owner request: a full resource bundle for a first-year course on functions of one real variable, aimed at the kind of
+exercises in a supplied worksheet (possibly copyrighted: nothing of it is copied; every exercise, problem and paper is
+original).
+
+- Course `content/university/analyse-1/` (same dialect and engine as Algèbre 1, `scripts/build-analyse1.py`): guide;
+  chapters 1 Limites, 2 Continuité, 3 Bijections et réciproques, 4 Dérivabilité, 5 Extrema, Rolle, accroissements finis et
+  Taylor; each with proofs, worked examples, frequent errors, exercises in rubrics A to D with hints and full solutions,
+  QCM series and a question bank (`site/js/analysis1-bank-c1..c5.js`). Two papers: a 1 h 30 partiel (chapters 1 to 3) and a
+  3 h final exam, each a subject PDF and a corrected PDF with marking scheme.
+- Eight figures (`site/js/analysis1-widgets.js`, maths `analysis1-model.js`): ε-δ, sequential limits, intermediate values
+  and bisection, reciprocal by reflection, secant to tangent, Rolle and the mean value theorem (animated), Taylor
+  polynomials with the Lagrange bound, extrema with the sign line. Links to the laboratories `derivative` and `cobweb`.
+- The Algèbre 1 engine gained `configure()` (course name, folders, bank size wording, exam papers); Algèbre 1 output is
+  unchanged except the version of its widget script.
+- Open: an English summary is in each lesson head; the lessons themselves are French (language rule). Next natural course:
+  Analyse 2 (integration, series, Taylor expansions).
+
 ## Ported from Maths-explorer: FAUX flag, Terminale slides from the lessons, prerequisites, finding again (2 December 2026)
 
 - Maths-explorer #96 (red FAUX flag on every false claim of Erreurs): content ported, drawn with this site's tokens (no

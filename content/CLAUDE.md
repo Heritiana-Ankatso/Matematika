@@ -25,6 +25,8 @@ Sources of everything the build publishes. Generated files sit beside some sourc
 | `university/module-maths/` | applied mathematics module (`scripts/build-module-maths.py`) | yes |
 | `university/algebre-1/` | Algèbre 1 course: one LaTeX-dialect source per lesson, PDF style `algebre1.sty`, dialect in `README.md` (`scripts/build-algebre1.py`) | yes |
 | `data/algebre1-build.json` | generated receipt of the Algèbre 1 build: source digest, lesson metadata read by `build/mxbuild/content_index.py`, output hashes | never |
+| `university/analyse-1/` | Analyse 1 course (functions of one real variable), same dialect: one source per lesson, the partiel and the final exam, PDF style `analyse1.sty`, `README.md` (`scripts/build-analyse1.py`) | yes |
+| `data/analyse1-build.json` | generated receipt of the Analyse 1 build (same shape as the Algèbre 1 one) | never |
 | `tex/unsorted/<set>/` | hand-supplied standalone sources of unclassified resources (XeLaTeX, not built by `make tex`); their PDFs sit in `dist/resources/premiere-unsorted/` and are listed under the chapter `premiere-unsorted` ("Non classé") in `data/manifest.json`; edition metadata `layout: "source"` explicitly preserves their supplied page layout while privacy and link checks still apply | yes |
 | `slides/<deck>.json` | authored decks (Seconde, Première; none for Terminale, whose slides are generated from its lessons) | yes, then `make slides` |
 | `slides/university/` | university slide decks | yes |

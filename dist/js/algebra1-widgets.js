@@ -626,6 +626,7 @@ function quizSeries(root, list) {
   apply();
 }
 function bank(root) {
+  // A key with a hyphen names the bank module itself (`analysis1-bank-c1`); a short key is an Algèbre 1 chapter (`c1`).
   const key = root.dataset.a1Bank, id = root.id || 'banque';
   const fixed = [...document.querySelectorAll('section.qcm[data-a1-qcm] .qcm-q')].map(li => li.cloneNode(true));
   fixed.forEach(li => li.querySelectorAll('.qcm-actions').forEach(x => x.remove()));
@@ -669,7 +670,7 @@ function bank(root) {
     if (k === 'qcm') qcm(sec, { best: false }); else quizSeries(sec, list.map(q => q));
   }
   const fresh = () => (crypto.getRandomValues(new Uint32Array(1))[0] % 900000) + 100000;
-  import(new URL(`./algebra1-bank-${key}.js${self.search}`, self).href).then(mod => {
+  import(new URL(`./${key.includes('-') ? key : 'algebra1-bank-' + key}.js${self.search}`, self).href).then(mod => {
     items = mod.ITEMS;
     const nq = items.filter(i => i.kind === 'qcm').length, nz = items.filter(i => i.kind === 'quiz').length;
     root.querySelector('.qbank-lede').innerHTML = `${nq + fixed.length} questions de QCM, dont ${nq} renouvelées à chaque tirage (nombres, cas et ordre des réponses), et ${nz} questions de quiz à réponse courte, vérifiée exactement. Chaque série a un code qui permet de la rejouer à l’identique.`;
