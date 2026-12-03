@@ -4,7 +4,7 @@
 <meta name="description" content="Inclusion, opérations ensemblistes, produits cartésiens et ensembles de parties.">
 <script>try{if(window.top!==window.self)document.documentElement.classList.add('embedded')}catch(e){}</script>
 <script>try{var t=localStorage.getItem('maths-explorer-theme');if(t==='jour'||t==='nuit')document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="../../../../styles/algebra1.css?v=17a0a54da794">
+<link rel="stylesheet" href="../../../../styles/algebra1.css?v=c363d13aa40b">
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{"N": "\\mathbb{N}", "Z": "\\mathbb{Z}", "Q": "\\mathbb{Q}", "R": "\\mathbb{R}", "C": "\\mathbb{C}", "K": "\\mathbb{K}", "parties": "\\mathcal{P}", "Card": "\\operatorname{Card}", "pgcd": "\\operatorname{pgcd}", "ppcm": "\\operatorname{ppcm}", "Ker": "\\operatorname{Ker}", "Img": "\\operatorname{Im}", "Id": "\\mathrm{Id}", "id": "\\mathrm{id}", "GL": "\\mathrm{GL}", "SL": "\\mathrm{SL}", "rg": "\\operatorname{rang}", "Mat": "\\mathcal{M}", "cl": ["\\overline{#1}", 1], "ens": ["\\{#1\\}", 1], "abs": ["\\left\\lvert #1\\right\\rvert", 1], "norm": ["\\left\\lVert #1\\right\\rVert", 1], "Aut": "\\operatorname{Aut}", "Inn": "\\operatorname{Inn}", "Fix": "\\operatorname{Fix}", "Syl": "\\operatorname{Syl}", "sgn": "\\varepsilon", "tr": "^{T}", "Vect": "\\operatorname{L}", "Hom": "\\operatorname{Hom}", "ii": "\\mathrm{i}", "PP": "\\mathcal{P}", "vide": "\\varnothing", "card": "\\operatorname{card}", "bb": ["\\llbracket #1\\rrbracket", 1], "Rea": "\\operatorname{Re}", "Ima": "\\operatorname{Im}", "non": "\\operatorname{non}", "et": "\\mathbin{\\text{et}}", "ou": "\\mathbin{\\text{ou}}", "dd": "\\mathrm{d}", "e": "\\mathrm{e}"}},svg:{fontCache:'global'},options:{enableAssistiveMml:true}};</script>
 <script defer src="../../../../vendor/mathjax-tex-svg.js"></script>
 <script type="module" src="../../../../js/algebra1-widgets.js?v=bee251f10623"></script>
@@ -27,7 +27,10 @@ function save(){try{localStorage.setItem(K,JSON.stringify(store))}catch(e){}}
 var boxes=[].slice.call(document.querySelectorAll('[data-done]'));
 boxes.forEach(function(b){b.checked=!!store[b.dataset.done];b.addEventListener('change',function(){if(b.checked)store[b.dataset.done]=1;else delete store[b.dataset.done];save();apply();})});
 var levels={S:1,A:1,D:1},rubs={A:1,B:1,C:1,D:1},hide=document.querySelector('[data-hide-done]');
-document.querySelectorAll('[data-level],[data-rub]').forEach(function(b){if(b.tagName!=='BUTTON')return;b.addEventListener('click',function(){var map=b.dataset.level?levels:rubs,k=b.dataset.level||b.dataset.rub;map[k]=!map[k];b.setAttribute('aria-pressed',String(!!map[k]));apply();})});
+function only(map,v){Object.keys(map).forEach(function(k){map[k]=!v||k===v?1:0})}
+var fl=document.querySelector('[data-filter-level]'),fr=document.querySelector('[data-filter-rub]');
+if(fl)fl.addEventListener('change',function(){only(levels,fl.value);apply()});
+if(fr)fr.addEventListener('change',function(){only(rubs,fr.value);apply()});
 if(hide)hide.addEventListener('change',apply);
 function apply(){var ex=[].slice.call(document.querySelectorAll('article.exo')),shown=0,done=0;
 ex.forEach(function(a){var cb=a.querySelector('[data-done]'),d=cb&&cb.checked;if(d)done++;var lv=a.dataset.level,rb=a.dataset.rub,on=(!(lv in levels)||levels[lv])&&(!(rb in rubs)||rubs[rb])&&!(hide&&hide.checked&&d);a.hidden=!on;if(on)shown++;a.classList.toggle('is-done',!!d)});

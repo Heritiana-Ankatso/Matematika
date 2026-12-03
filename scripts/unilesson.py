@@ -394,8 +394,9 @@ def html_blocks(nodes, ctx):
             ctx['toc'].append((2, 'exercices', 'Exercices et problèmes'))
             out.append('<section class="exercises" id="exercices" aria-labelledby="exercices-h"><h2 id="exercices-h"><span class="secnum">✎</span> Exercices et problèmes</h2>'
                        '<p class="lede">Quatre rubriques : <strong>A</strong> techniques à automatiser, <strong>B</strong> preuves types à savoir rédiger, <strong>C</strong> décisions (vrai ou faux, avec preuve ou contre-exemple), <strong>D</strong> problèmes de synthèse. Niveaux : <span class="lvl lvl-S">S</span> socle, indispensable ; <span class="lvl lvl-A">A</span> approfondissement ; <span class="lvl lvl-D">D</span> défi. Cherche avant d’ouvrir l’indication, puis rédige avant de lire le corrigé.</p>'
-                       '<div class="filters" role="group" aria-label="Filtrer les exercices"><span>Niveau</span>' + ''.join(f'<button type="button" data-level="{k}" aria-pressed="true">{k}</button>' for k in LEVELS) +
-                       '<span>Rubrique</span>' + ''.join(f'<button type="button" data-rub="{k}" aria-pressed="true">{k}</button>' for k in RUBRIQUES) +
+                       '<div class="filters" role="group" aria-label="Filtrer les exercices">'
+                       '<label class="pick"><span>Niveau</span><select data-filter-level><option value="">tous</option>' + ''.join(f'<option value="{k}">{k} · {v}</option>' for k, v in LEVELS.items()) + '</select></label>'
+                       '<label class="pick"><span>Rubrique</span><select data-filter-rub><option value="">toutes</option>' + ''.join(f'<option value="{k}">{k} · {v}</option>' for k, v in RUBRIQUES.items()) + '</select></label>'
                        '<label><input type="checkbox" data-hide-done> masquer les exercices maîtrisés</label><output class="progress" aria-live="polite"></output></div>')
             ctx['in_ex'] = True
         elif t == 'rubrique':
@@ -614,7 +615,10 @@ function save(){try{localStorage.setItem(K,JSON.stringify(store))}catch(e){}}
 var boxes=[].slice.call(document.querySelectorAll('[data-done]'));
 boxes.forEach(function(b){b.checked=!!store[b.dataset.done];b.addEventListener('change',function(){if(b.checked)store[b.dataset.done]=1;else delete store[b.dataset.done];save();apply();})});
 var levels={S:1,A:1,D:1},rubs={A:1,B:1,C:1,D:1},hide=document.querySelector('[data-hide-done]');
-document.querySelectorAll('[data-level],[data-rub]').forEach(function(b){if(b.tagName!=='BUTTON')return;b.addEventListener('click',function(){var map=b.dataset.level?levels:rubs,k=b.dataset.level||b.dataset.rub;map[k]=!map[k];b.setAttribute('aria-pressed',String(!!map[k]));apply();})});
+function only(map,v){Object.keys(map).forEach(function(k){map[k]=!v||k===v?1:0})}
+var fl=document.querySelector('[data-filter-level]'),fr=document.querySelector('[data-filter-rub]');
+if(fl)fl.addEventListener('change',function(){only(levels,fl.value);apply()});
+if(fr)fr.addEventListener('change',function(){only(rubs,fr.value);apply()});
 if(hide)hide.addEventListener('change',apply);
 function apply(){var ex=[].slice.call(document.querySelectorAll('article.exo')),shown=0,done=0;
 ex.forEach(function(a){var cb=a.querySelector('[data-done]'),d=cb&&cb.checked;if(d)done++;var lv=a.dataset.level,rb=a.dataset.rub,on=(!(lv in levels)||levels[lv])&&(!(rb in rubs)||rubs[rb])&&!(hide&&hide.checked&&d);a.hidden=!on;if(on)shown++;a.classList.toggle('is-done',!!d)});
