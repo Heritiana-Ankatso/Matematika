@@ -15,8 +15,9 @@ ADDRESSES = [
     'slides', 'slides/premiere', 'lab', 'lab/quadratic/vertex', 'history/advances', 'history/advances/babylonian-calculation',
     'biographies', 'biographies/gauss', 'stories/gauss-sum', 'gallery', 'gallery/galton', 'olympiad', 'olympiad/pigeonhole', 'olympiad/pigeonhole/1',
     'intuition', 'fractals', 'contests', 'contests/ioi/2024', 'contests/euclid/2025', 'errors', 'errors/square-of-sum', 'challenges', 'challenges/gauss-sum', 'pathways', 'pathways/mg',
-    'university', 'university/algebre-1-guide',
+    'university',
 ]
+LESSON = 'university/algebre-1-guide'   # opens the lesson page itself, checked below
 MISSING = re.compile(r'Page introuvable|Page not found')
 
 # every route head of MAP.md section 3 is covered
@@ -39,6 +40,9 @@ with sync_playwright() as p:
         assert not MISSING.search(text), f'{address}: page not found'
     # #history/people opens the standalone portrait timeline, as before
     page.goto(BASE + '/?v8#history/people'); page.wait_for_url('**/mathematicians-timeline.html**', timeout=20000)
+    # a university lesson address opens the lesson page, with the site's top bar
+    page.goto(BASE + '/?v8#' + LESSON); page.wait_for_url('**/resources/university/algebre-1/lecons/**', timeout=20000)
+    page.locator('header.topbar a.world').wait_for()
     assert not errors, errors
     context.close(); browser.close()
-print(f'v8 address checks passed ({len(ADDRESSES) + 1} addresses, every route of MAP.md section 3)')
+print(f'v8 address checks passed ({len(ADDRESSES) + 2} addresses, every route of MAP.md section 3)')

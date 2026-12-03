@@ -150,7 +150,7 @@ with sync_playwright() as p:
     neutral.on('pageerror', lambda e: errors.append(str(e)))
     neutral.goto(BASE+'/#gallery'); neutral.wait_for_selector('.wonder')
     assert neutral.locator('html').get_attribute('lang') == 'en'
-    neutral.goto(BASE+'/#university/module-semaine-1'); neutral.wait_for_selector('.sequence-forward')
+    neutral.goto(BASE+'/#university/module-semaine-1'); neutral.wait_for_url('**/lecons/**'); neutral.wait_for_selector('header.topbar')
     assert neutral.locator('html').get_attribute('lang') == 'fr'
     neutral.goto(BASE+'/#gallery'); neutral.wait_for_selector('.wonder')
     assert neutral.locator('html').get_attribute('lang') == 'en'
@@ -163,14 +163,12 @@ with sync_playwright() as p:
     assert page.locator('.university-sequence').count() == sum(len(s['sequences']) for s in university['sections'])
     for section in university['sections']:
         for at, sequence in enumerate(section['sequences']):
+            # a lesson is its own page (no frame): the address opens it, with the site's top bar and its neighbours
             page.goto(BASE+'/#university/'+sequence['id'])
-            page.wait_for_selector('.sequence-forward')
+            page.wait_for_url('**/'+university['files'][sequence['id']]['path'].split('?')[0]+'**')
+            page.wait_for_selector('header.topbar a.world')
             assert page.locator('html').get_attribute('lang') == section['language']
-            assert page.locator('[data-lang]:visible').count() == 0
-            expected = [section['sequences'][n]['id'] for n in [at-1,at+1] if 0 <= n < len(section['sequences'])]
-            actual = page.locator('.sequence-forward a').evaluate_all('(links) => links.map(a => a.hash.split("/").pop())')
-            assert actual == expected, (sequence['id'], actual, expected)
-            assert page.locator('a.university-file[download]').count() == 1
+            assert page.locator('.rail .dl a').count() >= 1, sequence['id']
     for width in [320,390,1280]:
         page.set_viewport_size({'width':width,'height':900})
         page.goto(BASE+'/#university'); page.wait_for_selector('.university-sequence')

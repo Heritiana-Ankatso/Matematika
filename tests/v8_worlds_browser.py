@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 BASE = os.environ.get('MATHS_EXPLORER_URL', 'http://localhost:4173').rstrip('/')
 # route -> world (routes.js ROUTES)
 PAGES = {
-    'university': 'univ', 'university/algebre-1-guide': 'univ', 'basics': 'univ', 'basics/sets': 'univ', 'topics': 'univ',
+    'university': 'univ', 'basics': 'univ', 'basics/sets': 'univ', 'topics': 'univ',
     'resources': 'lycee', 'resources/seconde': 'lycee', 'chapter/seconde-01': 'lycee', 'chapter/t10-01': 'lycee', 'bank/seconde': 'lycee', 'slides/premiere': 'lycee',
     'automatismes': 'lycee', 'sheets': 'lycee', 'pack': 'lycee', 'library': 'lycee', 'review': 'lycee',
     'lab': 'musee', 'lab/quadratic': 'musee', 'gallery': 'musee', 'intuition': 'musee', 'fractals': 'musee', 'errors': 'musee',
@@ -32,6 +32,14 @@ with sync_playwright() as p:
         overflow = page.evaluate('document.documentElement.scrollWidth - innerWidth')
         assert overflow <= 0, f'{route} overflows by {overflow}px'
     assert not errors, errors
+
+    # a university lesson is a page of its own, never framed: its address opens the lesson with the site's top bar
+    page.evaluate("h => { location.hash = h; }", '#university/algebre-1-guide')
+    page.wait_for_url('**/resources/university/algebre-1/lecons/**', timeout=20000); page.locator('header.topbar a.world').wait_for()
+    assert page.locator('iframe.lesson-frame').count() == 0 and page.locator('.hero h1').count() == 1
+    overflow = page.evaluate('document.documentElement.scrollWidth - innerWidth')
+    assert overflow <= 0, f'lesson page overflows by {overflow}px'
+    page.goto(BASE + '/?v8#home'); page.locator('.v8-door').first.wait_for()
 
     # Université: folded courses one at a time, Syracuse, the language switch
     page.evaluate("h => { location.hash = h; }", '#university'); page.locator('[data-course]').first.wait_for()
