@@ -44,7 +44,7 @@ test('the filter: none ticked changes nothing; ticked keeps only those main comp
 // Main competency per class: all generators / short (fast) ones. Order: chercher, modeliser, representer, raisonner, calculer.
 const PINNED = {
   seconde: [[0, 0], [9, 4], [11, 5], [38, 3], [71, 47]],
-  premiere: [[0, 0], [10, 2], [5, 2], [20, 10], [51, 24]],
+  premiere: [[0, 0], [10, 2], [5, 2], [21, 10], [56, 27]],
   terminale: [[0, 0], [6, 2], [4, 2], [29, 14], [75, 25]],
   expertes: [[0, 0], [3, 1], [8, 3], [25, 3], [42, 19]],
   stmg: [[0, 0], [14, 2], [4, 2], [17, 1], [26, 19]],

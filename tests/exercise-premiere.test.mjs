@@ -13,10 +13,11 @@ import { premiere } from '../site/js/exercises/templates-premiere.js';
 import { premiere2 } from '../site/js/exercises/templates-premiere-2.js';
 import { premiere3 } from '../site/js/exercises/templates-premiere-3.js';
 import { premiere4 } from '../site/js/exercises/templates-premiere-4.js';
+import { premiere5 } from '../site/js/exercises/templates-premiere-5.js';
 import { problemsPremiere } from '../site/js/exercises/problems-premiere.js';
 import { tex } from '../site/js/exercises/export.js';
 
-const NEW = [...premiere2, ...premiere3, ...premiere4], ALL = TEMPLATES.filter((t) => t.cls === 'premiere');
+const NEW = [...premiere2, ...premiere3, ...premiere4, ...premiere5], ALL = TEMPLATES.filter((t) => t.cls === 'premiere');
 const CHAPTERS = Array.from({ length: 10 }, (_, i) => `premiere-${String(i + 1).padStart(2, '0')}`);
 const SEEDS = 200;
 const SLIPS = [/[+-]1[xyzn](?![a-z_^{])/, /\+-|--|-\+|\+\+/, /x\+0|y\+0|x-0|(?<!\})\^\{1\}/, /(?<![\d.,{])0[xyz]\b/, /undefined|NaN|Infinity/, /—|–|−/, / {2,}/, /\\\)\\\(/];

@@ -1,10 +1,10 @@
 \mxunit{premiere-c03}{Calcul vectoriel et produit scalaire}\label{C03}
 \begin{keypoint}[Le parcours du chapitre]
-\textbf{Objectifs.} Choisir entre projection, coordonnées et angle ; calculer une longueur ; caractériser une orthogonalité et un lieu.
+\textbf{Objectifs.} Choisir entre projection, coordonnées, normes et angle ; calculer une longueur ou un angle (Al-Kashi, médiane) ; caractériser une orthogonalité, une tangente et un lieu (cercles, lignes de niveau).
 
 \textbf{Prérequis.} Vecteurs, Chasles, Pythagore, cosinus dans un triangle rectangle, repère orthonormé.
 
-\textbf{Repère annuel.} 6–15 octobre : 8 h\end{keypoint}
+\textbf{Repère annuel.} 6–15 octobre : 8 h, plus 2 h d’approfondissement (sections 5 et 7, exercices 9 à 15) selon le temps disponible.\end{keypoint}
 \section*{Diagnostic : \mxcount{diag} questions, 10 minutes}\label{C03-D}
 Répondre sans consulter le cours. Indiquer les questions pour lesquelles une aide est nécessaire. Ce diagnostic ne donne pas lieu à une note.
 \begin{enumerate}
@@ -14,6 +14,7 @@ Répondre sans consulter le cours. Indiquer les questions pour lesquelles une ai
 \item Développer $(a+b)^2$.
 \item Dans un triangle rectangle, un angle a pour côtés adjacent 3 et hypoténuse 5. Donner son cosinus.
 \item Le milieu de $A\pt{-2;1}$ et $B\pt{4;3}$ ?
+\item Dans un triangle ABC dont l’angle en A est obtus, on trace la hauteur issue de C ; son pied H est-il sur le segment $[AB]$ ?
 \mxcounted{diag}
 \end{enumerate}
 \paragraph{Après le diagnostic.} Reprendre les notions signalées avec le professeur ; refaire une question analogue, puis expliquer la règle utilisée.
@@ -23,15 +24,27 @@ Répondre sans consulter le cours. Indiquer les questions pour lesquelles une ai
 Construire trois points M tels que $\vect{MA}\cdot\vect{MB}=0$ pour un segment AB de 6 cm. Conjecturer le lieu puis produire une preuve qui inclut A et B.
 \paragraph{Organisation.} Recherche individuelle 5 min, confrontation à deux 5 min, mise en commun 5 min. Garder une trace d’un essai, même non abouti. Une conjecture doit ensuite être justifiée.
 \mxnewpage
-\section{Projection et angle}\label{C03-U1}
+\section{Projection orthogonale et angle}\label{C03-U1}
 \begin{keypoint}[Définition et résultats]
-Pour deux vecteurs non nuls $\vec u,\vec v$, leur produit scalaire est le réel $\vec u\cdot\vec v=\norm{\vec u}\norm{\vec v}\cos\theta$, où $\theta\in\intff{0}{\pi}$ est leur angle non orienté. Avec un vecteur nul, le produit vaut 0. Si $H$ est le projeté de B sur $(OA)$, $\vect{OA}\cdot\vect{OB}$ vaut $OA\times OH$ lorsque H est sur la demi-droite $[OA)$, et son opposé sinon.
+\textbf{Projeté orthogonal.} Le projeté orthogonal d’un point M sur une droite $d$ est le point H de $d$ tel que $(MH)$ soit perpendiculaire à $d$ ; si M est sur $d$, alors $H=M$. La longueur MH est la distance de M à la droite $d$ : c’est la plus courte des distances de M aux points de $d$.
+
+\textbf{Produit scalaire.} Pour deux vecteurs non nuls $\vec u,\vec v$, leur produit scalaire est le réel $\vec u\cdot\vec v=\norm{\vec u}\norm{\vec v}\cos\theta$, où $\theta\in\intff{0}{\pi}$ est leur angle non orienté. Avec un vecteur nul, le produit vaut 0.
+
+\textbf{Formule de projection.} Soit A et B distincts et H le projeté orthogonal de C sur $(AB)$. Alors $\vect{AB}\cdot\vect{AC}=\vect{AB}\cdot\vect{AH}$ : ce produit vaut $AB\times AH$ si H est sur la demi-droite $[AB)$, et $-AB\times AH$ sinon. Plus généralement, si $C\prime$ et $D\prime$ sont les projetés de C et D sur $(AB)$, alors $\vect{AB}\cdot\vect{CD}=\vect{AB}\cdot\vect{C\prime D\prime}$.
 \end{keypoint}
-\paragraph{Statut et justification.} Définition ; l’équivalence avec la projection découle du cosinus dans les triangles rectangles, avec une projection algébrique négative pour un angle obtus.
+\paragraph{Statut et justification.} Définition pour le produit scalaire. Formule de projection : dans le triangle AHC rectangle en H, $AH=AC\,\lvert\cos\theta\rvert$, et $\cos\theta\geq0$ exactement lorsque H est sur $[AB)$. Cas général : $\vect{CD}=\vect{CC\prime}+\vect{C\prime D\prime}+\vect{D\prime D}$, où $\vect{CC\prime}$ et $\vect{D\prime D}$ sont orthogonaux à $\vect{AB}$ ; la bilinéarité (section 3) donne l’égalité.
+\paragraph{Méthode : quand projeter ?} Quand la figure contient des angles droits (carré, rectangle, hauteur, triangle rectangle) et aucune coordonnée, projeter le vecteur gênant sur la droite qui porte l’autre. Le produit scalaire devient un produit de deux longueurs, avec un signe donné par le sens.
 \begin{example}Pour deux vecteurs de normes 3 et 4 formant $60^\circ$, le produit vaut $\dfrac{3\times 4\times 1}{2}=6$. Avec $120^\circ$, il vaut $-6$. Si $A\pt{3;0}$ et $B\pt{-2;4}$, le projeté est $H\pt{-2;0}$ et le produit vaut $-6$.\end{example}\label{C03-EX1}
 \mxinclude{figures/C03-U1}
-\begin{pitfall}Le résultat est un nombre, pas un vecteur. L’angle droit correspond à 0, pas à 1.\end{pitfall}
+\begin{example}Dans un carré ABCD de côté 4, soit I le milieu de $[BC]$. Le projeté de I sur $(AB)$ est B, donc $\vect{AB}\cdot\vect{AI}=AB\times AB=16$. Le projeté de I sur $(AD)$ est le milieu de $[AD]$, donc $\vect{AD}\cdot\vect{AI}=4\times 2=8$. Les projetés de C et A sur $(AB)$ sont B et A, donc $\vect{AB}\cdot\vect{CA}=\vect{AB}\cdot\vect{BA}=-16$.
+
+Dans un triangle ABC avec $AB=6$, le pied H de la hauteur issue de C est sur $[AB]$ et $AH=2$. Alors $\vect{AB}\cdot\vect{AC}=6\times 2=12$ et $\vect{BA}\cdot\vect{BC}=6\times 4=24$, sans connaître la hauteur.\end{example}\label{C03-EX1B}
+\begin{figurebox}[Projeter C et D sur $(AB)$ : $\vect{AB}\cdot\vect{CD}=\vect{AB}\cdot\vect{C\prime D\prime}=AB\times C\prime D\prime$, car $\vect{C\prime D\prime}$ a le sens de $\vect{AB}$.]
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth]\draw(-.6,0)--(6.4,0);\draw[->,very thick,mxink](0,0)--(5.6,0);\fill(0,0)circle(1.5pt)node[below]{$A$};\fill(5.6,0)circle(1.5pt)node[below]{$B$};\draw[->,very thick,mxmint](1.2,2.4)--(4.2,1.3);\node[above]at(1.2,2.4){$C$};\node[above right]at(4.2,1.3){$D$};\draw[dashed](1.2,2.4)--(1.2,0);\draw[dashed](4.2,1.3)--(4.2,0);\draw(1.2,.22)--(1.42,.22)--(1.42,0);\draw(4.2,.22)--(4.42,.22)--(4.42,0);\draw[->,very thick,mxmint](1.2,-.35)--(4.2,-.35);\node[below]at(1.2,-.35){$C\prime$};\node[below]at(4.2,-.35){$D\prime$};\end{tikzpicture}
+\end{figurebox}
+\begin{pitfall}Le résultat est un nombre, pas un vecteur. L’angle droit correspond à 0, pas à 1. Projeter sur la droite qui porte l’autre vecteur ; le signe dépend du sens de $\vect{AH}$ par rapport à $\vect{AB}$, pas de la position de H par rapport au segment $[AB]$ : si H est au-delà de B, le produit reste positif.\end{pitfall}
 \begin{application}Deux vecteurs ont pour normes 2 et 5 et forment $90^\circ$, puis $180^\circ$. Calculer les produits.\end{application}\label{C03-AP1}
+\begin{application}ABCD est un carré de côté 3 et de centre O. Calculer par projection $\vect{AB}\cdot\vect{AO}$, $\vect{AB}\cdot\vect{AC}$, $\vect{AB}\cdot\vect{CD}$ et $\vect{BA}\cdot\vect{OC}$.\end{application}\label{C03-AP6}
 \section{Coordonnées, norme et orthogonalité}\label{C03-U2}
 \begin{keypoint}[Définition et résultats]
 Dans une base orthonormée, pour $\vec u=\pt{x;y}$ et $\vec v=\pt{x\prime;y\prime}$, $\vec u\cdot\vec v=xx\prime+yy\prime$ et $\norm{\vec u}^2=x^2+y^2$. Les vecteurs sont orthogonaux si et seulement si leur produit est nul. Pour une base $\pt{\vec i;\vec j}$ orthonormée, $x=\vec u\cdot\vec i$ et $y=\vec u\cdot\vec j$.
@@ -42,7 +55,7 @@ Dans une base orthonormée, pour $\vec u=\pt{x;y}$ et $\vec v=\pt{x\prime;y\prim
 \begin{application}Pour quel réel t les vecteurs $\pt{t;2}$ et $\pt{3;-6}$ sont-ils orthogonaux ?\end{application}\label{C03-AP2}
 \section{Calcul vectoriel et identités}\label{C03-U3}
 \begin{keypoint}[Définition et résultats]
-Le produit scalaire est symétrique et bilinéaire : $\vec u\cdot(\vec v+\vec w)=\vec u\cdot\vec v+\vec u\cdot\vec w$ et $(\lambda\vec u)\cdot\vec v=\lambda(\vec u\cdot\vec v)$. Ainsi $\norm{\vec u\pm\vec v}^2=\norm{\vec u}^2\pm2\vec u\cdot\vec v+\norm{\vec v}^2$. On en tire $\vec u\cdot \vec v=\dfrac{\norm{\vec u+\vec v}^2-\norm{\vec u}^2-\norm{\vec v}^2}{2}$.
+Le produit scalaire est symétrique et bilinéaire : $\vec u\cdot(\vec v+\vec w)=\vec u\cdot\vec v+\vec u\cdot\vec w$ et $(\lambda\vec u)\cdot\vec v=\lambda(\vec u\cdot\vec v)$. Ainsi $\norm{\vec u\pm\vec v}^2=\norm{\vec u}^2\pm2\vec u\cdot\vec v+\norm{\vec v}^2$. On en tire $\vec u\cdot \vec v=\dfrac{\norm{\vec u+\vec v}^2-\norm{\vec u}^2-\norm{\vec v}^2}{2}=\dfrac{\norm{\vec u+\vec v}^2-\norm{\vec u-\vec v}^2}{4}$, ainsi que $(\vec u+\vec v)\cdot(\vec u-\vec v)=\norm{\vec u}^2-\norm{\vec v}^2$ et l’identité du parallélogramme $\norm{\vec u+\vec v}^2+\norm{\vec u-\vec v}^2=2\left(\norm{\vec u}^2+\norm{\vec v}^2\right)$.
 \end{keypoint}
 \paragraph{Statut et justification.} Bilinéarité admise à partir de la définition géométrique ; symétrie issue du cosinus. Les identités sont démontrées en développant $(\vec u\pm\vec v)\cdot(\vec u\pm\vec v)$.
 \begin{example}Si $\norm{\vec u}=3$, $\norm{\vec v}=4$ et $\norm{\vec u+\vec v}=5$, le produit vaut $\dfrac{25-9-16}{2}=0$. On déduit l’orthogonalité sans coordonnées.\end{example}\label{C03-EX3}
@@ -50,24 +63,57 @@ Le produit scalaire est symétrique et bilinéaire : $\vec u\cdot(\vec v+\vec w)
 \begin{application}On donne $\norm{\vec u}=2$, $\norm{\vec v}=3$, $\vec u\cdot\vec v=1$. Calculer $\norm{\vec u-\vec v}$.\end{application}\label{C03-AP3}
 \section{Al-Kashi et choix d’une méthode}\label{C03-U4}
 \begin{keypoint}[Définition et résultats]
-Dans un triangle ABC, $BC^2=AB^2+AC^2-2AB\,AC\cos\widehat{BAC}$. Cette formule permet de calculer le troisième côté à partir de deux côtés et de l’angle compris, ou de déterminer le cosinus d’un angle à partir des trois côtés.
+Dans un triangle ABC, on note $a=BC$, $b=CA$, $c=AB$ et $\hat A$, $\hat B$, $\hat C$ ses angles. Alors
+\[a^2=b^2+c^2-2bc\cos\hat A,\qquad b^2=a^2+c^2-2ac\cos\hat B,\qquad c^2=a^2+b^2-2ab\cos\hat C.\]
+Cette formule sert à calculer le troisième côté à partir de deux côtés et de l’angle compris ; à calculer un angle à partir des trois côtés, par $\cos\hat A=\dfrac{b^2+c^2-a^2}{2bc}$ ; à reconnaître la nature d’un angle : $\hat A$ est aigu, droit ou obtus selon que $b^2+c^2-a^2$ est positif, nul ou négatif. Pour $\hat A=90^\circ$, on retrouve le théorème de Pythagore.
+
+\textbf{Aire.} L’aire du triangle vaut $\mathcal A=\dfrac12\,bc\sin\hat A$.
 \end{keypoint}
-\paragraph{Statut et justification.} Par Chasles, $\vect{BC}=\vect{AC}-\vect{AB}$. Développer son carré scalaire donne $BC^2=AC^2+AB^2-2\vect{AB}\cdot\vect{AC}$ ; introduire l’expression avec le cosinus.
+\paragraph{Statut et justification.} Par Chasles, $\vect{BC}=\vect{AC}-\vect{AB}$. Développer son carré scalaire donne $BC^2=AC^2+AB^2-2\vect{AB}\cdot\vect{AC}$ ; introduire l’expression avec le cosinus. Les deux autres égalités s’obtiennent en changeant de sommet. Pour l’aire, la hauteur issue de C mesure $CH=b\sin\hat A$ (triangle AHC rectangle en H ; admis pour un angle obtus).
+\paragraph{Méthode : résoudre un triangle.} Avec deux côtés et l’angle compris : Al-Kashi donne le troisième côté, puis un deuxième angle par son cosinus ; la somme des angles donne le dernier. Avec trois côtés : calculer deux cosinus. Commencer par l’angle opposé au plus grand côté : c’est le seul qui peut être obtus.
 \begin{example}$AB=5$, $AC=3$ et $\widehat{BAC}=60^\circ$ : $BC^2=25+9-15=19$, donc $BC=\sqrt{19}$. Avec trois côtés, isoler le cosinus avant d’approcher l’angle à la calculatrice si elle est autorisée.\end{example}\label{C03-EX4}
-\begin{pitfall}L’angle est compris entre les deux côtés du terme produit. Le signe moins est essentiel.\end{pitfall}
+\begin{example}$AB=7$, $AC=8$ et $BC=13$ : $\cos\hat A=\dfrac{64+49-169}{2\times 8\times 7}=\dfrac{-56}{112}=-\dfrac12$, donc $\hat A=120^\circ$ et l’aire vaut $\dfrac12\times 8\times 7\times\dfrac{\sqrt3}{2}=14\sqrt3$. Pour un triangle de côtés 4, 5 et 6, le plus grand angle est opposé au côté 6 : $16+25-36=5>0$, il est aigu, donc les trois angles sont aigus.\end{example}\label{C03-EX4B}
+\begin{pitfall}L’angle est compris entre les deux côtés du terme produit. Le signe moins est essentiel. Un cosinus calculé hors de $\intff{-1}{1}$ signale une erreur, ou trois longueurs qui ne forment pas un triangle.\end{pitfall}
 \begin{application}Un triangle a $AB=AC=4$ et $BC=4\sqrt2$. Déterminer l’angle A.\end{application}\label{C03-AP4}
+\begin{application}Un triangle a pour côtés 5, 7 et 8. Calculer la mesure exacte de l’angle opposé au côté 7, puis l’aire exacte du triangle.\end{application}\label{C03-AP7}
+\section{Théorème de la médiane}\label{C03-U6}
+\begin{keypoint}[Définition et résultats]
+Soit B et C deux points et I le milieu de $[BC]$. Pour tout point M, $MB^2+MC^2=2MI^2+\dfrac{BC^2}{2}$. Dans un triangle ABC, cela donne la longueur de la médiane $[AI]$ à partir des trois côtés : $AB^2+AC^2=2AI^2+\dfrac{BC^2}{2}$. Dans un parallélogramme, la somme des carrés des diagonales égale la somme des carrés des quatre côtés.
+\end{keypoint}
+\paragraph{Statut et justification.} Écrire $\vect{MB}=\vect{MI}+\vect{IB}$ et $\vect{MC}=\vect{MI}-\vect{IB}$, puis appliquer l’identité du parallélogramme : $MB^2+MC^2=2MI^2+2IB^2$ avec $IB=\dfrac{BC}{2}$. Pour un parallélogramme ABCD, appliquer cette identité à $\vect{AB}$ et $\vect{AD}$, car $\vect{AC}=\vect{AB}+\vect{AD}$ et $\vect{DB}=\vect{AB}-\vect{AD}$.
+\begin{example}$AB=5$, $AC=7$ et $BC=6$ : $25+49=2AI^2+18$, donc $AI^2=28$ et $AI=2\sqrt7$. Dans un parallélogramme de côtés 4 et 3 dont une diagonale mesure 6, l’autre vérifie $36+d^2=2(16+9)$, donc $d=\sqrt{14}$.\end{example}\label{C03-EX6}
+\begin{pitfall}Le facteur 2 porte sur $AI^2$ et le dernier terme est $\dfrac{BC^2}{2}$ : la formule n’est pas $AI^2+\dfrac{BC^2}{4}$. Vérifier sur un triangle rectangle en A, où $AI=\dfrac{BC}{2}$.\end{pitfall}
+\begin{application}Un parallélogramme ABCD a pour côtés $AB=6$ et $AD=4$, et sa diagonale $[AC]$ mesure 8. Calculer la longueur de l’autre diagonale.\end{application}\label{C03-AP8}
 \section{Le cercle de diamètre AB}\label{C03-U5}
 \begin{keypoint}[Définition et résultats]
-Pour deux points distincts A et B de milieu I, $\vect {MA}\cdot \vect {MB}=MI^2-\dfrac{AB^2}{4}$. L’ensemble des points M tels que $\vect{MA}\cdot\vect{MB}=0$ est le cercle de centre I et de rayon $\dfrac{AB}{2}$, points A et B compris.
+Pour deux points distincts A et B de milieu I, $\vect {MA}\cdot \vect {MB}=MI^2-\dfrac{AB^2}{4}$. L’ensemble des points M tels que $\vect{MA}\cdot\vect{MB}=0$ est le cercle de centre I et de rayon $\dfrac{AB}{2}$, points A et B compris : pour M distinct de A et de B, M est sur le cercle de diamètre $[AB]$ si et seulement si le triangle AMB est rectangle en M.
+
+Plus généralement, pour un réel $k$, l’ensemble des points M tels que $\vect{MA}\cdot\vect{MB}=k$ est le cercle de centre I et de rayon $\sqrt{k+\dfrac{AB^2}{4}}$ si $k>-\dfrac{AB^2}{4}$, le point I seul si $k=-\dfrac{AB^2}{4}$, et l’ensemble vide sinon.
 \end{keypoint}
-\paragraph{Statut et justification.} Écrire $\vect{MA}=\vect{MI}+\vect{IA}$ et $\vect{MB}=\vect{MI}-\vect{IA}$. Les termes croisés s’annulent ; il reste $MI^2-IA^2$. Comme $IA=\dfrac{AB}{2}$, l’égalité à zéro équivaut à l’équation métrique du cercle.
-\begin{example}$A\pt{-2;0}$ et $B\pt{2;0}$ : I est l’origine. Le lieu est $x^2+y^2=4$. Pour $M\pt{0;1}$, le produit vaut $1-4=-3$ ; pour $M\pt{0;2}$, il vaut 0.\end{example}\label{C03-EX5}
+\paragraph{Statut et justification.} Écrire $\vect{MA}=\vect{MI}+\vect{IA}$ et $\vect{MB}=\vect{MI}-\vect{IA}$. Les termes croisés s’annulent ; il reste $MI^2-IA^2$. Comme $IA=\dfrac{AB}{2}$, l’égalité à zéro équivaut à l’équation métrique du cercle. Pour $k$ quelconque, $MI^2=k+\dfrac{AB^2}{4}$ : une distance au carré est positive ou nulle, d’où les trois cas.
+\begin{example}$A\pt{-2;0}$ et $B\pt{2;0}$ : I est l’origine. Le lieu est $x^2+y^2=4$. Pour $M\pt{0;1}$, le produit vaut $1-4=-3$ ; pour $M\pt{0;2}$, il vaut 0. Avec $k=5$, $MI^2=9$ : cercle de centre O et de rayon 3 ; avec $k=-4$, le seul point O ; avec $k=-5$, aucun point.\end{example}\label{C03-EX5}
 \mxinclude{figures/C03-U5}
 \begin{pitfall}Les extrémités appartiennent au lieu même si « triangle rectangle » ne convient pas à un triangle dégénéré.\end{pitfall}
 \begin{application}Pour $A\pt{0;0}$, $B\pt{6;0}$, déterminer les M tels que $\vect{MA}\cdot\vect{MB}=7$.\end{application}\label{C03-AP5}
+\section{Tangentes et lignes de niveau}\label{C03-U7}
+\begin{keypoint}[Définition et résultats]
+\textbf{Tangente à un cercle.} Soit $\mathcal C$ un cercle de centre $\Omega$ et T un point de $\mathcal C$. La tangente à $\mathcal C$ en T est la droite passant par T et perpendiculaire à $(\Omega T)$ : un point M est sur cette tangente si et seulement si $\vect{T\Omega}\cdot\vect{TM}=0$.
+
+\textbf{Lignes de niveau.} Soit A et B distincts, I le milieu de $[AB]$ et $k$ un réel.
+\begin{itemize}
+\item L’ensemble des points M tels que $\vect{AB}\cdot\vect{AM}=k$ est la droite perpendiculaire à $(AB)$ passant par le point H de $(AB)$ défini par $\vect{AH}=\dfrac{k}{AB^2}\vect{AB}$.
+\item L’ensemble des points M tels que $MA^2+MB^2=k$ est le cercle de centre I et de rayon $\sqrt{\dfrac{k}{2}-\dfrac{AB^2}{4}}$ si $k>\dfrac{AB^2}{2}$, le point I si $k=\dfrac{AB^2}{2}$, et l’ensemble vide sinon.
+\end{itemize}
+\end{keypoint}
+\paragraph{Statut et justification.} Tangente : définition. Pour M sur cette droite et distinct de T, Pythagore donne $\Omega M^2=\Omega T^2+TM^2>\Omega T^2$ : la tangente ne rencontre le cercle qu’en T. Première ligne de niveau : $\vect{AB}\cdot\vect{AH}=k$, donc $\vect{AB}\cdot\vect{AM}=k$ équivaut à $\vect{AB}\cdot\vect{HM}=0$. Seconde : le théorème de la médiane donne $2MI^2+\dfrac{AB^2}{2}=k$.
+\begin{example}Le cercle de centre $\Omega\pt{1;2}$ passant par $T\pt{4;6}$ a pour rayon 5. Pour $M\pt{x;y}$, $\vect{T\Omega}=\pt{-3;-4}$ et $\vect{TM}=\pt{x-4;y-6}$ ; la tangente en T est l’ensemble des points tels que $-3(x-4)-4(y-6)=0$, soit $3x+4y-36=0$ (une équation de droite, voir le chapitre 7).
+
+Avec $AB=4$ : $MA^2+MB^2=20$ équivaut à $2MI^2+8=20$, soit $MI=\sqrt6$ ; $\vect{AB}\cdot\vect{AM}=8$ donne $\vect{AH}=\dfrac{8}{16}\vect{AB}$, donc $H=I$ : c’est la médiatrice de $[AB]$.\end{example}\label{C03-EX7}
+\begin{pitfall}Identifier la forme de l’expression avant de conclure : une ligne de niveau de $M\mapsto\vect{AB}\cdot\vect{AM}$ est une droite, alors que celles de $M\mapsto\vect{MA}\cdot\vect{MB}$ et de $M\mapsto MA^2+MB^2$ sont des cercles, éventuellement réduits à un point ou vides.\end{pitfall}
+\begin{application}On donne $AB=6$ et I le milieu de $[AB]$. Déterminer l’ensemble des points M tels que $MA^2+MB^2=50$, puis l’ensemble des points M tels que $\vect{AB}\cdot\vect{AM}=-12$.\end{application}\label{C03-AP9}
 \mxnewpage
 \section*{Parcours d’exercices}\label{C03-PARC}
-Commencer par les exercices 1 et 2. Choisir ensuite un exercice 3 ou 4 sans aide. Les exercices 5 à 7 sont une réserve de transfert, de recherche ou de programmation : le professeur en désigne un. L’exercice 8 se reprend à distance.
+Commencer par les exercices 1 et 2. Choisir ensuite un exercice 3 ou 4 sans aide. Les exercices 5 à 7 sont une réserve de transfert, de recherche ou de programmation : le professeur en désigne un. L’exercice 8 se reprend à distance. Les exercices 9 à 15 approfondissent la projection (9 et 10), Al-Kashi et la médiane (11 et 12), les lieux et les tangentes (13 et 14) ; l’exercice 15 se programme.
 \begingroup
 \mxexercisehead{C03-E1}{Calculs directs}
 Dans une base orthonormée du plan, on considère les vecteurs $\vec u=\pt{1;-2}$ et $\vec v=\pt{4;3}$.
@@ -121,6 +167,57 @@ Un triangle $ABC$ vérifie $AB=3$, $AC=4$ et $BC=5$. On cherche $\vect{AB}\cdot\
 \begin{enumerate}[label=\arabic*.]
 \item Calculer ce produit scalaire par une formule faisant intervenir les trois longueurs.
 \item Retrouver le résultat en déterminant la nature du triangle. Citer le théorème utilisé et son hypothèse numérique.
+\end{enumerate}
+\mxexercisehead{C03-E9}{Projections dans un carré}
+ABCD est un carré de côté 6. On note I le milieu de $[AB]$ et J le milieu de $[BC]$. On travaille d’abord sans repère.
+\begin{enumerate}[label=\arabic*.]
+\item Calculer $\vect{AB}\cdot\vect{AJ}$ et $\vect{AD}\cdot\vect{AJ}$ par projection.
+\item Écrire $\vect{DI}=\vect{DA}+\vect{AI}$ et $\vect{AJ}=\vect{AB}+\vect{BJ}$. Développer $\vect{DI}\cdot\vect{AJ}$ et calculer chacun des quatre produits. Conclure sur les droites $(DI)$ et $(AJ)$.
+\item Retrouver ce résultat dans un repère orthonormé d’origine A dont les axes portent $(AB)$ et $(AD)$, d’unité 1.
+\end{enumerate}
+\mxexercisehead{C03-E10}{Hauteur et projection}
+Dans un triangle ABC, $AB=8$. Le pied H de la hauteur issue de C est sur le segment $[AB]$, avec $AH=3$ et $CH=4$.
+\begin{enumerate}[label=\arabic*.]
+\item Calculer $\vect{AB}\cdot\vect{AC}$ et $\vect{BA}\cdot\vect{BC}$ par projection.
+\item Vérifier que $\vect{AB}\cdot\vect{AC}+\vect{BA}\cdot\vect{BC}=AB^2$, puis démontrer cette égalité pour tout triangle à l’aide de la relation de Chasles.
+\item Calculer AC et BC, puis $\cos\widehat{BAC}$ de deux façons.
+\item On place maintenant H sur la demi-droite opposée à $[AB)$, toujours avec $AH=3$ et $CH=4$. Que devient $\vect{AB}\cdot\vect{AC}$ ? Que peut-on dire de l’angle $\widehat{BAC}$ ?
+\end{enumerate}
+\mxexercisehead{C03-E11}{Résoudre un triangle}
+Dans un triangle ABC, $AB=5$, $AC=8$ et $\widehat{BAC}=60^\circ$.
+\begin{enumerate}[label=\arabic*.]
+\item Calculer BC.
+\item Calculer la valeur exacte de $\cos\widehat{ABC}$, puis une valeur approchée au dixième de degré des angles $\widehat{ABC}$ et $\widehat{ACB}$.
+\item Calculer l’aire exacte du triangle, puis la longueur de la hauteur issue de A.
+\end{enumerate}
+\mxexercisehead{C03-E12}{Longueur d’une médiane}
+Dans un triangle ABC, $AB=6$, $AC=8$ et $BC=10$. On note I le milieu de $[BC]$.
+\begin{enumerate}[label=\arabic*.]
+\item Calculer AI à l’aide du théorème de la médiane.
+\item Comparer AI et $\dfrac{BC}{2}$. Interpréter à l’aide du cercle de diamètre $[BC]$.
+\item Démontrer que, dans tout triangle ABC, $AI=\dfrac{BC}{2}$ si et seulement si le triangle est rectangle en A.
+\end{enumerate}
+\mxexercisehead{C03-E13}{Cinq lieux de points}
+A et B sont deux points tels que $AB=4$ ; I est le milieu de $[AB]$. Déterminer et décrire chaque ensemble de points M.
+\begin{enumerate}[label=\arabic*.]
+\item $\vect{MA}\cdot\vect{MB}=5$.
+\item $MA^2+MB^2=8$, puis $MA^2+MB^2=4$.
+\item $\vect{AB}\cdot\vect{AM}=4$.
+\item $MA^2-MB^2=8$. On pourra écrire $MA^2-MB^2=(\vect{MA}-\vect{MB})\cdot(\vect{MA}+\vect{MB})$ et exprimer $\vect{MA}+\vect{MB}$ à l’aide de I.
+\end{enumerate}
+\mxexercisehead{C03-E14}{Tangentes issues d’un point}
+Un cercle $\mathcal C$ a pour centre $\Omega$ et pour rayon 5. Un point P vérifie $\Omega P=13$. Une droite issue de P est tangente à $\mathcal C$ en un point T.
+\begin{enumerate}[label=\arabic*.]
+\item Justifier que le triangle $\Omega TP$ est rectangle en T, puis calculer PT.
+\item Calculer $\vect{P\Omega}\cdot\vect{PT}$ par projection, puis $\cos\widehat{\Omega PT}$.
+\item Dans un repère orthonormé, $\Omega\pt{0;0}$ et $P\pt{13;0}$. On note $T\pt{x;y}$. Traduire $\Omega T=5$ et $\vect{T\Omega}\cdot\vect{TP}=0$, puis déterminer les deux points de contact possibles.
+\end{enumerate}
+\mxexercisehead{C03-E15}{Programmer la nature d’un triangle}
+On veut une fonction Python \texttt{nature(a, b, c)} qui reçoit trois longueurs strictement positives, la plus grande étant \texttt{c}.
+\begin{enumerate}[label=\arabic*.]
+\item À quelle condition trois longueurs forment-elles un triangle non aplati ? Comment le signe de $a^2+b^2-c^2$ donne-t-il la nature du plus grand angle ?
+\item Écrire la fonction : elle renvoie \texttt{"pas de triangle"}, \texttt{"rectangle"}, \texttt{"obtusangle"} ou \texttt{"acutangle"}.
+\item Donner le résultat pour $(3,4,5)$, $(4,5,6)$, $(2,3,4)$ et $(1,2,4)$.
 \end{enumerate}
 \paragraph{Travail personnel.} Effectuer uniquement la tâche désignée à l’issue de la séance, dans la progression datée : 10–20 min maximum. Les exercices dépendent des notions déjà étudiées ; certaines questions sont donc différées. Reprendre l’exercice 8 une semaine après le chapitre (10 min). Si le temps prévu est dépassé, noter la difficulté et apporter les essais ; ne pas accumuler toute la réserve.
 \endgroup
@@ -211,13 +308,58 @@ Ces exercices se traitent dans votre manuel. La progression indique la séance ;
 \end{enumerate}
 \mxcounted{qcm2}
 \end{enumerate}
+\endgroup
+\begingroup\small
+\mxneed{18}\section*{Questionnaire d’approfondissement}\label{C03-Q3}
+\mxCount{qcm3} questions à choix à réponse unique sur la projection, Al-Kashi, la médiane et les lieux. Choisir une réponse par question ; expliquer ensuite un distracteur.
+\begin{enumerate}
+\item ABCD est un carré de côté 2. $\vect{AB}\cdot\vect{AC}$ vaut
+\begin{enumerate}[label=\Alph*.,itemsep=2pt]
+\item $4$
+\item $4\sqrt2$
+\item $0$
+\item $8$
+\end{enumerate}
+\item $AB=3$, $AC=5$ et $\widehat{BAC}=120^\circ$ : $BC^2$ vaut
+\begin{enumerate}[label=\Alph*.,itemsep=2pt]
+\item $19$
+\item $34$
+\item $49$
+\item $64$
+\end{enumerate}
+\item $AB=AC=5$, $BC=6$ et I milieu de $[BC]$ : AI vaut
+\begin{enumerate}[label=\Alph*.,itemsep=2pt]
+\item $3$
+\item $\sqrt{34}$
+\item $5$
+\item $4$
+\end{enumerate}
+\item $AB=4$ : l’ensemble des M tels que $\vect{MA}\cdot\vect{MB}=-4$ est
+\begin{enumerate}[label=\Alph*.,itemsep=2pt]
+\item le cercle de diamètre $[AB]$
+\item le milieu I de $[AB]$
+\item l’ensemble vide
+\item le cercle de centre I et de rayon 2
+\end{enumerate}
+\item La tangente en T au cercle de centre $\Omega$ est
+\begin{enumerate}[label=\Alph*.,itemsep=2pt]
+\item la droite $(\Omega T)$
+\item la perpendiculaire à $(\Omega T)$ en T
+\item la médiatrice de $[\Omega T]$
+\item la parallèle à $(\Omega T)$ passant par T
+\end{enumerate}
+\mxcounted{qcm3}
+\end{enumerate}
 \subsection*{Vrai ou faux ? Justifier.}\label{C03-VF}
 \begin{enumerate}
 \item Le produit scalaire de deux vecteurs est toujours positif.
 \item Le vecteur nul est orthogonal à tout vecteur.
 \item $u\cdot v=0$ implique que l’un des vecteurs est nul.
+\item Si le projeté H de C sur $(AB)$ n’est pas sur le segment $[AB]$, alors $\vect{AB}\cdot\vect{AC}<0$.
+\item Dans un triangle de côtés 4, 5 et 7, l’angle opposé au côté 7 est obtus.
+\item L’ensemble des points M tels que $\vect{AB}\cdot\vect{AM}=0$ est la perpendiculaire à $(AB)$ en A.
 \end{enumerate}
-\begin{keypoint}[Bilan personnel]Je distingue norme et carré de norme ; je choisis une formule adaptée ; je vérifie le repère ; je rédige une équivalence pour un lieu.
+\begin{keypoint}[Bilan personnel]Je distingue norme et carré de norme ; je projette avec le bon signe ; je choisis une formule adaptée (projection, coordonnées, normes, Al-Kashi, médiane) ; je vérifie le repère ; je reconnais une droite ou un cercle comme ligne de niveau ; je rédige une équivalence pour un lieu.
 
 Pour chaque objectif, indiquer : acquis sans aide ; réussi avec aide ; à retravailler. Écrire un exemple et une erreur à éviter.\end{keypoint}
 \endgroup
