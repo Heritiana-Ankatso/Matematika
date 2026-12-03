@@ -207,6 +207,12 @@ export const COMPETENCY_OF = {
   'p-dot-angle': [C],
   'p-vect-collinear': [C],
   'p-dot-line': [C],
+  'p-dot-proj': [C],
+  'p-alkashi': [C, R],
+  'p-alkashi-qcm': [C],
+  'p-dot-median': [C],
+  'p-dot-locus': [R, C],
+  'p-dot-tangent': [C, P],
   // premiere-04
   'p-deriv': [C],
   'p-tangent': [C],
