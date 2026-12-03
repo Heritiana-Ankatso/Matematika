@@ -10,7 +10,7 @@ STUDENT = "try{if(!localStorage.getItem('mx-teacher-entry'))localStorage.setItem
 
 # The experiments with missions (site/js/lab/), walked mission by mission.
 EXPERIMENTS = ['quadratic','trig','sequences','derivative','integral','probability','vectors','statistics','complex','line','exponential','cobweb','matrix','space-lines',
-               'tiles','euler-primes','fermat','circle-regions','buffon','bertrand']
+               'tiles','euler-primes','fermat','circle-regions','buffon','bertrand','euclid','bezout','modular']
 # A state at which each exploration goal holds, and the answer of each check (lab-engine.test.mjs recomputes them).
 WITNESS = {'quadratic/sign':{'a':-1,'b':0,'c':-2},'quadratic/vertex':{'a':1,'b':-4,'c':3},'trig/quadrants':{'deg':120},'trig/exact':{'deg':60},
            'sequences/difference':{'r':-2},'sequences/signs':{'mode':'geom','q':-1.5,'n':6},'derivative/approach':{'h':0.01},
@@ -21,11 +21,13 @@ WITNESS = {'quadratic/sign':{'a':-1,'b':0,'c':-2},'quadratic/vertex':{'a':1,'b':
            'cobweb/slope':{'a':-1.5},'matrix/columns':{'a':2,'c':1},'matrix/area':{'d':1.5},'matrix/flat':{'d':0},'space-lines/param':{'t':2},
            'space-lines/parallel':{'ux':2,'uy':0,'uz':-1},'space-lines/normal':{'ax':0,'ay':0,'az':1},
            'tiles/zoom':{'show':1},'tiles/size':{'a':8,'b':5},'euler-primes/hunt':{'n':40},'fermat/f5':{'e':32},'circle-regions/six':{'n':6},
-           'buffon/drop':{'runs':1000},'bertrand/ends':{'runs':1000}}
+           'buffon/drop':{'runs':1000},'bertrand/ends':{'runs':1000},
+           'euclid/six':{'a':30,'b':18},'bezout/find':{'x':2,'y':-3},'bezout/next':{'x':-1,'y':2},'modular/shuffle':{'a':3},'modular/prime':{'n':7}}
 CHECKS = {'quadratic/read':'-2','trig/read':'1/2','sequences/formula':'96','derivative/slope':'6','integral/area':'7/3',
           'probability/read':'2','vectors/read':'7','statistics/read':'8','complex/read':'5',
           'line/read':'2.5','exponential/sequence':'48','cobweb/fixed':'6','matrix/read':'5','space-lines/meet':'2',
-          'tiles/det':'1','euler-primes/square':'41','fermat/euler':'10','circle-regions/seven':'57','buffon/theory':'0.318','bertrand/midpoint':'0.25'}
+          'tiles/det':'1','euler-primes/square':'41','fermat/euler':'10','circle-regions/seven':'57','buffon/theory':'0.318','bertrand/midpoint':'0.25',
+          'euclid/count':'4','bezout/read':'-3','modular/inverse':'15'}
 
 def walk_experiment(page, name):
     """Complete every mission of an experiment through the page: predict, explore, compare, check (wrong then right), explain.

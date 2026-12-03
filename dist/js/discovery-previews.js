@@ -37,7 +37,7 @@ const known=new Set(['monte-carlo','ferris-wheel','quadratic','probability','tri
  'double-pendulum','three-body','logistic','illumination','fair-division','fair-goods','hairy-ball',
  'nonorientable-surfaces','banach-tarski-model','gomboc','derivative','integral','vectors','statistics','complex',
  'line','exponential','cobweb','matrix','space-lines','sequences','fourier','circle-regions','buffon','bertrand','eratosthenes',
- 'euler-primes','fermat','tiles','shuffles','polygon','rubik','similitude','functions','limits','logarithm','reuleaux','platonic','chaos','self-similar','polyhedra','viviani','dandelin','cavalieri','rupert','star-polyhedra','wythoff','basins','apollonian','escape-3d','life',
+ 'euler-primes','euclid','fermat','tiles','shuffles','polygon','rubik','similitude','functions','limits','logarithm','reuleaux','platonic','chaos','self-similar','polyhedra','viviani','dandelin','cavalieri','rupert','star-polyhedra','wythoff','basins','apollonian','escape-3d','life',
  'voronoi','fastest-slide','einstein','square-packing','inscribed-square','soap-films','knots','moving-sofa',
  'opaque-square','equidecomposition','collisions','napkin-ring','hundred-boxes','morley','four-colours','mandelbrot','arithmetic','reals','algebra','percentages','conditioning',
  'random-variable','counting','polynomials','modular','bezout','primes','graphs','markov','logic','sets']);
@@ -185,6 +185,12 @@ export function modelPreview(kind) {
   for(let i=0;i<=3;i++){const t=i/3*2.4;lines.push(path([at(0,0,t),at(2.4,0,t)]),path([at(0,0,t),at(0,2.4,t)]));}
   drawing=lines.join('');
   caption=P('R puis U, répété : retour après 105 fois','R then U, repeated: back after 105 times');
+ } else if(kind==='euclid') {
+  // a 21 × 13 rectangle cut greedily into squares: 13, 8, 5, 3, 2, 1, 1 (Euclid's algorithm on 21 and 13)
+  const k=3.6,ox=80-21*k/2,oy=50-13*k/2,sq=[];let x=0,y=0,w=21,h=13;
+  while(w>0&&h>0){if(w>=h){for(let i=0;i<Math.floor(w/h);i++)sq.push([x+i*h,y,h]);const q=Math.floor(w/h);x+=q*h;w-=q*h;}else{for(let i=0;i<Math.floor(h/w);i++)sq.push([x,y+i*w,w]);const q=Math.floor(h/w);y+=q*w;h-=q*w;}}
+  drawing=sq.map(([a,b,c],i)=>`<rect${i%2?' class="preview-fill"':''} x="${(ox+a*k).toFixed(1)}" y="${(oy+b*k).toFixed(1)}" width="${(c*k).toFixed(1)}" height="${(c*k).toFixed(1)}"/>`).join('');
+  caption=P('21 × 13 en carrés : le dernier a pour côté le PGCD','21 × 13 in squares: the last one has side the gcd');
  } else if(kind==='similitude') {
   // a little house and its image by the similitude of centre Ω, ratio 2 and angle 90°
   const H=[[1,0.5],[2.5,0.5],[2.5,1.75],[1.75,2.5],[1,1.75]],X=([x,y])=>[70+12*x,78-12*y],img=([x,y])=>[-2*y,2*x];

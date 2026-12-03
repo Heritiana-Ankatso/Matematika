@@ -22,6 +22,10 @@ const simPoint=({kind,k,angle,ox,oy})=>(p)=>{const t=angle*Math.PI/180;let x=p[0
 const fixedOf=(f)=>{const o=f([0,0]),e1=f([1,0]),e2=f([0,1]);const a=e1[0]-o[0]-1,b=e2[0]-o[0],c=e1[1]-o[1],d=e2[1]-o[1]-1,det=a*d-b*c;return [(-o[0]*d+o[1]*b)/det,(-a*o[1]+c*o[0])/det];};
 const shoelace=(pts)=>Math.abs(pts.reduce((t,p,i)=>{const q=pts[(i+1)%pts.length];return t+p[0]*q[1]-q[0]*p[1];},0))/2;
 export const BACKLOG_CHECKS={
+ 'euclid/count':({a,b})=>cutSquares(a,b),
+ // the u of the extended table is the one with |u| <= b/2 and a u = 1 modulo b (13 u = 1 mod 8)
+ 'bezout/read':({a,b})=>{for(let u=-Math.floor(b/2);u<=Math.floor(b/2);u++)if(((a*u-1)%b+b)%b===0)return u;return NaN;},
+ 'modular/inverse':({a,n})=>searchInverse(a,n),
  'similitude/book':(s)=>fixedOf(simPoint(s))[1],
  'shuffles/swaps':({cards})=>{const c=cards.split(',').map(Number),seen=new Set();let cyc=0;for(let i=0;i<c.length;i++){if(seen.has(i))continue;cyc++;let x=i;while(!seen.has(x)){seen.add(x);x=c[x];}}return c.length-cyc;},
  'polygon/hexagon':({n})=>{let k=1;while((2*k)%n)k++;return k;},
@@ -54,7 +58,13 @@ export const BACKLOG_CHECKS={
  'monte-carlo-integral/read':()=>midpoint(x=>Math.exp(-x*x),0,2),
  'monte-carlo-walk/read':({upper,lower})=>ruin(upper,lower),
 };
+// Euclid section: the gcd by subtraction only (Euclid's own form), squares counted by cutting them one at a time, the Bézout u
+// found by search among residues, the inverse modulo n by search.
+const subGcd=(a,b)=>{while(a!==b){if(a>b)a-=b;else b-=a;}return a;};
+const cutSquares=(w,h)=>{let n=0;while(w>0&&h>0){if(w>=h)w-=h;else h-=w;n++;}return n;};
+const searchInverse=(a,n)=>{for(let k=0;k<n;k++)if((a*k)%n===1)return k;return null;};
 export const BACKLOG_WITNESSES={
+ 'euclid/six':{a:30,b:18},'bezout/find':{x:2,y:-3},'bezout/next':{x:-1,y:2},'modular/shuffle':{a:3},'modular/prime':{n:7},
  'similitude/fixed':{mx:1,my:0},'similitude/compose':{angle:-90},
  'shuffles/perfect':{cards:'0,1,2,3,4,5,6,7',k:3},'shuffles/lcm':{n:7,sigma:'(1 2 3)(4 5 6 7)',cards:'0,1,2,3,4,5,6'},
  'polygon/relation':{word:'trtr',g:'0,0'},
@@ -77,6 +87,12 @@ export const BACKLOG_WITNESSES={
  'banach-tarski-model/move':{owners:[1,1,0,0,0,0,0,0,0,0,0,0]},
 };
 export const BACKLOG_PREDICTIONS={
+ // the last square of the greedy cutting has side gcd(a, b) for every rectangle up to 30 x 30 (gcd by subtraction)
+ 'euclid':{truth:()=>{for(let a=1;a<=30;a++)for(let b=1;b<=30;b++){let w=a,h=b,last=0;while(w>0&&h>0){if(w>=h){last=h;w-=h;}else{last=w;h-=w;}}if(last!==subGcd(a,b))return false;}return true;},expected:true,words:/plus grand diviseur commun/},
+ // 6x + 4y = 3: no integer point in a large box (parity)
+ 'bezout':{truth:()=>{for(let x=-50;x<=50;x++)for(let y=-50;y<=50;y++)if(6*x+4*y===3)return 'found';return 'none';},expected:'none',words:/toujours pair/},
+ // the images of 4k mod 10 are the even remainders only
+ 'modular':{truth:()=>[...new Set(Array.from({length:10},(_,k)=>(4*k)%10))].every(j=>j%2===0),expected:true,words:/impairs n’en reçoivent aucune/},
  // a house of any shape enlarged by 2 about any centre: the shoelace areas are in the ratio 4
  'similitude':{truth:()=>{const house=[[0,0],[3,0],[3,2],[1.5,3.5],[0,2]],f=simPoint({kind:'direct',k:2,angle:45,ox:-1,oy:2});return Math.round(shoelace(house.map(f))/shoelace(house));},expected:4,words:/^Par 4$/},
  'shuffles':{truth:()=>repeatsToStart(cycleArray('(1 2 3)(4 5)',5)),expected:6,words:/^6 fois$/},

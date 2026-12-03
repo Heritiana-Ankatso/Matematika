@@ -33,11 +33,12 @@ import ferrisWheel from "./experiments/ferris-wheel.js";
 import eratosthenes from "./experiments/eratosthenes.js";
 import { groupExperiments } from "./experiments/groups.js";
 import similitude from "./experiments/similitude.js";
+import { euclidExperiments } from "./experiments/euclid.js";
 
 // Order of the catalogue. The experiments are plain data and small; the heavy part (templates) is imported on demand.
 export const EXPERIMENTS = [quadratic, trig, sequences, derivative, integral, probability, vectors, statistics, complex, line, exponential, cobweb, matrix, spaceLines, fourier, drawingExperiment, tiles, eulerPrimes, fermat, circleRegions, buffon, bertrand, fairDivision, fairGoods, ...inferenceExperiments, ...monteCarloExperiments, doublePendulum, threeBody, logistic, illumination];
 
-EXPERIMENTS.push(hairyExperiment, surfacesExperiment, banachExperiment, banachTreeExperiment, ferrisWheel, eratosthenes, ...groupExperiments, similitude);
+EXPERIMENTS.push(hairyExperiment, surfacesExperiment, banachExperiment, banachTreeExperiment, ferrisWheel, eratosthenes, ...groupExperiments, similitude, ...euclidExperiments);
 
 export const TEMPLATES = {
   illumination: () => import("./templates/illumination.js"),
@@ -83,9 +84,10 @@ export const SECTION_INFO = {
   tiles: { title: ["Une figure n’est pas une preuve", "A figure is not a proof"], blurb: ["Des pièces qui semblent changer d’aire : la démonstration dit où est l’erreur.", "Pieces that seem to change their area: the proof says where the error is."] },
   patterns: { title: ["Une régularité n’est pas une preuve", "A pattern is not a proof"], blurb: ["Des observations vraies pendant 5 ou 40 cas, puis fausses.", "Observations true for 5 or 40 cases, then false."] },
   groups: { title: ["Des groupes en action", "Groups in action"], blurb: ["Mélanger des cartes, retourner un polygone, tourner un Rubik’s cube : des mouvements qui se composent et se défont.", "Shuffle cards, flip a polygon, turn a Rubik’s cube: moves that compose and can be undone."] },
+  euclid: { title: ["L’algorithme d’Euclide", "Euclid’s algorithm"], blurb: ["Des divisions successives au PGCD, aux coefficients de Bézout et aux inverses modulo n.", "From successive divisions to the gcd, Bézout coefficients and inverses modulo n."] },
   geochance: { title: ["Probabilités géométriques", "Geometric probability"], blurb: ["Le hasard dans le plan : une aiguille, une corde.", "Chance in the plane: a needle, a chord."] },
 };
-export const INDEX_ORDER = ["family", "process", "modelling", "dynamics", "logistic", "chance", "inference", "geochance", "illumination", "figure", "tiles", "patterns", "groups", "data", "transform", "space", "fourier"];
+export const INDEX_ORDER = ["family", "process", "modelling", "dynamics", "logistic", "chance", "inference", "geochance", "illumination", "figure", "tiles", "patterns", "euclid", "groups", "data", "transform", "space", "fourier"];
 export const groupOf = (e) => e.section || e.template;
 
 export const experimentById = (id) => EXPERIMENTS.find((e) => e.id === id) || null;

@@ -10,9 +10,10 @@ import { expertes3 } from '../site/js/exercises/templates-expertes-3.js';
 import { expertes4 } from '../site/js/exercises/templates-expertes-4.js';
 import { expertes5 } from '../site/js/exercises/templates-expertes-5.js';
 import { problemsExpertes } from '../site/js/exercises/problems-expertes.js';
+import { euclidBank } from '../site/js/exercises/templates-euclid.js';
 import { classSuite } from './exercise-class-suite.mjs';
 
-const NEW = [...expertes2, ...expertes3, ...expertes4, ...expertes5];
+const NEW = [...expertes2, ...expertes3, ...expertes4, ...expertes5, ...euclidBank.filter((t) => t.cls === 'expertes')];
 const CHAPTERS = Array.from({ length: 11 }, (_, i) => `expertes-${String(i + 1).padStart(2, '0')}`);
 classSuite({ cls: 'expertes', label: 'Expertes', chapters: CHAPTERS, NEW, ORIGINAL: expertes, problems: problemsExpertes, minPerChapter: 7, nProblems: 6 });
 

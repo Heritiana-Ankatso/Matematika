@@ -14,9 +14,10 @@ import { seconde6 } from '../site/js/exercises/templates-seconde-6.js';
 import { seconde7 } from '../site/js/exercises/templates-seconde-7.js';
 import { seconde8 } from '../site/js/exercises/templates-seconde-8.js';
 import { problemsSeconde3 } from '../site/js/exercises/problems-seconde-3.js';
+import { euclidBank } from '../site/js/exercises/templates-euclid.js';
 import { classSuite } from './exercise-class-suite.mjs';
 
-const NEW = [...seconde4, ...seconde5, ...seconde6, ...seconde7, ...seconde8];
+const NEW = [...seconde4, ...seconde5, ...seconde6, ...seconde7, ...seconde8, ...euclidBank.filter((t) => t.cls === 'seconde')];
 const CHAPTERS = Array.from({ length: 15 }, (_, i) => `seconde-${String(i + 1).padStart(2, '0')}`);
 classSuite({ cls: 'seconde', label: 'Seconde', chapters: CHAPTERS, NEW, ORIGINAL: [...seconde, ...seconde2, ...seconde3], problems: problemsSeconde3, minPerChapter: 8, nProblems: 5 });
 

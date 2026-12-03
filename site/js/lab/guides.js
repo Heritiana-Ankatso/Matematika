@@ -50,6 +50,21 @@ export const GUIDES = {
     see: [P("À gauche le plan avant, à droite le plan après multiplication par z.", "On the left the plane before, on the right after multiplying by z."), P("Le point t et son image z × t, reliés en pointillés.", "The point t and its image z × t, joined by a dashed line.")],
     start: P("Tournez z autour de l’origine : toute l’image tourne du même angle.", "Turn z around the origin: the whole image turns by the same angle."),
   },
+  euclid: {
+    question: P("Pourquoi des divisions successives finissent-elles toujours sur le PGCD ?", "Why do successive divisions always end on the gcd?"),
+    see: [P("Un rectangle a × b rempli de carrés : une couleur par division euclidienne.", "An a × b rectangle filled with squares: one colour per Euclidean division."), P("Sous la figure, les divisions, une par ligne ; le dernier carré a pour côté le PGCD.", "Under the figure, the divisions, one per row; the last square has side the gcd.")],
+    start: P("Tirez le coin du rectangle et regardez la taille du dernier carré.", "Drag the corner of the rectangle and watch the size of the last square."),
+  },
+  bezout: {
+    question: P("Quand une équation ax + by = c a-t-elle des solutions entières, et comment les trouver ?", "When does an equation ax + by = c have integer solutions, and how are they found?"),
+    see: [P("La droite ax + by = c, ses points à coordonnées entières en vert et le pas d’une solution à la suivante.", "The line ax + by = c, its points with integer coordinates in green and the step from one solution to the next."), P("Sous la figure, le tableau d’Euclide étendu : chaque reste écrit a × u + b × v.", "Under the figure, the extended Euclid table: each remainder written a × u + b × v.")],
+    start: P("Tirez P sur un point vert, puis changez c : les points entiers apparaissent ou disparaissent.", "Drag P onto a green point, then change c: the integer points appear or vanish."),
+  },
+  modular: {
+    question: P("Quand peut-on diviser par a modulo n ?", "When can you divide by a modulo n?"),
+    see: [P("Les restes 0 à n − 1 sur un cadran, et une flèche de chaque k vers a × k modulo n.", "The remainders 0 to n − 1 on a dial, and an arrow from each k to a × k modulo n."), P("Un reste creux en rouge ne reçoit aucune flèche ; la flèche verte arrive sur 1.", "A hollow red remainder receives no arrow; the green arrow lands on 1.")],
+    start: P("Déplacez a autour du cadran : les flèches se mélangent ou s’entassent selon le PGCD de a et n.", "Move a around the dial: the arrows shuffle or pile up depending on the gcd of a and n."),
+  },
   similitude: {
     question: P("Que fait au plan une transformation qui multiplie toutes les distances par le même nombre ?", "What does a map that multiplies every distance by the same number do to the plane?"),
     see: [P("Une petite maison grise et son image colorée, avec les coins A, B, C et leurs images A′, B′, C′.", "A little grey house and its coloured image, with the corners A, B, C and their images A′, B′, C′."), P("Le centre Ω, un point M et son image M′ ; sous la figure, l’écriture z′ = az + b ou z′ = a z̄ + b.", "The centre Ω, a point M and its image M′; under the figure, the formula z′ = az + b or z′ = a z̄ + b.")],
