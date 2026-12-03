@@ -1,8 +1,9 @@
 // Design v8, the threshold (home under ?v8): "Quatre mondes, une seule passion." Four doors, each in its world's look and
 // ground with a solid frame in its accent; a click anywhere on a door enters (docs/DESIGN_V8.md section 4). On a phone
-// the four doors share the first screen as four bands (name left, live drawing right). Each door draws itself (chaos
-// game, constellation, a parabola written in pen, the Olympiad problems as squares by level); the drawings run through
-// visible-loop.js: nothing is drawn off screen or in a hidden tab, and under reduced motion each shows its final state.
+// the four doors share the first screen as four bands (name left, live drawing right). Each door draws itself (a
+// platonic solid growing and truncated inside a fixed limit, a graph contracted to its quotient by its modules, a
+// parabola written in pen, the Olympiad problems as squares by level); the drawings run through visible-loop.js: nothing
+// is drawn off screen or in a hidden tab, and under reduced motion each shows its final state.
 import { animationLoop } from '../visible-loop.js';
 import { OLYMPIAD_LEVELS } from '../world-lines.js';
 import { topBar, sayer } from './kit.js';
@@ -35,34 +36,96 @@ function fit(cv) {
 
 // Each drawing: (canvas, colours) -> frame(seconds, still) returning false once nothing moves any more.
 const DRAW = {
-  // Musée: the chaos game, in gold; a few points at first, then faster and faster, each one faint, so the triangle
-  // uncovers itself where they pile up instead of appearing at once
+  // Musée: a rotating platonic solid that keeps growing inside a fixed outer limit, so it is truncated as it grows: the
+  // dodecahedron is cut by the fixed icosahedron (truncated dodecahedron, icosidodecahedron, truncated icosahedron) until
+  // it is the icosahedron, which then grows inside a fixed dodecahedron back to the dodecahedron. The solid is the
+  // intersection of the two families of face planes; the scene is self-similar, so the growth never ends.
   musee(cv, col) {
-    const TOTAL = 30000; let n = 0, x = 0, y = 0, rnd = lcg(3), size = '', start = null;
+    const f = (1 + Math.sqrt(5)) / 2, g = 1 / f, unit = (v) => { const n = Math.hypot(...v); return v.map((x) => x / n); };
+    const perms = (pts) => pts.flatMap(([x, y, z]) => [[x, y, z], [y, z, x], [z, x, y]]);
+    const signs = (pts) => pts.flatMap((p) => { let out = [[]]; p.forEach((x) => { out = out.flatMap((q) => (x ? [[...q, x], [...q, -x]] : [[...q, 0]])); }); return out; });
+    const dN = perms(signs([[0, 1, f]])).map(unit); // dodecahedron faces = icosahedron vertices
+    const iN = [...signs([[1, 1, 1]]), ...perms(signs([[g, 0, f]]))].map(unit); // icosahedron faces = dodecahedron vertices
+    const rho = 1 / Math.max(...iN.map((w) => dN[0][0] * w[0] + dN[0][1] * w[1] + dN[0][2] * w[2])); // circumradius / inradius
+    const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    const cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    // faces of the convex solid { x : n.x <= d for every plane }: a large square in each plane, clipped by all the others
+    const solid = (planes) => planes.map(([n, d, kind], k) => {
+      const t0 = unit(cross(n, Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])), t1 = cross(n, t0), L = 6 * d;
+      let poly = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([p, q]) => n.map((x, i) => x * d + (t0[i] * p + t1[i] * q) * L));
+      for (let j = 0; j < planes.length && poly.length > 2; j++) {
+        if (j === k) continue;
+        const [m, e] = planes[j], out = [];
+        poly.forEach((P, i) => {
+          const Q = poly[(i + 1) % poly.length], sp = dot(m, P) - e, sq = dot(m, Q) - e;
+          if (sp <= 0) out.push(P);
+          if ((sp < 0) !== (sq < 0) && sp !== sq) { const r = sp / (sp - sq); out.push(P.map((x, i2) => x + (Q[i2] - x) * r)); }
+        });
+        poly = out;
+      }
+      return poly.length > 2 ? { n, kind, poly } : null;
+    }).filter((F) => F && Math.abs(F.poly.reduce((A, P, i) => { const Q = F.poly[(i + 1) % F.poly.length]; return A + dot(cross(P, Q), F.n); }, 0)) > 1e-6);
+    const ease = (x) => { const y = Math.min(1, Math.max(0, (x - 0.18) / 0.64)); return y * y * (3 - 2 * y); };
     return (s, still) => {
-      const [c, W, H] = fit(cv);
-      if (size !== W + 'x' + H) { size = W + 'x' + H; n = 0; rnd = lcg(3); x = W / 2; y = H / 2; start = s; c.clearRect(0, 0, W, H); }
-      const side = Math.min(W, H * 1.15) * 0.8, ox = (W - side) / 2, oy = Math.max(8, (H - side * 0.86) / 2), V = [[ox + side / 2, oy], [ox, oy + side * 0.86], [ox + side, oy + side * 0.86]];
-      const want = still ? TOTAL : Math.min(TOTAL, Math.floor(Math.expm1((s - start) * 1.1) * 4));
-      c.fillStyle = col.accent;
-      for (; n < want; n++) { const v = V[Math.floor(rnd() * 3)]; x = (x + v[0]) / 2; y = (y + v[1]) / 2; if (n > 20) { c.globalAlpha = n < 600 ? 0.8 : 0.35; c.fillRect(x - 0.6, y - 0.6, n < 600 ? 1.8 : 1.2, n < 600 ? 1.8 : 1.2); } }
+      const [c, W, H] = fit(cv), R = Math.min(W, H) * 0.42, cx = W / 2, cy = H / 2;
+      const HALF = 6, u = still ? 0.42 : s / HALF, half = Math.floor(u) % 2, e = ease(u - Math.floor(u));
+      // half 0: the icosahedron (inradius 1) is fixed and the dodecahedron grows from touching it to beyond it;
+      // half 1: the dodecahedron (inradius rho) is fixed and the icosahedron grows; the camera backs away by rho each half
+      const a = half ? rho : Math.pow(rho, 2 * e - 1), b = half ? Math.pow(rho, 2 * e) : 1, zoom = 1 / Math.pow(rho, half + e);
+      const faces = solid([...dN.map((n) => [n, a, 'd']), ...iN.map((n) => [n, b, 'i'])]);
+      const th = still ? 0.6 : s * 0.35, ph = 0.45 + (still ? 0 : 0.18 * Math.sin(s * 0.21));
+      const rot = ([x, y, z]) => { const x1 = x * Math.cos(th) + z * Math.sin(th), z1 = -x * Math.sin(th) + z * Math.cos(th); return [x1, y * Math.cos(ph) - z1 * Math.sin(ph), y * Math.sin(ph) + z1 * Math.cos(ph)]; };
+      const light = unit([-0.5, -0.7, 0.9]);
+      c.clearRect(0, 0, W, H);
+      // the fixed outer limit
+      c.strokeStyle = col.accent; c.globalAlpha = 0.22; c.lineWidth = 1; c.setLineDash([2, 5]);
+      c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke(); c.setLineDash([]);
+      faces.map((F) => ({ ...F, n: rot(F.n), pts: F.poly.map((P) => rot(P)) })).filter((F) => F.n[2] > 0).sort((A, B) => A.n[2] - B.n[2]).forEach((F) => {
+        const lum = 0.35 + 0.65 * Math.max(0, dot(F.n, light));
+        c.beginPath(); F.pts.forEach(([x, y], i) => { const X = cx + x * zoom * R, Y = cy + y * zoom * R; i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.closePath();
+        c.globalAlpha = 0.18 + 0.62 * lum; c.fillStyle = F.kind === 'd' ? col.accent : col.accent2; c.fill();
+        c.globalAlpha = 0.9; c.strokeStyle = col.bg; c.lineWidth = 1.2; c.lineJoin = 'round'; c.stroke();
+      });
       c.globalAlpha = 1;
-      return n < TOTAL;
+      return !still;
     };
   },
-  // Université: a constellation over twinkling stars
+  // Université: a graph whose modules light up one by one colour, then contract: every module becomes one vertex and the
+  // bundles of edges between two modules (a module sees the rest of the graph all or nothing) merge into one edge, the
+  // quotient graph (here the path P4, a prime graph); then the graph unfolds again
   univ(cv, col) {
-    const rnd = lcg(11), stars = [...Array(140)].map(() => [rnd(), rnd(), rnd() * 1.2 + 0.3, rnd() * 6]), nodes = [...Array(9)].map(() => [0.12 + rnd() * 0.76, 0.15 + rnd() * 0.7]);
+    // four modules: a triangle, two independent vertices, an edge, a path on three vertices; quotient P4
+    const MODS = [
+      { at: [0.17, 0.68], pts: [[0, -1], [-0.87, 0.5], [0.87, 0.5]], edges: [[0, 1], [1, 2], [0, 2]] },
+      { at: [0.39, 0.32], pts: [[-0.75, -0.45], [0.75, 0.45]], edges: [] },
+      { at: [0.61, 0.68], pts: [[-0.6, 0.75], [0.6, -0.75]], edges: [[0, 1]] },
+      { at: [0.83, 0.32], pts: [[-0.95, 0.15], [0, -0.35], [0.95, 0.15]], edges: [[0, 1], [1, 2]] },
+    ];
+    const QUOT = [[0, 1], [1, 2], [2, 3]], hues = [col.accent, col.accent2, col.warn, col.ink];
+    const ramp = (x, a, b) => { const y = Math.min(1, Math.max(0, (x - a) / (b - a))); return y * y * (3 - 2 * y); };
     return (s, still) => {
-      const [c, W, H] = fit(cv);
-      c.clearRect(0, 0, W, H);
-      stars.forEach(([x, y, r, p]) => { c.globalAlpha = still ? 0.55 : 0.35 + 0.35 * Math.sin(s * 1.1 + p); c.fillStyle = col.ink; c.fillRect(x * W, y * H, r, r); });
-      c.globalAlpha = 0.45; c.strokeStyle = col.accent; c.lineWidth = 1; c.beginPath();
-      nodes.forEach((p, i) => { if (i) { c.moveTo(nodes[i - 1][0] * W, nodes[i - 1][1] * H); c.lineTo(p[0] * W, p[1] * H); } });
-      c.moveTo(nodes[2][0] * W, nodes[2][1] * H); c.lineTo(nodes[6][0] * W, nodes[6][1] * H); c.stroke();
+      const [c, W, H] = fit(cv), T = 11, p = still ? 2.6 : s % T, tall = H > W * 1.15;
+      const h = ramp(p, 1.2, 2.4) - ramp(p, 9.4, 10.6), k = ramp(p, 3.4, 5.4) - ramp(p, 7.4, 9.4);
+      const spread = tall ? Math.min(H / 4.6, W / 3.4) * 0.42 : Math.min(W / 4.6, H / 3.4) * 0.42, rv = Math.max(2.4, Math.min(W, H) * 0.028);
+      const centre = ({ at: [x, y] }) => (tall ? [W * (1 - y), H * x] : [W * x, H * y]);
+      const pos = MODS.map((m) => { const [X, Y] = centre(m); return m.pts.map(([dx, dy]) => [X + dx * spread * (1 - k), Y + dy * spread * (1 - k)]); });
+      c.clearRect(0, 0, W, H); c.lineCap = 'round';
+      // the modules, as soft discs that shrink with them
+      MODS.forEach((m, i) => { const [X, Y] = centre(m); c.globalAlpha = 0.14 * h; c.fillStyle = hues[i]; c.beginPath(); c.arc(X, Y, spread * (1 - k) * 1.55 + rv * 2.4 * k + rv, 0, 7); c.fill(); c.globalAlpha = 0.55 * h; c.strokeStyle = hues[i]; c.lineWidth = 1; c.stroke(); });
+      // edges between modules: every vertex of one module to every vertex of the other; they merge into one edge
+      c.strokeStyle = col.ink; c.lineWidth = 0.8 + 1.6 * k; c.globalAlpha = 0.32 + 0.5 * k; c.beginPath();
+      QUOT.forEach(([i, j]) => pos[i].forEach(([x, y]) => pos[j].forEach(([X, Y]) => { c.moveTo(x, y); c.lineTo(X, Y); })));
+      c.stroke();
+      // edges inside a module, which vanish in the quotient
+      MODS.forEach((m, i) => { c.strokeStyle = h > 0.5 ? hues[i] : col.ink; c.globalAlpha = 0.85 * (1 - k); c.lineWidth = 1.4; c.beginPath(); m.edges.forEach(([u, v]) => { c.moveTo(...pos[i][u]); c.lineTo(...pos[i][v]); }); c.stroke(); });
+      // vertices: neutral, then in the colour of their module; in the quotient one larger vertex per module
+      MODS.forEach((m, i) => pos[i].forEach(([x, y]) => {
+        const r = rv * (1 + 1.3 * k);
+        c.globalAlpha = 1; c.fillStyle = col.bg; c.beginPath(); c.arc(x, y, r + 1.5, 0, 7); c.fill();
+        c.fillStyle = col.ink; c.globalAlpha = 1 - h; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+        c.fillStyle = hues[i]; c.globalAlpha = h; c.shadowColor = hues[i]; c.shadowBlur = 8 * k; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.shadowBlur = 0;
+      }));
       c.globalAlpha = 1;
-      nodes.forEach(([x, y], i) => { const lit = i % 3 === 0; c.shadowColor = lit ? col.accent2 : col.accent; c.shadowBlur = 12; c.fillStyle = c.shadowColor; c.beginPath(); c.arc(x * W, y * H, lit ? 3.6 : 2.4, 0, 7); c.fill(); });
-      c.shadowBlur = 0;
       return !still;
     };
   },
@@ -108,7 +171,7 @@ export function bindThreshold(root, { reduced = () => false } = {}) {
   const stops = [];
   root.querySelectorAll('[data-door-art]').forEach((cv) => {
     const door = cv.closest('.v8-door');
-    const col = { bg: token(door, '--w-bg'), ink: token(door, '--w-ink'), accent: token(door, '--w-accent'), accent2: token(door, '--w-accent2') };
+    const col = { bg: token(door, '--w-bg'), ink: token(door, '--w-ink'), accent: token(door, '--w-accent'), accent2: token(door, '--w-accent2'), warn: token(door, '--w-warn') };
     const frame = DRAW[cv.dataset.doorArt](cv, col);
     const still = () => reduced() || !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     // under reduced motion the final state is drawn once and the loop sleeps
