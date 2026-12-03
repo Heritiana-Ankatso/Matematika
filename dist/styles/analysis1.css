@@ -1,0 +1,87 @@
+/* Analyse 1 university lessons: the interactive figures of site/js/analysis1-widgets.js (class .anw), on top of
+   algebra1.css (page, tokens of both themes, the .a1w frame of every figure). Colours only through those tokens. */
+.anw-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: start; }
+.anw-fig { min-width: 0; }
+.anw-plot { width: 100%; height: auto; display: block; background: var(--surface); border: 1px solid var(--line); touch-action: none; }
+.anw-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.anw-ctl { display: flex; flex-direction: column; gap: 8px; }
+.anw-slider, .anw-choice { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; margin: 0; font-size: .95rem; }
+.anw-slider span, .anw-choice span { grid-column: 1 / -1; color: var(--ink-2); font-family: var(--display); font-size: .85rem; font-weight: 600; }
+.anw-slider input[type="range"] { width: 100%; min-height: 32px; accent-color: var(--accent); }
+.anw-slider output { min-width: 5.5ch; text-align: right; font-variant-numeric: tabular-nums; }
+.anw-choice select { grid-column: 1 / -1; width: 100%; min-height: 40px; }
+.anw-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.anw-btns .a1w-btn { min-height: 40px; }
+.anw-out { font-size: .95rem; font-variant-numeric: tabular-nums; }
+.anw-out p { margin: 0 0 6px; }
+.anw-out ul { margin: 0 0 6px; padding-left: 1.2em; }
+
+/* drawing */
+.anw .anw-grid line.anw-grid, .anw-plot .anw-grid { stroke: var(--line); stroke-width: 1; }
+.anw-plot .anw-axis { stroke: var(--line-strong); stroke-width: 1.5; }
+.anw-plot .anw-tick { fill: var(--muted); font: 11px var(--body); }
+.anw-plot .anw-lab { fill: var(--ink); font: 700 13px var(--display); }
+.anw-plot .anw-lab.is-max { fill: var(--neg); }
+.anw-plot .anw-lab.is-min { fill: var(--pos); }
+.anw-plot .anw-curve { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.anw-plot .anw-curve2 { fill: none; stroke: var(--object); stroke-width: 2.5; stroke-dasharray: 7 4; }
+.anw-plot .anw-curve-good { fill: none; stroke: var(--pos); stroke-width: 4.5; stroke-linecap: round; }
+.anw-plot .anw-curve-bad { fill: none; stroke: var(--neg); stroke-width: 4.5; stroke-linecap: round; }
+.anw-plot .anw-band { fill: var(--pos-soft); stroke: var(--pos); stroke-dasharray: 4 3; }
+.anw-plot .anw-strip { fill: var(--accent-soft); opacity: .75; }
+.anw-plot .anw-guide, .anw-plot .anw-mirror { stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.anw-plot .anw-level { stroke: var(--obj2); stroke-width: 2; }
+.anw-plot .anw-drop { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
+.anw-plot .anw-sec { stroke: var(--obj2); stroke-width: 2; }
+.anw-plot .anw-sec-faint { stroke: var(--obj2); stroke-width: 1; opacity: .35; }
+.anw-plot .anw-tan { stroke: var(--pos); stroke-width: 2; }
+.anw-plot .anw-tan2 { stroke: var(--object); stroke-width: 2; stroke-dasharray: 6 3; }
+.anw-plot .anw-err { stroke: var(--neg); stroke-width: 3; }
+.anw-plot .anw-dot { fill: var(--ink); }
+.anw-plot .anw-dot-bad { fill: var(--neg); stroke: var(--surface); stroke-width: 2; }
+.anw-plot .anw-dot-sol { fill: var(--pos); stroke: var(--surface); stroke-width: 2; }
+.anw-plot .anw-dot-s1 { fill: var(--obj2); }
+.anw-plot .anw-dot-s2 { fill: var(--object); }
+.anw-plot .anw-hole { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.anw-plot .anw-crit { stroke: var(--surface); stroke-width: 2; }
+.anw-plot .anw-crit.is-max { fill: var(--neg); }
+.anw-plot .anw-crit.is-min { fill: var(--pos); }
+.anw-plot .anw-crit.is-none { fill: var(--muted); }
+
+/* handles: a large invisible hit area around a visible knob; focus ring for the keyboard */
+.anw-handle { cursor: grab; outline: none; }
+.anw-handle.is-drag { cursor: grabbing; }
+.anw-handle .anw-hit { fill: transparent; }
+.anw-handle .anw-knob { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; }
+.anw-handle.is-eps .anw-knob { fill: var(--pos); }
+.anw-handle.is-delta .anw-knob { fill: var(--k5); }
+.anw-handle.is-level .anw-knob { fill: var(--obj2); }
+.anw-handle:hover .anw-knob, .anw-handle.is-drag .anw-knob { r: 9.5; }
+.anw-handle:focus-visible .anw-hit { fill: none; stroke: var(--accent); stroke-width: 3; }
+
+/* legend swatches */
+.anw-key { display: inline-block; width: 18px; height: 10px; vertical-align: middle; margin-left: 8px; border: 1px solid var(--line-strong); }
+.anw-key.k-band { background: var(--pos-soft); border-color: var(--pos); }
+.anw-key.k-strip { background: var(--accent-soft); }
+.anw-key.k-bad { background: var(--neg); }
+.anw-key.k-s1 { background: var(--obj2); }
+.anw-key.k-s2, .anw-key.k-curve2 { background: var(--object); }
+.anw-key.k-level { background: var(--obj2); }
+.anw-key.k-sol, .anw-key.k-min, .anw-key.k-tan { background: var(--pos); }
+.anw-key.k-max { background: var(--neg); }
+.anw-key.k-none { background: var(--muted); }
+.anw-key.k-curve { background: var(--accent); }
+.anw-key.k-guide { background: var(--line-strong); }
+.anw-key.k-sec { background: var(--obj2); }
+.anw-key.k-tan2 { background: var(--object); }
+
+/* sign line of f' under the extrema figure */
+.anw-signs { display: flex; margin: 4px 1.25% 0; border: 1px solid var(--line); font: 700 .9rem var(--display); text-align: center; }
+.anw-signs-cap { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+.anw-signs span { min-width: 0; overflow: hidden; padding: 2px 0; }
+.anw-signs .is-pos { background: var(--pos-soft); color: var(--pos); }
+.anw-signs .is-neg { background: var(--neg-soft); color: var(--neg); }
+.anw-signs span + span { border-left: 2px solid var(--line-strong); }
+
+@media (max-width: 860px) { .anw-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .anw-handle .anw-knob { transition: none; } }

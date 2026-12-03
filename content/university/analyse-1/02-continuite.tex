@@ -1,0 +1,385 @@
+\chapitre[Chapter 1 (limits); convergent sequences, adjacent sequences, Bolzano-Weierstrass.]{2}{Continuité}{Continuity}
+\resume{Continuité en un point et sur un intervalle, caractérisation par les suites, prolongement par continuité, puis les deux grands théorèmes d'existence : valeurs intermédiaires (démontré par dichotomie) et bornes atteintes sur un segment ; un mot de continuité uniforme.}
+\summary{Continuity at a point and on an interval, sequential characterisation, continuous extension, then the two great existence theorems: intermediate values (proved by bisection) and attained bounds on a closed interval; a word on uniform continuity.}
+\begin{objectifs}
+\item Justifier rigoureusement la continuité d'une fonction donnée par une formule ou par morceaux.
+\item Décider si une fonction se prolonge par continuité en un point, et donner le prolongement.
+\item Prouver une discontinuité à l'aide d'une suite.
+\item Appliquer le théorème des valeurs intermédiaires (existence de solutions, dichotomie) et le théorème des bornes atteintes.
+\end{objectifs}
+\begin{prerequis}
+Chapitre 1 (limites, caractérisation séquentielle). Sur les suites : suites adjacentes, théorème de Bolzano-Weierstrass (toute suite bornée admet une sous-suite convergente).
+\end{prerequis}
+
+\section{Continuité en un point}
+\begin{definition}[Continuité]\label{def-continuite}
+Soit $f:D\to\R$ et $a\in D$. On dit que $f$ est \textbf{continue en $a$} si
+\[\forall\varepsilon>0,\ \exists\delta>0,\ \forall x\in D,\quad \abs{x-a}\le\delta\ \Rightarrow\ \abs{f(x)-f(a)}\le\varepsilon.\]
+Si $a$ est adhérent à $D\setminus\ens a$, cela revient à $\lim_{x\to a}f(x)=f(a)$. On dit que $f$ est \textbf{continue sur $D$} si elle est continue en tout point de $D$ ; l'ensemble de ces fonctions est noté $\Cl0(D)$ ou $\Cl0(D,\R)$.
+\end{definition}
+\begin{intuition}
+Continue en $a$ : une petite erreur sur $x$ autour de $a$ ne produit qu'une petite erreur sur $f(x)$. C'est ce qui rend une mesure utile : si $x$ n'est connu qu'à $\delta$ près, $f(x)$ l'est à $\varepsilon$ près. Une fonction discontinue amplifie certaines erreurs infimes en sauts.
+\end{intuition}
+\begin{definition}[Continuité à gauche, à droite]
+$f$ est \textbf{continue à droite} en $a$ si sa restriction à $D\cap\fo{a}{+\infty}$ est continue en $a$, \textbf{à gauche} avec $D\cap\of{-\infty}{a}$. D'après la proposition \voir{prop-lateral}, $f$ est continue en $a$ si et seulement si elle est continue à gauche et à droite en $a$.
+\end{definition}
+\begin{exemple}[La partie entière]
+$\Ent$ est continue en tout $x\notin\Z$ (elle est constante au voisinage de $x$). En $n\in\Z$, elle est continue à droite ($\Ent(x)=n$ sur $\fo{n}{n+1}$) mais pas à gauche ($\Ent(x)=n-1\to n-1\neq n$).
+\end{exemple}
+\begin{theoreme}[Caractérisation séquentielle de la continuité]\label{thm-seq-cont}
+$f$ est continue en $a\in D$ si et seulement si, pour toute suite $(u_n)$ d'éléments de $D$ qui converge vers $a$, la suite $(f(u_n))$ converge vers $f(a)$.
+\end{theoreme}
+\begin{preuve}
+C'est la preuve du théorème \voir{thm-sequentielle} : ici, les termes $u_n=a$ sont permis, et ils donnent $f(u_n)=f(a)$.
+\end{preuve}
+\begin{methode}[Prouver une discontinuité]
+Exhiber une suite $u_n\to a$ avec $u_n\in D$ telle que $f(u_n)$ ne tende pas vers $f(a)$ ; ou montrer qu'une limite latérale en $a$ n'existe pas ou diffère de $f(a)$.
+\end{methode}
+\begin{proposition}[Opérations]\label{prop-op-cont}
+Si $f$ et $g$ sont continues en $a$, alors $f+g$, $\lambda f$, $fg$ sont continues en $a$, et $f/g$ aussi si $g(a)\neq0$. Si $f$ est continue en $a$ et $g$ continue en $f(a)$, alors $g\circ f$ est continue en $a$.
+\end{proposition}
+\begin{preuve}
+Conséquence du théorème \voir{thm-operations} et du théorème \voir{thm-composition} (cas $g(b)=c$), ou directement de la caractérisation séquentielle : si $u_n\to a$, alors $f(u_n)\to f(a)$, puis $g(f(u_n))\to g(f(a))$.
+\end{preuve}
+\begin{essentiel}[Fonctions usuelles]
+Les polynômes, les fractions rationnelles (sur leur domaine), $\exp$, $\ln$, $\sin$, $\cos$, $\tan$, $x\mapsto x^\alpha$ sur $\oo0{+\infty}$, la racine carrée sur $\fo0{+\infty}$ et la valeur absolue sont continues sur leur domaine. Toute fonction construite à partir d'elles par opérations et composition l'est donc aussi : c'est ainsi qu'on \og justifie rigoureusement \fg{} une continuité.
+\end{essentiel}
+\begin{exemple}[Une justification rédigée]\label{ex-justif}
+$f(x)=\sqrt{x^2-2x+2}+\ln(1+\ee^{x})$ est continue sur $\R$ : $x\mapsto x^2-2x+2=(x-1)^2+1$ est polynomiale, donc continue, à valeurs dans $\fo1{+\infty}$ où la racine carrée est continue ; $x\mapsto1+\ee^x$ est continue à valeurs dans $\oo1{+\infty}$ où $\ln$ est continue ; la somme de deux fonctions continues est continue.
+\end{exemple}
+
+\section{Prolongement par continuité}
+\begin{definition}[Prolongement par continuité]\label{def-prolongement}
+Soit $f:D\to\R$ et $a\notin D$ adhérent à $D$. Si $f$ admet une limite \emph{finie} $\ell$ en $a$, la fonction $\tilde f:D\cup\ens a\to\R$ définie par $\tilde f(x)=f(x)$ pour $x\in D$ et $\tilde f(a)=\ell$ est continue en $a$ : c'est le \textbf{prolongement par continuité} de $f$ en $a$. On dit que $f$ est \textbf{prolongeable par continuité} en $a$.
+\end{definition}
+\begin{exemple}[Trois cas]
+\begin{itemize}
+\item $x\mapsto\frac{\sin x}{x}$ se prolonge en $0$ par la valeur $1$.
+\item $x\mapsto x\ln x$, définie sur $\oo0{+\infty}$, se prolonge en $0$ par la valeur $0$ (croissances comparées).
+\item $x\mapsto\frac1x$ et $x\mapsto\sin\frac1x$ ne se prolongent pas en $0$ : la première tend vers $\pm\infty$ selon le côté, la seconde n'a pas de limite.
+\end{itemize}
+\end{exemple}
+\begin{attention}[Une fonction déjà définie en $a$]
+Si $f$ est définie en $a$, la question n'est plus \og se prolonge-t-elle ? \fg{} mais \og est-elle continue ? \fg. Par exemple $f(x)=\cos\frac1x$ pour $x\neq0$ et $f(0)=0$ n'est pas continue en $0$, et aucune autre valeur de $f(0)$ ne la rendrait continue : $\cos\frac1x$ n'a pas de limite en $0$.
+\end{attention}
+
+\section{Le théorème des valeurs intermédiaires}
+\begin{theoreme}[Valeurs intermédiaires]\label{thm-tvi}
+Soit $f$ continue sur un intervalle $\ff ab$. Tout réel $y$ compris entre $f(a)$ et $f(b)$ possède au moins un antécédent $c\in\ff ab$ : $f(c)=y$.
+\end{theoreme}
+\begin{preuve}[Démonstration par dichotomie]
+Quitte à remplacer $f$ par $\pm(f-y)$, on peut supposer $y=0$, $f(a)\le0\le f(b)$. On construit deux suites : $a_0=a$, $b_0=b$, puis, $m_n=\frac{a_n+b_n}{2}$ étant le milieu, $(a_{n+1},b_{n+1})=(m_n,b_n)$ si $f(m_n)\le0$ et $(a_{n+1},b_{n+1})=(a_n,m_n)$ sinon. Par récurrence, $f(a_n)\le0\le f(b_n)$, $(a_n)$ est croissante, $(b_n)$ est décroissante et $b_n-a_n=\frac{b-a}{2^n}\to0$ : les suites sont adjacentes, donc convergent vers une même limite $c\in\ff ab$. Par continuité de $f$ en $c$, $f(a_n)\to f(c)$ et $f(b_n)\to f(c)$ ; en passant à la limite dans $f(a_n)\le0\le f(b_n)$, on obtient $f(c)\le0\le f(c)$, donc $f(c)=0$.
+\end{preuve}
+\widget{ivt}
+\begin{remarque}[Une preuve qui calcule]
+La démonstration est un algorithme : après $n$ étapes, $a_n$ approche une solution à $\frac{b-a}{2^n}$ près. Pour gagner une décimale il faut un peu plus de trois étapes ($2^{10}\approx10^3$).
+\end{remarque}
+\begin{corollaire}[Image d'un intervalle]\label{cor-image-intervalle}
+L'image d'un intervalle par une fonction continue est un intervalle.
+\end{corollaire}
+\begin{preuve}
+Les intervalles de $\R$ sont exactement les parties $J$ telles que, si $y_1<y<y_2$ avec $y_1,y_2\in J$, alors $y\in J$. Si $y_1=f(x_1)$ et $y_2=f(x_2)$ avec $x_1,x_2\in I$, le théorème \voir{thm-tvi} appliqué sur le segment d'extrémités $x_1$ et $x_2$ (inclus dans $I$) donne un antécédent de $y$.
+\end{preuve}
+\begin{methode}[Montrer qu'une équation a une solution]
+Pour résoudre $g(x)=0$ sur $I$ : vérifier que $g$ est continue sur $I$, trouver $a<b$ dans $I$ avec $g(a)$ et $g(b)$ de signes contraires (au besoin à l'aide de limites aux bornes), conclure par le théorème \voir{thm-tvi}. Si en plus $g$ est strictement monotone, la solution est unique.
+\end{methode}
+\begin{exemple}[Polynôme de degré impair]\label{ex-impair}
+Tout polynôme $P$ de degré impair à coefficient dominant $a_d>0$ a une racine réelle : $P(x)\to-\infty$ en $-\infty$ et $+\infty$ en $+\infty$, donc il existe $a<b$ avec $P(a)<0<P(b)$ ; $P$ est continu.
+\end{exemple}
+\begin{attention}[La continuité est indispensable]
+$\Ent$ prend les valeurs $0$ et $1$ sur $\ff01$ mais jamais $\frac12$. Et le théorème ne dit rien de l'unicité : $\sin$ s'annule trois fois sur $\ff{-\pi}{\pi}$.
+\end{attention}
+
+\section{Fonctions continues sur un segment}
+\begin{theoreme}[Bornes atteintes]\label{thm-bornes}
+Une fonction continue sur un \textbf{segment} $\ff ab$ y est bornée et atteint ses bornes : il existe $c,d\in\ff ab$ tels que $f(c)\le f(x)\le f(d)$ pour tout $x\in\ff ab$.
+\end{theoreme}
+\begin{preuve}
+\emph{$f$ est majorée.} Sinon, pour tout $n$ il existe $x_n\in\ff ab$ avec $f(x_n)\ge n$. La suite $(x_n)$ est bornée : par Bolzano-Weierstrass, une sous-suite $(x_{\varphi(n)})$ converge vers $c\in\ff ab$ (les inégalités larges passent à la limite). Par continuité, $f(x_{\varphi(n)})\to f(c)$, ce qui contredit $f(x_{\varphi(n)})\ge\varphi(n)\ge n$.
+
+\emph{Le maximum est atteint.} Soit $M=\sup_{\ff ab}f$. Pour tout $n\ge1$, il existe $x_n$ avec $M-\frac1n<f(x_n)\le M$. Une sous-suite converge vers $d\in\ff ab$, et par continuité $f(d)=\lim f(x_{\varphi(n)})=M$. Le minimum s'obtient avec $-f$.
+\end{preuve}
+\begin{corollaire}[Image d'un segment]\label{cor-segment}
+L'image d'un segment par une fonction continue est un segment : $f(\ff ab)=\ff mM$ avec $m=\min f$ et $M=\max f$.
+\end{corollaire}
+\begin{attention}[Segment, pas intervalle]
+Sur $\oo01$, $x\mapsto\frac1x$ est continue et non majorée ; $x\mapsto x$ est bornée mais n'atteint ni $0$ ni $1$. Sur $\fo0{+\infty}$, $x\mapsto\frac{x}{1+x}$ est bornée et n'atteint pas sa borne supérieure $1$.
+\end{attention}
+
+\section{Pour aller plus loin : continuité uniforme}
+\begin{definition}[Continuité uniforme, fonctions lipschitziennes]
+$f:D\to\R$ est \textbf{uniformément continue} si $\forall\varepsilon>0,\ \exists\delta>0,\ \forall x,y\in D,\ \abs{x-y}\le\delta\Rightarrow\abs{f(x)-f(y)}\le\varepsilon$ : le même $\delta$ convient en tout point. Elle est \textbf{$k$-lipschitzienne} si $\abs{f(x)-f(y)}\le k\abs{x-y}$ pour tous $x,y\in D$.
+\end{definition}
+\begin{proposition}
+Une fonction lipschitzienne est uniformément continue, et une fonction uniformément continue est continue. Le théorème de \nom{Heine} (admis) affirme qu'une fonction continue sur un segment y est uniformément continue.
+\end{proposition}
+\begin{preuve}[Démonstration des deux implications]
+Si $f$ est $k$-lipschitzienne avec $k>0$, $\delta=\varepsilon/k$ convient pour tous $x,y$. Si $f$ est uniformément continue, on fixe $y=a$ dans la définition : c'est la continuité en $a$.
+\end{preuve}
+\begin{exemple}[$x\mapsto x^2$ sur $\R$]
+Elle est continue mais pas uniformément continue : avec $x_n=n+\frac1n$ et $y_n=n$, $\abs{x_n-y_n}\to0$ mais $x_n^2-y_n^2=2+\frac1{n^2}\ge2$. Aucun $\delta$ ne convient pour $\varepsilon=1$.
+\end{exemple}
+
+\begin{erreurs}
+\item Dire \og $f$ est continue car elle est définie en $a$ \fg.
+\item Oublier de vérifier que l'argument d'une racine ou d'un logarithme reste dans le domaine de continuité de cette fonction.
+\item Appliquer le théorème des valeurs intermédiaires à une fonction non continue, ou sur une réunion d'intervalles.
+\item Confondre existence et unicité : le théorème \voir{thm-tvi} donne au moins une solution ; l'unicité demande la stricte monotonie.
+\item Appliquer le théorème des bornes atteintes sur un intervalle qui n'est pas un segment.
+\end{erreurs}
+
+\exercices
+
+\banque{analysis1-bank-c2}
+
+\begin{qcm}[Continuité et grands théorèmes]
+\begin{question}
+Soit $f(x)=\frac{x^2-4}{x-2}$ pour $x\neq2$. Que peut-on dire ?
+\bonchoix{$f$ se prolonge par continuité en $2$ par la valeur $4$.}{$f(x)=x+2\to4$.}
+\choix{$f$ ne se prolonge pas en $2$ car elle n'y est pas définie.}{Une fonction non définie en $a$ peut se prolonger : c'est même la situation du prolongement.}
+\choix{$f$ se prolonge par continuité en $2$ par la valeur $0$.}{$0$ est la valeur du numérateur, pas la limite du quotient.}
+\begin{explication}
+Pour $x\neq2$, $f(x)=x+2$, qui tend vers $4$ en $2$. On pose $\tilde f(2)=4$ : $\tilde f(x)=x+2$ sur $\R$, continue.
+\end{explication}
+\end{question}
+\begin{question}[plusieurs]
+Quelles fonctions sont continues sur $\R$ ?
+\bonchoix{$x\mapsto\abs{\sin x}$}{Composée de fonctions continues.}
+\choix{$x\mapsto\Ent(x)$}{Discontinue en chaque entier (à gauche).}
+\bonchoix{$x\mapsto x^2\sin(1/x)$, prolongée par $0$ en $0$}{Elle est continue en $0$ car $\abs{x^2\sin(1/x)}\le x^2$, et ailleurs par opérations.}
+\choix{$x\mapsto\cos(1/x)$ prolongée par $1$ en $0$}{$\cos(1/x)$ n'a pas de limite en $0$.}
+\begin{explication}
+$\abs{\sin}$ est une composée de fonctions continues. $x^2\sin(1/x)$ tend vers $0$ (borné fois petit), donc le prolongement par $0$ est continu. $\Ent$ saute en chaque entier, et $\cos(1/x)$ oscille sans limite en $0$.
+\end{explication}
+\end{question}
+\begin{question}
+$f$ est continue sur $\ff01$ avec $f(0)=2$ et $f(1)=-1$. Que peut-on affirmer ?
+\choix{$f$ s'annule exactement une fois sur $\ff01$.}{Rien n'empêche $f$ d'osciller et de s'annuler plusieurs fois.}
+\bonchoix{$f$ s'annule au moins une fois sur $\oo01$.}{Valeurs intermédiaires ; $0$ n'est pas atteint en $0$ ni en $1$.}
+\choix{$f$ est décroissante.}{Le signe de $f(1)-f(0)$ ne dit rien des variations entre $0$ et $1$.}
+\begin{explication}
+$0$ est compris entre $f(1)=-1$ et $f(0)=2$, donc a un antécédent $c\in\ff01$, et $c\neq0,1$ puisque $f(0),f(1)\neq0$. L'unicité demanderait la stricte monotonie.
+\end{explication}
+\end{question}
+\begin{question}[plusieurs]
+Quelles affirmations sont vraies pour toute fonction $f$ continue sur l'intervalle indiqué ?
+\bonchoix{Sur $\ff{-1}{3}$, $f$ est bornée et atteint son maximum.}{Théorème des bornes atteintes : $\ff{-1}3$ est un segment.}
+\choix{Sur $\oo01$, $f$ est bornée.}{$x\mapsto\frac1x$ est un contre-exemple.}
+\bonchoix{Sur $\R$, l'image $f(\R)$ est un intervalle.}{Image d'un intervalle par une fonction continue (corollaire \voir{cor-image-intervalle}).}
+\choix{Sur $\oo01$, $f(\oo01)$ est un intervalle ouvert.}{$\sin(\oo{0}{2\pi})=\ff{-1}{1}$ montre qu'il peut être fermé.}
+\begin{explication}
+L'image d'un intervalle est un intervalle, de nature quelconque ; l'image d'un segment est un segment. Ce sont les deux seuls énoncés généraux.
+\end{explication}
+\end{question}
+\begin{question}
+Pour quelle valeur de $a$ la fonction $f(x)=\begin{cases}ax+1 & x<2\\ x^2-a & x\ge2\end{cases}$ est-elle continue sur $\R$ ?
+\choix{$a=-1$}{À gauche on obtiendrait $-1$, à droite $5$ : les formules ne se raccordent pas.}
+\bonchoix{$a=1$}{$2a+1=4-a$ donne $3a=3$ ; les deux formules valent alors $3$ en $2$.}
+\choix{$a=3$}{À gauche $7$, à droite $1$.}
+\choix{toute valeur de $a$}{Il faut raccorder les deux formules en $2$.}
+\begin{explication}
+Chaque morceau est continu ; en $2$, la limite à gauche vaut $2a+1$ et la valeur (et limite à droite) $4-a$. Continuité en $2$ si et seulement si $2a+1=4-a$, soit $a=1$.
+\end{explication}
+\end{question}
+\begin{question}
+Combien d'étapes de dichotomie, partant de $\ff01$, garantissent une solution à $10^{-3}$ près ?
+\choix{$3$}{Après $3$ étapes, la précision est seulement $\frac18$.}
+\bonchoix{$10$}{$2^{-10}=\frac1{1024}<10^{-3}$, alors que $2^{-9}=\frac1{512}>10^{-3}$.}
+\choix{$1000$}{La précision est divisée par $2$ à chaque étape, pas diminuée de $10^{-3}$.}
+\begin{explication}
+Après $n$ étapes, l'intervalle a une longueur $2^{-n}$. Il faut $2^{-n}\le10^{-3}$, soit $2^n\ge1000$, donc $n\ge10$.
+\end{explication}
+\end{question}
+\end{qcm}
+
+\rubrique{A}
+\begin{exo}[S][Justifier une continuité]
+Justifier rigoureusement la continuité des fonctions suivantes sur l'ensemble indiqué :
+\[f_1:x\mapsto\sqrt{x^2-2x+2}\ \text{ sur }\R,\qquad f_2:x\mapsto\ln(1+x^2)+\ee^{-x}\cos x\ \text{ sur }\R,\]
+\[f_3:x\mapsto\frac{\abs{x-1}}{x^2+x-6}\ \text{ sur }\oo{-3}{2}.\]
+\begin{corrige}
+\begin{itemize}
+\item $x^2-2x+2=(x-1)^2+1\ge1$ : la fonction polynomiale $x\mapsto x^2-2x+2$ est continue sur $\R$ à valeurs dans $\fo1{+\infty}$, où $\sqrt{\cdot}$ est continue. Par composition, $f_1$ est continue sur $\R$.
+\item $x\mapsto1+x^2$ est continue à valeurs dans $\fo1{+\infty}$, où $\ln$ est continue ; $x\mapsto\ee^{-x}$ et $\cos$ sont continues ; produits, sommes et composées de fonctions continues sont continues.
+\item $x^2+x-6=(x+3)(x-2)$ ne s'annule pas sur $\oo{-3}2$. Le numérateur est la composée de $x\mapsto x-1$ et de la valeur absolue, continues ; le quotient de deux fonctions continues, à dénominateur non nul, est continu.
+\end{itemize}
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Prolongeable ou non]\label{exo-prolong}
+Soit $f(x)=\frac{1}{x-2}-\frac{4}{x^2-4}$ sur $\R\setminus\ens{-2,2}$.
+\begin{enumerate}
+\item Justifier la continuité de $f$ sur son domaine.
+\item $f$ est-elle prolongeable par continuité en $2$ ? en $-2$ ?
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item Fraction rationnelle sur son domaine : continue.
+\item Réduisons au même dénominateur : $f(x)=\frac{(x+2)-4}{(x-2)(x+2)}=\frac{x-2}{(x-2)(x+2)}=\frac1{x+2}$ pour $x\neq\pm2$. En $2$ : $f(x)\to\frac14$, donc $f$ se prolonge par $\tilde f(2)=\frac14$. En $-2$ : $\frac1{x+2}$ tend vers $+\infty$ à droite et $-\infty$ à gauche ; pas de limite finie, pas de prolongement.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Prolongements en $0$]
+Les fonctions suivantes sont-elles prolongeables par continuité en $0$ ? Si oui, préciser le prolongement.
+\[f_1(x)=\frac{1-\cos x}{x},\qquad f_2(x)=\frac{\sin x}{\sqrt{\abs x}},\qquad f_3(x)=\frac{\ln(1+x)}{x^2},\qquad f_4(x)=\frac{\ee^{x}-1}{\sqrt x}\ (x>0).\]
+\begin{corrige}
+\begin{itemize}
+\item $f_1(x)=x\cdot\frac{1-\cos x}{x^2}\to0\cdot\frac12=0$ : prolongement par $0$.
+\item $f_2(x)=\frac{\sin x}{x}\cdot\frac{x}{\sqrt{\abs x}}$ et $\abs{\frac x{\sqrt{\abs x}}}=\sqrt{\abs x}\to0$ : prolongement par $0$.
+\item $f_3(x)=\frac{\ln(1+x)}{x}\cdot\frac1x$ : le premier facteur tend vers $1$, le second vers $\pm\infty$ selon le côté. Pas de prolongement.
+\item $f_4(x)=\frac{\ee^x-1}{x}\cdot\sqrt x\to1\cdot0=0$ : prolongement par $0$ en $0$ (à droite, seul côté où $f_4$ est définie).
+\end{itemize}
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Raccorder deux formules]
+Soient $a,b$ réels et $f:\R\to\R$ définie par $f(x)=ax+2$ si $x<1$, $f(1)=b$, $f(x)=x^2-a$ si $x>1$.
+\begin{enumerate}
+\item Déterminer $(a,b)$ pour que $f$ soit continue sur $\R$.
+\item Tracer l'allure du graphe pour ces valeurs.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item Sur $\oo{-\infty}1$ et $\oo1{+\infty}$, $f$ est polynomiale donc continue. En $1$ : limite à gauche $a+2$, limite à droite $1-a$, valeur $b$. Continuité en $1$ si et seulement si $a+2=1-a=b$, soit $a=-\frac12$ et $b=\frac32$.
+\item Pour $x<1$, demi-droite $y=-\frac x2+2$ arrivant au point $(1,\frac32)$ ; pour $x>1$, branche de parabole $y=x^2+\frac12$ partant de ce point. Le graphe est continu, avec un point anguleux en $1$ (pentes $-\frac12$ et $2$).
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Dichotomie à la main]
+Soit $g(x)=x^3+x-1$.
+\begin{enumerate}
+\item Montrer que $g$ s'annule exactement une fois sur $\R$, en un point $\alpha\in\oo01$.
+\item Par trois étapes de dichotomie, trouver un intervalle de longueur $\frac18$ contenant $\alpha$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item $g$ est continue et strictement croissante sur $\R$ (somme de deux fonctions strictement croissantes). $g(0)=-1<0<1=g(1)$ : le théorème \voir{thm-tvi} donne $\alpha\in\oo01$, unique par stricte monotonie.
+\item $g(\frac12)=\frac18+\frac12-1=-\frac38<0$ : $\alpha\in\oo{\frac12}1$. $g(\frac34)=\frac{27}{64}+\frac34-1=\frac{11}{64}>0$ : $\alpha\in\oo{\frac12}{\frac34}$. $g(\frac58)=\frac{125}{512}+\frac58-1=-\frac{67}{512}<0$ : $\alpha\in\oo{\frac58}{\frac34}$, intervalle de longueur $\frac18$. (En fait $\alpha\approx0{,}682$.)
+\end{enumerate}
+\end{corrige}
+\end{exo}
+
+\rubrique{B}
+\begin{exo}[S][Une discontinuité par les suites]
+Soit $f(x)=\cos\big(\frac\pi x\big)$ pour $x\neq0$, et $f(0)=c$ où $c$ est un réel fixé.
+\begin{enumerate}
+\item Calculer $f\big(\frac1{2n}\big)$ et $f\big(\frac1{2n+1}\big)$ pour $n\ge1$.
+\item En déduire que $f$ n'est continue en $0$ pour aucune valeur de $c$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item $f(\frac1{2n})=\cos(2n\pi)=1$ et $f(\frac1{2n+1})=\cos((2n+1)\pi)=-1$.
+\item Si $f$ était continue en $0$, les deux suites images tendraient vers $f(0)=c$ (théorème \voir{thm-seq-cont}), donc $c=1$ et $c=-1$ : impossible.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Point fixe]\label{exo-point-fixe}
+Soit $f:\ff01\to\ff01$ continue. Montrer qu'il existe $c\in\ff01$ tel que $f(c)=c$. Donner un contre-exemple si $\ff01$ est remplacé par $\fo01$.
+\begin{indication}
+Appliquer le théorème des valeurs intermédiaires à $g(x)=f(x)-x$.
+\end{indication}
+\begin{corrige}
+$g(x)=f(x)-x$ est continue sur $\ff01$, $g(0)=f(0)\ge0$ et $g(1)=f(1)-1\le0$. Par le théorème \voir{thm-tvi}, $g$ s'annule en un $c\in\ff01$ : $f(c)=c$. Sur $\fo01$, $f(x)=\frac{1+x}{2}$ envoie $\fo01$ dans $\fo{\frac12}1\subset\fo01$, est continue, et $f(x)=x$ n'a que la solution $x=1\notin\fo01$.
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Une fonction continue à valeurs entières]
+Soit $I$ un intervalle et $f:I\to\R$ continue telle que $f(x)\in\Z$ pour tout $x$. Montrer que $f$ est constante. Même question si $f(x)\in\Q$ pour tout $x$.
+\begin{corrige}
+Supposons $f(a)\neq f(b)$ avec $a,b\in I$. Entre deux réels distincts il existe un irrationnel $y$ ; il est compris entre $f(a)$ et $f(b)$, donc (théorème \voir{thm-tvi} sur le segment d'extrémités $a$ et $b$, inclus dans $I$) $y=f(c)$ pour un $c\in I$. Or $f(c)\in\Q$ : contradiction. Le même argument vaut pour $\Z\subset\Q$.
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Maximum sur $\R$ tout entier]
+Soit $f:\R\to\R$ continue, telle que $\lim_{-\infty}f=\lim_{+\infty}f=0$ et $f(0)=1$. Montrer que $f$ admet un maximum sur $\R$.
+\begin{indication}
+Trouver $A>0$ tel que $f(x)\le\frac12$ pour $\abs x\ge A$, puis travailler sur le segment $\ff{-A}{A}$.
+\end{indication}
+\begin{corrige}
+Avec $\varepsilon=\frac12$ dans les deux limites, il existe $A>0$ tel que $f(x)\le\frac12$ pour $\abs x\ge A$. Sur le segment $\ff{-A}A$, $f$ est continue donc atteint un maximum $M=f(d)$ (théorème \voir{thm-bornes}), et $M\ge f(0)=1$. Pour $\abs x\ge A$, $f(x)\le\frac12<M$ ; pour $\abs x\le A$, $f(x)\le M$. Donc $M=f(d)$ est le maximum de $f$ sur $\R$.
+\end{corrige}
+\end{exo}
+
+\rubrique{C}
+\begin{exo}[S][Vrai ou faux]
+Justifier chaque réponse par une preuve ou un contre-exemple.
+\begin{enumerate}
+\item Une fonction continue sur $\oo01$ est bornée.
+\item Si $\abs f$ est continue sur $\R$, alors $f$ est continue sur $\R$.
+\item Si $f$ et $g$ sont discontinues en $a$, alors $f+g$ est discontinue en $a$.
+\item Si $f$ est continue sur $\ff ab$, alors $f(\ff ab)$ est un segment.
+\item L'image d'un intervalle ouvert par une fonction continue est un intervalle ouvert.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item \textbf{Faux} : $x\mapsto\frac1x$.
+\item \textbf{Faux} : $f=1$ sur $\fo0{+\infty}$ et $f=-1$ sur $\oo{-\infty}0$ ; $\abs f=1$ est continue, $f$ ne l'est pas en $0$.
+\item \textbf{Faux} : $f=\Ent$ et $g=-\Ent$ sont discontinues en $0$, $f+g=0$ est continue.
+\item \textbf{Vrai} : corollaire \voir{cor-segment}.
+\item \textbf{Faux} : $\sin(\oo0{2\pi})=\ff{-1}1$ ; une fonction constante envoie $\oo01$ sur un point.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Continuité uniforme]
+\begin{enumerate}
+\item Montrer que pour $x,y\ge0$, $\abs{\sqrt x-\sqrt y}\le\sqrt{\abs{x-y}}$. En déduire que la racine carrée est uniformément continue sur $\fo0{+\infty}$.
+\item Est-elle lipschitzienne sur $\fo0{+\infty}$ ? sur $\fo1{+\infty}$ ?
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item Supposons $x\ge y$. Alors $\sqrt x-\sqrt y\ge0$ et $(\sqrt x-\sqrt y)^2=x+y-2\sqrt{xy}\le x+y-2y=x-y$ car $\sqrt{xy}\ge y$. Pour $\varepsilon>0$, $\delta=\varepsilon^2$ convient : $\abs{x-y}\le\delta\Rightarrow\abs{\sqrt x-\sqrt y}\le\varepsilon$.
+\item Sur $\fo0{+\infty}$ non : $\frac{\sqrt x-\sqrt0}{x-0}=\frac1{\sqrt x}$ n'est pas borné quand $x\to0^+$. Sur $\fo1{+\infty}$ oui : $\abs{\sqrt x-\sqrt y}=\frac{\abs{x-y}}{\sqrt x+\sqrt y}\le\frac12\abs{x-y}$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+
+\rubrique{D}
+\begin{exo}[A][Un escalier adouci]\label{exo-escalier}
+Soit $g:\R\to\R$, $g(x)=\Ent(x)+\big(x-\Ent(x)\big)^2$.
+\begin{enumerate}
+\item Montrer que $g(x+1)=g(x)+1$ pour tout réel $x$.
+\item Donner une expression de $g$ sur $\fo{n}{n+1}$ pour $n\in\Z$, et montrer que $g$ est continue sur $\R$.
+\item Montrer que $g$ est strictement croissante sur $\R$.
+\item Montrer que $g$ est une bijection de $\R$ sur $\R$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item $\Ent(x+1)=\Ent(x)+1$, donc $x+1-\Ent(x+1)=x-\Ent(x)$ et $g(x+1)=\Ent(x)+1+(x-\Ent(x))^2=g(x)+1$.
+\item Sur $\fo n{n+1}$, $g(x)=n+(x-n)^2$ : polynôme, continu sur $\oo n{n+1}$ et à droite en $n$. À gauche de $n$ (sur $\fo{n-1}n$), $g(x)=n-1+(x-n+1)^2\to n-1+1=n=g(n)$ : $g$ est continue à gauche en $n$. Donc $g$ est continue en tout point.
+\item Sur chaque $\ff{n}{n+1}$ (avec la valeur $g(n+1)=n+1$, qui prolonge $n+(x-n)^2$ par continuité), $g$ est strictement croissante de $n$ à $n+1$. Si $x<y$ : soit ils sont dans un même $\fo n{n+1}$ et $g(x)<g(y)$, soit $x<m\le y$ pour un entier $m$ et $g(x)<m\le g(y)$.
+\item Injectivité : stricte monotonie. Surjectivité : $g$ est continue sur $\R$, et $g(n)=n$, donc $g(\R)$ est un intervalle (corollaire \voir{cor-image-intervalle}) contenant tous les entiers : c'est $\R$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[D][La corde universelle]
+Soit $f:\ff01\to\R$ continue avec $f(0)=f(1)$.
+\begin{enumerate}
+\item Montrer qu'il existe $c\in\ff0{\frac12}$ tel que $f\big(c+\frac12\big)=f(c)$.
+\item Plus généralement, pour $n\ge2$, montrer qu'il existe $c\in\ff0{1-\frac1n}$ tel que $f\big(c+\frac1n\big)=f(c)$.
+\end{enumerate}
+\begin{indication}
+Poser $g(x)=f(x+\frac1n)-f(x)$ et calculer $g(0)+g(\frac1n)+\dots+g(\frac{n-1}{n})$.
+\end{indication}
+\begin{corrige}
+Le cas 1 est le cas $n=2$ du cas 2. Soit $g(x)=f(x+\frac1n)-f(x)$, continue sur $\ff0{1-\frac1n}$. La somme $\sum_{k=0}^{n-1}g(\frac kn)$ est télescopique et vaut $f(1)-f(0)=0$. Si un terme est nul, c'est fini. Sinon, des termes de somme nulle ne peuvent être tous de même signe : il existe $i,j$ avec $g(\frac in)<0<g(\frac jn)$, et le théorème \voir{thm-tvi} appliqué à $g$ entre $\frac in$ et $\frac jn$ donne un zéro $c$ de $g$.
+\end{corrige}
+\end{exo}
+\begin{exo}[D][Une équation fonctionnelle]
+Soit $f:\R\to\R$ continue telle que $f(x)=f(x^2)$ pour tout réel $x$.
+\begin{enumerate}
+\item Soit $x\in\oo01$. Montrer que $f(x)=f\big(x^{2^n}\big)$ pour tout $n$, et en déduire $f(x)=f(0)$.
+\item Soit $x>1$. Montrer que $f(x)=f\big(x^{1/2^n}\big)$ et en déduire $f(x)=f(1)$.
+\item Montrer que $f$ est constante sur $\R$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item Par récurrence, $f(x)=f(x^2)=f((x^2)^2)=\dots=f(x^{2^n})$. Pour $x\in\oo01$, $x^{2^n}\to0$, donc par continuité en $0$, $f(x)=\lim f(x^{2^n})=f(0)$.
+\item Appliquée à $y=x^{1/2^{n+1}}$, la relation donne $f(x^{1/2^{n+1}})=f(x^{1/2^n})$, d'où $f(x)=f(x^{1/2^n})$ par récurrence. Comme $x^{1/2^n}=\ee^{\ln x/2^n}\to1$, la continuité en $1$ donne $f(x)=f(1)$.
+\item Par continuité en $1$, $f(1)=\lim_{x\to1^-}f(x)=f(0)$. Donc $f=f(0)$ sur $\fo0{+\infty}$ (cas $x=0$ et $x=1$ compris). Enfin pour $x<0$, $f(x)=f(x^2)=f(0)$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+
+\begin{bilan}
+\item Je justifie la continuité d'une fonction en citant opérations et compositions, domaine compris.
+\item Je décide si une fonction est prolongeable par continuité et je donne le prolongement.
+\item Je prouve une discontinuité avec une suite ou avec les limites latérales.
+\item J'énonce et démontre le théorème des valeurs intermédiaires par dichotomie.
+\item J'applique le théorème des bornes atteintes en vérifiant qu'on travaille sur un segment.
+\end{bilan}

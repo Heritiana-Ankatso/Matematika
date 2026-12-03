@@ -1,0 +1,396 @@
+\chapitre[Chapters 1 to 4.]{5}{Extrema et accroissements finis}{Extrema and the mean value theorem}
+\resume{Points critiques et extrema, théorème de Rolle, égalité et inégalité des accroissements finis, et leurs conséquences : signe de la dérivée et variations, inégalités classiques, limite de la dérivée, majoration d'erreurs ; pour finir, la formule de Taylor-Lagrange.}
+\summary{Critical points and extrema, Rolle's theorem, the mean value theorem and inequality, and their consequences: sign of the derivative and monotonicity, classical inequalities, limit of the derivative, error bounds; finally, Taylor's formula with Lagrange remainder.}
+\begin{objectifs}
+\item Trouver les extrema locaux et globaux d'une fonction, y compris aux bornes et aux points de non-dérivabilité.
+\item Énoncer avec leurs hypothèses le théorème de Rolle et celui des accroissements finis, et les démontrer.
+\item Démontrer une inégalité, majorer une erreur d'approximation, étudier une suite récurrente à l'aide des accroissements finis.
+\item Utiliser la formule de Taylor-Lagrange pour approcher une valeur avec une précision garantie.
+\end{objectifs}
+\begin{prerequis}
+Chapitres 1 à 4, en particulier le théorème des bornes atteintes (chapitre 2) et les dérivées successives (chapitre 4).
+\end{prerequis}
+
+\section{Extrema}
+\begin{definition}[Extremum local, global]
+Soit $f:I\to\R$ et $a\in I$. $f$ admet en $a$ un \textbf{maximum global} si $f(x)\le f(a)$ pour tout $x\in I$, un \textbf{maximum local} s'il existe $\delta>0$ tel que $f(x)\le f(a)$ pour tout $x\in I\cap\ff{a-\delta}{a+\delta}$. Minimum de même ; un \textbf{extremum} est un maximum ou un minimum.
+\end{definition}
+\begin{theoreme}[Condition nécessaire d'extremum]\label{thm-cn-extremum}
+Si $f$ admet un extremum local en un point $a$ \textbf{intérieur} à $I$ et si $f$ est dérivable en $a$, alors $f'(a)=0$.
+\end{theoreme}
+\begin{preuve}
+Supposons un maximum local en $a$. Pour $x>a$ proche de $a$, $\frac{f(x)-f(a)}{x-a}\le0$ ; à la limite, $f'(a)=f'_d(a)\le0$. Pour $x<a$ proche de $a$, le quotient est $\ge0$, donc $f'(a)=f'_g(a)\ge0$. Ainsi $f'(a)=0$. Le cas d'un minimum s'en déduit avec $-f$.
+\end{preuve}
+\begin{definition}[Point critique]
+Un point $a$ où $f$ est dérivable avec $f'(a)=0$ est un \textbf{point critique} de $f$.
+\end{definition}
+\begin{attention}[Trois pièges]
+\begin{itemize}
+\item \textbf{La condition n'est pas suffisante} : $x\mapsto x^3$ a un point critique en $0$ sans extremum.
+\item \textbf{Aux bornes}, la dérivée n'a pas à s'annuler : $x\mapsto x$ sur $\ff01$ a son maximum en $1$, où la dérivée vaut $1$.
+\item \textbf{Aux points de non-dérivabilité}, il peut y avoir un extremum sans point critique : $x\mapsto\abs x$ en $0$.
+\end{itemize}
+\end{attention}
+\begin{methode}[Extrema globaux sur un segment]
+Si $f$ est continue sur $\ff ab$, elle y atteint ses bornes (théorème \voir{thm-bornes}). Les candidats sont : les points critiques intérieurs, les points intérieurs où $f$ n'est pas dérivable, et les bornes $a$ et $b$. On calcule $f$ en chacun et l'on compare.
+\end{methode}
+\begin{exemple}[Sur un segment]
+$f(x)=x^3-3x$ sur $\ff{-2}{3}$ : $f'(x)=3(x-1)(x+1)$, points critiques $\pm1$. On compare $f(-2)=-2$, $f(-1)=2$, $f(1)=-2$, $f(3)=18$ : maximum global $18$ en $3$, minimum global $-2$ atteint en $-2$ et en $1$ ; en $-1$, un maximum local qui n'est pas global.
+\end{exemple}
+\widget{extrema}
+
+\section{Le théorème de Rolle}
+\begin{theoreme}[Rolle]\label{thm-rolle}
+Soit $f$ \textbf{continue sur $\ff ab$}, \textbf{dérivable sur $\oo ab$}, avec $f(a)=f(b)$. Il existe $c\in\oo ab$ tel que $f'(c)=0$.
+\end{theoreme}
+\begin{preuve}
+Par le théorème \voir{thm-bornes}, $f$ atteint sur $\ff ab$ un minimum $m$ et un maximum $M$. Si $m=M$, $f$ est constante et tout $c\in\oo ab$ convient. Sinon, l'un des deux, disons $M$, est différent de $f(a)=f(b)$ ; il est atteint en un $c$ qui n'est ni $a$ ni $b$, donc intérieur. $f$ est dérivable en $c$ et y a un maximum : $f'(c)=0$ par le théorème \voir{thm-cn-extremum}.
+\end{preuve}
+\begin{attention}[Chaque hypothèse compte]
+\begin{itemize}
+\item $\abs x$ sur $\ff{-1}1$ : continue, $f(-1)=f(1)$, mais non dérivable en $0$, et $f'=\pm1$ ne s'annule jamais.
+\item $f(x)=x$ sur $\fo01$ et $f(1)=0$ : dérivable sur $\oo01$, $f(0)=f(1)$, mais discontinue en $1$.
+\item $\tan$ sur $\ff0\pi$ : $\tan0=\tan\pi$, mais $\tan$ n'est pas définie en $\frac\pi2$ ; $\tan'>0$.
+\end{itemize}
+\end{attention}
+\begin{corollaire}[Zéros de $f$ et de $f'$]\label{cor-zeros}
+Si $f$ est dérivable sur un intervalle et s'annule en $n$ points distincts, alors $f'$ s'annule en au moins $n-1$ points distincts, un entre deux zéros consécutifs de $f$. En particulier, si $f'$ s'annule au plus $k$ fois, $f$ s'annule au plus $k+1$ fois.
+\end{corollaire}
+\begin{exemple}[Compter les racines d'un polynôme]
+$P(x)=x^5-5x+1$ : $P'(x)=5(x^4-1)$ s'annule seulement en $\pm1$, donc $P$ a au plus trois racines réelles. Comme $P(-2)=-21<0$, $P(0)=1>0$, $P(1)=-3<0$ et $P(2)=23>0$, le théorème des valeurs intermédiaires en donne trois : $P$ a exactement trois racines réelles.
+\end{exemple}
+
+\section{Les accroissements finis}
+\begin{theoreme}[Égalité des accroissements finis]\label{thm-taf}
+Soit $f$ continue sur $\ff ab$ et dérivable sur $\oo ab$. Il existe $c\in\oo ab$ tel que
+\[f(b)-f(a)=f'(c)\,(b-a).\]
+\end{theoreme}
+\begin{preuve}
+Soit $p=\frac{f(b)-f(a)}{b-a}$ la pente de la corde, et $g(x)=f(x)-p\,(x-a)$. $g$ est continue sur $\ff ab$, dérivable sur $\oo ab$, et $g(a)=f(a)=g(b)$. Par le théorème \voir{thm-rolle}, il existe $c\in\oo ab$ avec $g'(c)=f'(c)-p=0$.
+\end{preuve}
+\begin{intuition}
+Il existe un point où la tangente est parallèle à la corde. Cinématiquement : si l'on a parcouru $100$ km en une heure, à un instant au moins le compteur a affiché exactement $100$ km/h. On ne sait pas \emph{où} est $c$, et c'est rarement grave : on sait \emph{dans quel intervalle} il est.
+\end{intuition}
+\widget{mvt}
+\begin{corollaire}[Inégalité des accroissements finis]\label{cor-iaf}
+Soit $f$ continue sur un intervalle $I$, dérivable à l'intérieur de $I$.
+\begin{enumerate}
+\item Si $m\le f'(x)\le M$ pour tout $x$ intérieur, alors $m(y-x)\le f(y)-f(x)\le M(y-x)$ pour tous $x\le y$ dans $I$.
+\item Si $\abs{f'}\le k$, alors $f$ est $k$-lipschitzienne : $\abs{f(y)-f(x)}\le k\abs{y-x}$.
+\end{enumerate}
+\end{corollaire}
+\begin{preuve}
+Pour $x<y$, le théorème \voir{thm-taf} sur $\ff xy$ donne $f(y)-f(x)=f'(c)(y-x)$ avec $c\in\oo xy$, et il suffit d'encadrer $f'(c)$.
+\end{preuve}
+\begin{exemple}[Deux inégalités classiques]\label{ex-inegalites}
+$\abs{\sin x-\sin y}\le\abs{x-y}$ pour tous réels, car $\abs{\sin'}=\abs{\cos}\le1$. Et pour $x>0$, $\ln(1+x)=\ln(1+x)-\ln 1=\frac{x}{1+c}$ avec $c\in\oo0x$, d'où $\frac{x}{1+x}<\ln(1+x)<x$.
+\end{exemple}
+\begin{methode}[Majorer une erreur d'approximation]
+Pour estimer $f(b)$ à partir d'une valeur connue $f(a)$, on écrit $f(b)-f(a)=f'(c)(b-a)$ et l'on encadre $f'(c)$ pour $c$ entre $a$ et $b$. Exemple : $\sqrt{101}-10=\frac{1}{2\sqrt c}$ avec $c\in\oo{100}{101}$, donc $\frac1{2\sqrt{101}}<\sqrt{101}-10<\frac1{20}$, et $0{,}0497<\sqrt{101}-10<0{,}05$.
+\end{methode}
+
+\section{Conséquences}
+\begin{theoreme}[Signe de la dérivée et variations]\label{thm-variations}
+Soit $f$ continue sur un intervalle $I$ et dérivable à l'intérieur de $I$.
+\begin{enumerate}
+\item $f$ est croissante sur $I$ si et seulement si $f'\ge0$ à l'intérieur de $I$.
+\item $f$ est constante sur $I$ si et seulement si $f'=0$ à l'intérieur de $I$.
+\item Si $f'>0$ à l'intérieur de $I$, sauf peut-être en un nombre fini de points où elle s'annule, alors $f$ est strictement croissante sur $I$.
+\end{enumerate}
+\end{theoreme}
+\begin{preuve}
+1. Si $f'\ge0$, le corollaire \voir{cor-iaf} avec $m=0$ donne $f(y)\ge f(x)$ pour $x\le y$. Réciproquement, si $f$ est croissante, tous ses taux d'accroissement sont $\ge0$, donc leurs limites aussi. 2. Appliquer 1 à $f$ et à $-f$. 3. $f$ est croissante par 1. Si $f(x)=f(y)$ avec $x<y$, alors $f$ est constante sur $\ff xy$ (croissante, mêmes valeurs aux bornes), donc $f'=0$ sur $\oo xy$, qui contient une infinité de points : contradiction.
+\end{preuve}
+\begin{attention}[L'intervalle, encore]
+$f(x)=-\frac1x$ a une dérivée $\frac1{x^2}>0$ sur $\R^*$, et pourtant $f(-1)=1>-1=f(1)$. Sur $\R^*$, qui n'est pas un intervalle, une fonction de dérivée nulle peut aussi ne pas être constante : $x\mapsto\frac{\abs x}x$.
+\end{attention}
+\begin{theoreme}[Limite de la dérivée]\label{thm-lim-der}
+Soit $f$ continue sur $\ff ab$, dérivable sur $\of ab$. Si $f'(x)$ admet une limite $\ell\in\R$ quand $x\to a^+$, alors $f$ est dérivable à droite en $a$ et $f'_d(a)=\ell$ ; en particulier $f'$ est alors continue à droite en $a$. Si $f'(x)\to\pm\infty$, alors $f$ n'est pas dérivable en $a$ (tangente verticale).
+\end{theoreme}
+\begin{preuve}
+Pour $x\in\of ab$, le théorème \voir{thm-taf} sur $\ff ax$ donne $\frac{f(x)-f(a)}{x-a}=f'(c_x)$ avec $a<c_x<x$. Quand $x\to a^+$, $c_x\to a^+$ (gendarmes) et $c_x\neq a$, donc $f'(c_x)\to\ell$ par composition.
+\end{preuve}
+\begin{exemple}[Un raccord $\mathcal{C}^1$ sans taux d'accroissement]
+$f(x)=x^2\ln\abs x$, $f(0)=0$. $f$ est continue en $0$ (croissances comparées), dérivable sur $\R^*$ avec $f'(x)=2x\ln\abs x+x\to0$. Par le théorème \voir{thm-lim-der} (à droite et à gauche), $f$ est dérivable en $0$ avec $f'(0)=0$, et $f$ est de classe $\Cl1$ sur $\R$.
+\end{exemple}
+\begin{attention}[Le théorème ne s'applique que si la limite existe]
+Pour $x^2\sin\frac1x$ (exemple \voir{ex-x2sin}), $f'(x)$ n'a pas de limite en $0$, et pourtant $f$ est dérivable en $0$. Le théorème \voir{thm-lim-der} donne une condition suffisante, pas nécessaire.
+\end{attention}
+
+\section{La formule de Taylor-Lagrange}
+\begin{theoreme}[Taylor-Lagrange]\label{thm-taylor}
+Soit $f$ de classe $\Cl n$ sur $\ff ab$ et $n+1$ fois dérivable sur $\oo ab$. Il existe $c\in\oo ab$ tel que
+\[f(b)=\sum_{k=0}^{n}\frac{f^{(k)}(a)}{k!}(b-a)^k+\frac{f^{(n+1)}(c)}{(n+1)!}(b-a)^{n+1}.\]
+Le cas $n=0$ est le théorème des accroissements finis. Le résultat vaut aussi si $b<a$, avec $c$ entre $b$ et $a$.
+\end{theoreme}
+\begin{preuve}
+Soit $A$ le réel défini par $f(b)=\sum_{k=0}^n\frac{f^{(k)}(a)}{k!}(b-a)^k+\frac{A}{(n+1)!}(b-a)^{n+1}$. Posons, pour $t\in\ff ab$,
+\[\varphi(t)=f(b)-\sum_{k=0}^{n}\frac{f^{(k)}(t)}{k!}(b-t)^k-\frac{A}{(n+1)!}(b-t)^{n+1}.\]
+$\varphi$ est continue sur $\ff ab$, dérivable sur $\oo ab$, $\varphi(b)=0$ et $\varphi(a)=0$ par choix de $A$. En dérivant, la somme est télescopique : $\varphi'(t)=-\frac{f^{(n+1)}(t)}{n!}(b-t)^n+\frac{A}{n!}(b-t)^n$. Par le théorème \voir{thm-rolle}, $\varphi'(c)=0$ pour un $c\in\oo ab$, et comme $b-c\neq0$, $A=f^{(n+1)}(c)$.
+\end{preuve}
+\begin{corollaire}[Inégalité de Taylor-Lagrange]\label{cor-taylor}
+Si de plus $\abs{f^{(n+1)}}\le M$ entre $a$ et $b$, alors $\Big\lvert f(b)-\sum_{k=0}^n\frac{f^{(k)}(a)}{k!}(b-a)^k\Big\rvert\le\frac{M\abs{b-a}^{n+1}}{(n+1)!}$.
+\end{corollaire}
+\widget{taylor}
+\begin{exemple}[Calculer $\ee$ avec une précision garantie]\label{ex-e}
+Avec $f=\exp$, $a=0$, $b=1$ : toutes les dérivées valent $\exp$, majorée par $\ee<3$ sur $\ff01$. Donc $\Big\lvert\ee-\sum_{k=0}^n\frac1{k!}\Big\rvert\le\frac{3}{(n+1)!}$. Pour $n=9$, $\frac{3}{10!}<10^{-6}$ : la somme $1+1+\frac12+\dots+\frac1{9!}=2{,}718281\dots$ donne $\ee$ à $10^{-6}$ près.
+\end{exemple}
+
+\begin{erreurs}
+\item Conclure à un extremum dès que $f'(a)=0$, ou chercher les extrema sur un segment sans regarder les bornes.
+\item Appliquer Rolle ou les accroissements finis sans vérifier la continuité sur le segment fermé et la dérivabilité sur l'ouvert.
+\item Écrire $c=\frac{a+b}2$ : le théorème ne dit pas où est $c$.
+\item Déduire les variations du signe de $f'$ sur une réunion d'intervalles.
+\item Croire que le théorème de la limite de la dérivée caractérise la dérivabilité.
+\end{erreurs}
+
+\exercices
+
+\banque{analysis1-bank-c5}
+
+\begin{qcm}[Extrema, Rolle, accroissements finis]
+\begin{question}[plusieurs]
+Soit $f$ dérivable sur $\R$ et $a$ réel. Quelles affirmations sont vraies ?
+\bonchoix{Si $f$ a un maximum local en $a$, alors $f'(a)=0$.}{$a$ est intérieur à $\R$ : théorème \voir{thm-cn-extremum}.}
+\choix{Si $f'(a)=0$, $f$ a un extremum local en $a$.}{$x^3$ en $0$.}
+\choix{Si $f'(a)=0$ et $f'$ change de signe en $a$, $f$ n'a pas d'extremum en $a$.}{Au contraire : un changement de signe de $f'$ donne un extremum.}
+\bonchoix{Si $f'\ge0$ sur $\R$, $f$ est croissante sur $\R$.}{Théorème \voir{thm-variations}.}
+\begin{explication}
+La condition $f'(a)=0$ est nécessaire (en un point intérieur) mais pas suffisante. Le signe de $f'$ de part et d'autre de $a$ décide : s'il passe de $+$ à $-$, c'est un maximum.
+\end{explication}
+\end{question}
+\begin{question}
+Peut-on appliquer le théorème de Rolle à $f(x)=\abs{x-1}$ sur $\ff02$ ?
+\choix{Oui, et $c=1$.}{$f$ n'est pas dérivable en $1$, et $f'$ vaut $\pm1$ ailleurs.}
+\bonchoix{Non : $f$ n'est pas dérivable en $1$.}{C'est l'hypothèse qui manque ; d'ailleurs la conclusion est fausse.}
+\choix{Non : $f(0)\neq f(2)$.}{$f(0)=f(2)=1$.}
+\begin{explication}
+$f$ est continue sur $\ff02$, $f(0)=f(2)$, mais elle n'est pas dérivable en $1\in\oo02$ ; et la conclusion échoue : $f'(x)=\pm1$ pour $x\neq1$.
+\end{explication}
+\end{question}
+\begin{question}
+Pour $f(x)=x^2$ sur $\ff13$, quel point $c$ donne le théorème des accroissements finis ?
+\choix{$c=\frac32$}{$f'(\frac32)=3$, alors que la corde a pour pente $4$.}
+\bonchoix{$c=2$}{$f(3)-f(1)=8=2c\cdot2$ donne $c=2$.}
+\choix{$c=\sqrt5$}{C'est le point où $f(c)$ est la moyenne de $f(1)$ et $f(3)$, pas celui du théorème.}
+\begin{explication}
+$f(3)-f(1)=8$ et $b-a=2$ : on cherche $c$ avec $f'(c)=2c=4$. Pour un trinôme, $c$ est toujours le milieu ; en général, on ne sait pas calculer $c$.
+\end{explication}
+\end{question}
+\begin{question}
+Combien de racines réelles a $P(x)=x^3-12x+1$ ?
+\choix{$1$}{$P(-2)=17>0$ et $P(2)=-15<0$ : la valeur locale maximale est positive et la minimale négative.}
+\choix{$2$}{Deux racines seulement si une racine est double, ce qui n'est pas le cas.}
+\bonchoix{$3$}{$P'$ s'annule en $\pm2$, $P(-2)=17>0>P(2)=-15$.}
+\begin{explication}
+$P$ croît jusqu'à $P(-2)=17$, décroît jusqu'à $P(2)=-15$, puis croît ; il change trois fois de signe, et Rolle interdit une quatrième racine.
+\end{explication}
+\end{question}
+\begin{question}[plusieurs]
+Quelles inégalités se déduisent directement de l'inégalité des accroissements finis ?
+\bonchoix{$\abs{\cos x-\cos y}\le\abs{x-y}$}{$\abs{\cos'}=\abs{\sin}\le1$.}
+\bonchoix{$\abs{\arctan x-\arctan y}\le\abs{x-y}$}{$\arctan'(x)=\frac1{1+x^2}\in\of01$.}
+\choix{$\abs{x^2-y^2}\le\abs{x-y}$ pour tous réels}{La dérivée $2x$ n'est pas bornée par $1$ : faux pour $x=2$, $y=1$.}
+\bonchoix{$\abs{\sqrt x-\sqrt y}\le\frac12\abs{x-y}$ pour $x,y\ge1$}{$\frac1{2\sqrt c}\le\frac12$ pour $c\ge1$.}
+\begin{explication}
+On majore $\abs{f'}$ sur l'intervalle concerné, puis on applique le corollaire \voir{cor-iaf}.
+\end{explication}
+\end{question}
+\begin{question}
+D'après Taylor-Lagrange, quelle est la plus petite valeur de $n$ telle que $\sum_{k=0}^n\frac1{k!}$ approche $\ee$ à $10^{-3}$ près, avec la majoration $\frac{3}{(n+1)!}$ ?
+\choix{$n=4$}{$\frac3{5!}=\frac1{40}$, trop grand.}
+\bonchoix{$n=6$}{$\frac{3}{7!}=\frac{3}{5040}<10^{-3}$, alors que $\frac3{6!}=\frac1{240}>10^{-3}$.}
+\choix{$n=1000$}{Les factorielles croissent très vite : il faut bien moins de termes.}
+\begin{explication}
+Il faut $(n+1)!\ge3000$ : $6!=720$ ne suffit pas, $7!=5040$ convient, donc $n=6$.
+\end{explication}
+\end{question}
+\end{qcm}
+
+\rubrique{A}
+\begin{exo}[S][Points critiques et extrema]
+Déterminer les points critiques et tous les extrema (locaux, globaux) des fonctions suivantes sur $\R$ :
+\[f_1(x)=x^4-2x^2,\qquad f_2(x)=\abs{x^2-4x+3},\qquad f_3(x)=x\,\ee^{-x^2}.\]
+\begin{corrige}
+\begin{itemize}
+\item $f_1'(x)=4x(x^2-1)$ : points critiques $-1$, $0$, $1$. $f_1$ décroît sur $\of{-\infty}{-1}$, croît sur $\ff{-1}0$, décroît sur $\ff01$, croît sur $\fo1{+\infty}$. Minimum global $-1$ en $\pm1$ ; maximum local $0$ en $0$ (non global : $f_1\to+\infty$).
+\item $x^2-4x+3=(x-1)(x-3)$. Hors de $\ff13$, $f_2(x)=x^2-4x+3$ ; sur $\ff13$, $f_2(x)=-x^2+4x-3$. $f_2$ est dérivable sauf en $1$ et $3$ ; son seul point critique est $2$. Minimum global $0$ en $1$ et en $3$ (points anguleux, sans point critique) ; maximum local $f_2(2)=1$ ; pas de maximum global.
+\item $f_3'(x)=(1-2x^2)\ee^{-x^2}$ : points critiques $\pm\frac1{\sqrt2}$. $f_3$ est impaire, croît sur $\ff{-\frac1{\sqrt2}}{\frac1{\sqrt2}}$, décroît ailleurs, et tend vers $0$ en $\pm\infty$. Maximum global $\frac1{\sqrt{2\ee}}$ en $\frac1{\sqrt2}$, minimum global $-\frac{1}{\sqrt{2\ee}}$ en $-\frac1{\sqrt2}$.
+\end{itemize}
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Rolle s'applique-t-il ?]
+Le théorème de Rolle s'applique-t-il ? Si oui, trouver tous les $c$ qui conviennent ; sinon, la conclusion est-elle vraie quand même ?
+\begin{enumerate}
+\item $f_1(x)=\sin x$ sur $\ff0\pi$ ;
+\item $f_2(x)=\abs{x-1}$ sur $\ff02$ ;
+\item $f_3(x)=\tan x$ sur $\ff0\pi$ ;
+\item $f_4(x)=x^2-x\abs x$ sur $\ff{-1}0$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item Oui : $\sin$ est continue et dérivable, $\sin0=\sin\pi$. $\cos c=0$ donne $c=\frac\pi2$.
+\item Non (non dérivable en $1$), et la conclusion est fausse : $f_2'=\pm1$.
+\item Non : $\tan$ n'est pas définie en $\frac\pi2$. Conclusion fausse : $\tan'=1+\tan^2>0$.
+\item Sur $\ff{-1}0$, $f_4(x)=x^2+x^2=2x^2$ : continue, dérivable, mais $f_4(-1)=2\neq0=f_4(0)$. Rolle ne s'applique pas, et $f_4'(x)=4x$ ne s'annule pas sur $\oo{-1}0$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Extrema sur un segment]
+Déterminer le maximum et le minimum de $g(x)=x-2\sin x$ sur $\ff0\pi$, et de $h(x)=x^{2/3}(x-5)$ sur $\ff{-1}{4}$.
+\begin{corrige}
+\begin{itemize}
+\item $g'(x)=1-2\cos x$ s'annule sur $\oo0\pi$ en $\frac\pi3$. Candidats : $g(0)=0$, $g(\frac\pi3)=\frac\pi3-\sqrt3\approx-0{,}68$, $g(\pi)=\pi$. Maximum $\pi$ en $\pi$, minimum $\frac\pi3-\sqrt3$ en $\frac\pi3$.
+\item $h(x)=x^{5/3}-5x^{2/3}$ (avec $x^{1/3}=\sqrt[3]x$, défini sur $\R$), dérivable sauf en $0$ : $h'(x)=\frac53x^{2/3}-\frac{10}3x^{-1/3}=\frac{5(x-2)}{3x^{1/3}}$. Candidats : $h(-1)=-6$, $h(0)=0$ (non dérivable), $h(2)=-3\cdot2^{2/3}\approx-4{,}76$, $h(4)=-4^{2/3}\approx-2{,}52$. Maximum $0$ en $0$, minimum $-6$ en $-1$.
+\end{itemize}
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Inégalités par les accroissements finis]
+\begin{enumerate}
+\item Montrer que pour tout réel $x$, $\ee^x\ge1+x$, avec égalité seulement en $0$.
+\item Montrer que pour tous $x,y$ réels, $\abs{\arctan x-\arctan y}\le\abs{x-y}$.
+\item Montrer que pour $x>0$, $\frac{1}{2\sqrt{x+1}}<\sqrt{x+1}-\sqrt x<\frac1{2\sqrt x}$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item Pour $x\neq0$, le théorème \voir{thm-taf} entre $0$ et $x$ donne $\ee^x-1=x\ee^c$ avec $c$ strictement entre $0$ et $x$. Si $x>0$ : $\ee^c>1$ donc $\ee^x-1>x$. Si $x<0$ : $\ee^c<1$ et $x<0$ donnent $x\ee^c>x$. Égalité en $0$.
+\item $\arctan'(t)=\frac1{1+t^2}\in\of01$ : corollaire \voir{cor-iaf}.
+\item $\sqrt{x+1}-\sqrt x=\frac1{2\sqrt c}$ avec $x<c<x+1$, et $t\mapsto\frac1{2\sqrt t}$ est strictement décroissante.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Une erreur d'approximation]
+On approche $\sqrt[3]{1001}$ par $10$.
+\begin{enumerate}
+\item Écrire l'erreur sous la forme $f(b)-f(a)$ pour une fonction $f$ bien choisie.
+\item Encadrer l'erreur par le théorème des accroissements finis.
+\item Combien de décimales de $10{,}000\dots$ sont garanties correctes ?
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item Avec $f(x)=\sqrt[3]{x}=x^{1/3}$, l'erreur est $f(1001)-f(1000)$.
+\item $f'(x)=\frac{1}{3x^{2/3}}$ est décroissante sur $\oo0{+\infty}$ ; il existe $c\in\oo{1000}{1001}$ avec $f(1001)-f(1000)=f'(c)$, donc $\frac{1}{3\cdot1001^{2/3}}<\sqrt[3]{1001}-10<\frac{1}{3\cdot1000^{2/3}}=\frac1{300}$. Comme $1001^{2/3}<(1331)^{2/3}=121$, la borne inférieure dépasse $\frac1{363}>0{,}0027$.
+\item $10{,}0027<\sqrt[3]{1001}<10{,}0034$ : les deux premières décimales ($10{,}00$) sont garanties ; la troisième ne l'est pas par cet encadrement (elle vaut en fait $3$ : $\sqrt[3]{1001}\approx10{,}00333$).
+\end{enumerate}
+\end{corrige}
+\end{exo}
+
+\rubrique{B}
+\begin{exo}[S][Racines d'un polynôme]
+Montrer que $P(x)=x^5-5x+1$ a exactement trois racines réelles, et que l'une d'elles est dans $\oo01$.
+\begin{corrige}
+Voir l'exemple du cours : $P'$ s'annule en $\pm1$ seulement, donc $P$ a au plus trois racines (corollaire \voir{cor-zeros}) ; les changements de signe $P(-2)<0<P(0)$, $P(0)>0>P(1)$, $P(1)<0<P(2)$ en donnent trois, dont une dans $\oo01$.
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Une fonction de classe $\mathcal{C}^1$ par la limite de la dérivée]
+Soit $f(x)=\ee^{-1/x}$ pour $x>0$ et $f(x)=0$ pour $x\le0$.
+\begin{enumerate}
+\item Montrer que $f$ est continue sur $\R$.
+\item Calculer $f'(x)$ pour $x\neq0$ et montrer que $f$ est de classe $\Cl1$ sur $\R$, avec $f'(0)=0$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item Continue sur $\R^*$ par opérations. En $0^+$, $-\frac1x\to-\infty$ donc $\ee^{-1/x}\to0=f(0)$ ; à gauche $f=0$.
+\item Pour $x>0$, $f'(x)=\frac{1}{x^2}\ee^{-1/x}$ ; avec $u=\frac1x\to+\infty$, $f'(x)=u^2\ee^{-u}\to0$ (croissances comparées). Pour $x<0$, $f'(x)=0$. Par le théorème \voir{thm-lim-der} à droite et à gauche, $f$ est dérivable en $0$ avec $f'(0)=0$, et $f'$ est continue en $0$ : $f$ est de classe $\Cl1$ sur $\R$. (En itérant, on montre que $f$ est $\Cl\infty$ avec toutes ses dérivées nulles en $0$ : une fonction non nulle dont la formule de Taylor en $0$ est nulle à tout ordre.)
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Encadrer une somme]\label{exo-somme-racines}
+Pour $n\ge1$, soit $S_n=\sum_{k=1}^n\frac1{\sqrt k}$. À l'aide de la troisième inégalité de l'exercice sur les inégalités, montrer que
+\[2\big(\sqrt{n+1}-1\big)<S_n<2\sqrt n,\]
+et en déduire $\lim_{n\to+\infty}\frac{S_n}{\sqrt n}$.
+\begin{indication}
+L'inégalité de gauche, $\frac{1}{2\sqrt{x+1}}<\sqrt{x+1}-\sqrt x$, reste vraie pour $x=0$. Sommer en télescopant.
+\end{indication}
+\begin{corrige}
+Avec $x=k\ge1$ dans l'inégalité de droite : $\sqrt{k+1}-\sqrt k<\frac1{2\sqrt k}$. En sommant de $k=1$ à $n$ : $\sqrt{n+1}-1<\frac12S_n$. Avec $x=k-1\ge0$ dans l'inégalité de gauche (vraie aussi pour $x=0$ : $\frac12<1$) : $\frac1{2\sqrt k}<\sqrt k-\sqrt{k-1}$, et en sommant, $\frac12S_n<\sqrt n$. Enfin $\frac{2(\sqrt{n+1}-1)}{\sqrt n}\to2$ et $\frac{2\sqrt n}{\sqrt n}=2$ : par les gendarmes, $\frac{S_n}{\sqrt n}\to2$.
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Théorème de Darboux]
+Soit $f$ dérivable sur $\ff ab$ (dérivable à droite en $a$, à gauche en $b$) avec $f'(a)<0<f'(b)$.
+\begin{enumerate}
+\item Montrer que $f$ atteint son minimum sur $\ff ab$ en un point $c\in\oo ab$.
+\item En déduire que $f'(c)=0$. Conclure qu'une dérivée vérifie la propriété des valeurs intermédiaires, même si elle n'est pas continue.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item $f$ est continue sur $\ff ab$, donc atteint son minimum en un $c$. Comme $f'_d(a)<0$, le taux $\frac{f(x)-f(a)}{x-a}$ est négatif pour $x>a$ proche de $a$ (proposition \voir{prop-locbornee}), donc $f(x)<f(a)$ : le minimum n'est pas en $a$. De même $f'(b)>0$ donne $f(x)<f(b)$ pour $x<b$ proche de $b$.
+\item $c$ est intérieur et $f$ y est dérivable : $f'(c)=0$ (théorème \voir{thm-cn-extremum}). Pour $y$ strictement entre $f'(a)$ et $f'(b)$, on applique ce qui précède à $x\mapsto f(x)-yx$ (ou à son opposé) : $f'$ prend la valeur $y$. L'exemple \voir{ex-x2sin} montre qu'une dérivée peut être discontinue ; elle ne peut pas, en revanche, avoir de saut.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+
+\rubrique{C}
+\begin{exo}[S][Vrai ou faux]
+\begin{enumerate}
+\item Si $f$ est dérivable sur $\R$ et $f'(x)>0$ pour tout $x\neq0$, alors $f$ est strictement croissante sur $\R$.
+\item Si $f$ est dérivable sur $\R^*$ avec $f'>0$, alors $f$ est croissante sur $\R^*$.
+\item Si $f'$ est bornée sur $\R$, alors $f$ est lipschitzienne sur $\R$.
+\item Si $f$ est continue sur $\ff ab$, dérivable sur $\oo ab$ et $f(a)=f(b)$, alors $f'$ s'annule exactement une fois.
+\item Si $f$ est dérivable sur $\oo0{+\infty}$ et $\lim_{+\infty}f'=0$, alors $f$ a une limite finie en $+\infty$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item \textbf{Vrai} : théorème \voir{thm-variations}, point 3 (un seul point d'annulation possible).
+\item \textbf{Faux} : $f(x)=-\frac1x$ ; $\R^*$ n'est pas un intervalle.
+\item \textbf{Vrai} : corollaire \voir{cor-iaf}.
+\item \textbf{Faux} : $\sin$ sur $\ff0{2\pi}$ ; la dérivée s'annule en $\frac\pi2$ et $\frac{3\pi}2$.
+\item \textbf{Faux} : $f=\ln$ ; $f'(x)=\frac1x\to0$ mais $\ln x\to+\infty$. Ou $\sqrt x$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+
+\rubrique{D}
+\begin{exo}[A][Une famille de fonctions]
+Pour $\lambda$ réel, soit $f_\lambda(x)=x^4-2\lambda x^2$. Discuter selon $\lambda$ le nombre de points critiques, la nature des extrema locaux et le minimum global de $f_\lambda$.
+\begin{corrige}
+$f_\lambda'(x)=4x(x^2-\lambda)$.
+\begin{itemize}
+\item Si $\lambda\le0$ : $x^2-\lambda\ge0$ ne s'annule qu'en $0$ si $\lambda=0$, jamais sinon. Un seul point critique, $0$ ; $f'_\lambda$ est du signe de $x$, donc $0$ est un minimum global, de valeur $0$.
+\item Si $\lambda>0$ : trois points critiques $-\sqrt\lambda$, $0$, $\sqrt\lambda$. $f'_\lambda$ est négative sur $\oo{-\infty}{-\sqrt\lambda}$, positive sur $\oo{-\sqrt\lambda}0$, négative sur $\oo0{\sqrt\lambda}$, positive ensuite. Maximum local $f_\lambda(0)=0$ ; minimum global $f_\lambda(\pm\sqrt\lambda)=-\lambda^2$, atteint en deux points.
+\end{itemize}
+Il n'y a jamais de maximum global ($f_\lambda\to+\infty$ en $\pm\infty$).
+\end{corrige}
+\end{exo}
+\begin{exo}[D][La suite $u_{n+1}=\cos u_n$]
+Soit $u_0\in\ff01$ et $u_{n+1}=\cos u_n$.
+\begin{enumerate}
+\item Montrer que $\ff01$ est stable par $\cos$ et que $\cos$ a un unique point fixe $\alpha$ dans $\ff01$.
+\item Montrer que $\abs{\cos x-\cos y}\le k\abs{x-y}$ pour $x,y\in\ff01$, avec $k=\sin1<1$.
+\item En déduire $\abs{u_n-\alpha}\le k^n$ et la convergence de $(u_n)$ vers $\alpha$.
+\item Combien de termes suffisent pour obtenir $\alpha$ à $10^{-6}$ près, sachant que $\sin1<0{,}85$ ?
+\end{enumerate}
+Le diagramme en toile d'araignée du laboratoire \site{lab/cobweb}{L’escalier d’une suite récurrente} permet de visualiser cette convergence.
+\labo[L’escalier d’une suite récurrente : la convergence vers le point fixe]{cobweb}
+\begin{corrige}
+\begin{enumerate}
+\item $\cos$ décroît sur $\ff01$ de $1$ à $\cos1>0$ : $\cos(\ff01)\subset\ff01$. $g(x)=\cos x-x$ est continue, strictement décroissante, $g(0)=1>0$, $g(1)=\cos1-1<0$ : un unique zéro $\alpha$.
+\item $\abs{\cos'}=\sin\le\sin1$ sur $\ff01$, et $\sin1<1$ : corollaire \voir{cor-iaf}.
+\item Par récurrence, $u_n\in\ff01$ et $\abs{u_{n+1}-\alpha}=\abs{\cos u_n-\cos\alpha}\le k\abs{u_n-\alpha}$, d'où $\abs{u_n-\alpha}\le k^n\abs{u_0-\alpha}\le k^n\to0$.
+\item Il suffit que $0{,}85^n\le10^{-6}$, soit $n\ge\frac{6\ln10}{-\ln0{,}85}\approx85$ : $n=86$ termes suffisent ($\alpha\approx0{,}739085$). La convergence est lente car $k$ est proche de $1$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[D][L'irrationalité de $\ee$]
+On pose $S_n=\sum_{k=0}^n\frac1{k!}$.
+\begin{enumerate}
+\item Avec la formule de Taylor-Lagrange, montrer que $0<\ee-S_n<\frac{3}{(n+1)!}$ pour tout $n\ge1$.
+\item On suppose $\ee=\frac pq$ avec $p,q$ entiers, $q\ge2$. Montrer que $N=q!\,(\ee-S_q)$ est un entier, puis que $0<N<1$. Conclure.
+\item Écrire une fonction Python qui, pour un entier $p\ge1$, renvoie une valeur approchée de $\ee$ à $10^{-p}$ près, en choisissant le nombre de termes à l'aide de la question 1.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item Taylor-Lagrange pour $\exp$ entre $0$ et $1$ : $\ee-S_n=\frac{\ee^c}{(n+1)!}$ avec $c\in\oo01$, donc $0<\ee-S_n<\frac{\ee}{(n+1)!}<\frac3{(n+1)!}$.
+\item $q!\,\ee=(q-1)!\,p$ est entier, et $q!\,S_q=\sum_{k=0}^q\frac{q!}{k!}$ est une somme d'entiers. Donc $N$ est entier. Par 1, $0<N<\frac{3q!}{(q+1)!}=\frac3{q+1}\le1$ pour $q\ge2$. Aucun entier n'est strictement entre $0$ et $1$ : contradiction, $\ee$ est irrationnel (le cas $q=1$ se ramène à $q=2$ en écrivant $\frac p1=\frac{2p}{2}$).
+\item On garde deux variables, la somme $s$ et le dernier terme $t=\frac1{n!}$, en partant de $s=t=1$ et $n=0$. Tant que $\frac{3t}{n+1}$, qui vaut $\frac3{(n+1)!}$, dépasse $10^{-p}$, on fait $n\leftarrow n+1$, $t\leftarrow\frac tn$, $s\leftarrow s+t$ ; puis on renvoie $s$. En Python, une boucle \og while 3*t/(n+1) > 10**(-p) \fg{} suffit. Pour $p$ au-delà de $15$, la précision des flottants ne suffit plus ; il faut des fractions exactes (module fractions).
+\end{enumerate}
+\end{corrige}
+\end{exo}
+
+\begin{bilan}
+\item Je trouve les extrema globaux d'une fonction continue sur un segment en examinant points critiques, points de non-dérivabilité et bornes.
+\item J'énonce et je démontre le théorème de Rolle et celui des accroissements finis.
+\item Je démontre une inégalité ou je majore une erreur avec les accroissements finis.
+\item Je justifie les variations d'une fonction par le signe de sa dérivée sur un intervalle.
+\item J'utilise la formule de Taylor-Lagrange pour une approximation à précision garantie.
+\end{bilan}

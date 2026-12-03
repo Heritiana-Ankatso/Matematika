@@ -1,0 +1,351 @@
+\chapitre[Chapters 1 and 2; injective, surjective and bijective maps; upper bound of a set.]{3}{Monotonie, bijections et fonctions réciproques}{Monotonicity, bijections and inverse functions}
+\resume{Les fonctions monotones ont des limites à gauche et à droite partout ; une fonction continue et strictement monotone sur un intervalle est une bijection dont la réciproque est continue. On en tire la racine carrée, le logarithme et les fonctions $\arcsin$, $\arccos$, $\arctan$.}
+\summary{Monotone functions have one-sided limits everywhere; a continuous strictly monotone function on an interval is a bijection with a continuous inverse. This gives the square root, the logarithm and the inverse trigonometric functions arcsin, arccos, arctan.}
+\begin{objectifs}
+\item Utiliser le théorème de la limite monotone.
+\item Montrer qu'une fonction réalise une bijection d'un intervalle sur un autre, et dénombrer les solutions d'une équation $f(x)=m$ à l'aide d'un tableau de variations.
+\item Calculer une réciproque explicite quand c'est possible, et tracer son graphe par symétrie.
+\item Connaître domaines, valeurs et graphes de $\arcsin$, $\arccos$, $\arctan$, et ne pas simplifier $\arccos(\cos x)$ en $x$.
+\end{objectifs}
+\begin{prerequis}
+Chapitres 1 et 2. Injection, surjection, bijection, réciproque d'une bijection. Borne supérieure d'une partie non vide majorée de $\R$.
+\end{prerequis}
+
+\section{Fonctions monotones et limites}
+\begin{theoreme}[Limite monotone]\label{thm-limite-monotone}
+Soit $f$ croissante sur un intervalle ouvert $\oo ab$ (avec $-\infty\le a<b\le+\infty$).
+\begin{enumerate}
+\item $f$ admet en $b$ une limite à gauche, égale à $\sup_{\oo ab}f$ : elle est finie si $f$ est majorée, égale à $+\infty$ sinon. De même en $a$, avec la borne inférieure.
+\item En tout $x_0\in\oo ab$, $f$ admet des limites à gauche et à droite finies, et $\lim_{x\to x_0^-}f(x)\le f(x_0)\le\lim_{x\to x_0^+}f(x)$.
+\end{enumerate}
+Pour $f$ décroissante, on échange $\sup$ et $\inf$.
+\end{theoreme}
+\begin{preuve}
+1. Supposons $f$ majorée et soit $M=\sup_{\oo ab}f$. Soit $\varepsilon>0$ : par définition de la borne supérieure, il existe $x_1\in\oo ab$ avec $f(x_1)>M-\varepsilon$. Pour $x\in\oo{x_1}b$, la croissance donne $M-\varepsilon<f(x_1)\le f(x)\le M$. C'est la définition de $\lim_{x\to b^-}f(x)=M$ (avec $\delta=b-x_1$ si $b$ est fini, $B=x_1$ sinon). Si $f$ n'est pas majorée, pour tout $A$ il existe $x_1$ avec $f(x_1)\ge A$, et $f(x)\ge A$ pour $x>x_1$.
+
+2. On applique 1 à $f$ sur $\oo a{x_0}$, majorée par $f(x_0)$, et sur $\oo{x_0}b$, minorée par $f(x_0)$.
+\end{preuve}
+\begin{corollaire}[Discontinuités d'une fonction monotone]\label{cor-sauts}
+Une fonction monotone sur un intervalle n'a que des discontinuités de \og saut \fg{} : en un point de discontinuité, les limites latérales existent et diffèrent. En particulier, une fonction monotone sur un intervalle $I$ dont l'image $f(I)$ est un intervalle est continue.
+\end{corollaire}
+\begin{preuve}
+La première phrase vient du théorème \voir{thm-limite-monotone}. Pour la seconde, prenons $f$ croissante et $x_0$ intérieur à $I$ (le cas d'une borne est analogue) ; posons $\ell^-$ et $\ell^+$ les limites latérales en $x_0$. Si $\ell^-<\ell^+$, alors l'un des deux intervalles $\oo{\ell^-}{f(x_0)}$ ou $\oo{f(x_0)}{\ell^+}$ est non vide ; aucune de ses valeurs n'est atteinte (pour $x<x_0$, $f(x)\le\ell^-$ ; pour $x>x_0$, $f(x)\ge\ell^+$), alors qu'elles sont comprises entre deux valeurs de $f$ : $f(I)$ ne serait pas un intervalle. Donc $\ell^-=f(x_0)=\ell^+$.
+\end{preuve}
+
+\section{Le théorème de la bijection}
+\begin{definition}[Rappels]
+$f:I\to J$ est \textbf{injective} si $f(x)=f(x')\Rightarrow x=x'$, \textbf{surjective} si tout $y\in J$ a un antécédent, \textbf{bijective} si elle est les deux : tout $y\in J$ a exactement un antécédent, noté $f^{-1}(y)$. Alors $f^{-1}\circ f=\id_I$ et $f\circ f^{-1}=\id_J$.
+\end{definition}
+\begin{proposition}[Stricte monotonie et injectivité]\label{prop-strict-inj}
+Une fonction strictement monotone est injective, et sa réciproque (définie sur l'image) est strictement monotone, de même sens.
+\end{proposition}
+\begin{preuve}
+Si $x\neq x'$, par exemple $x<x'$, alors $f(x)<f(x')$ (cas croissant), donc $f(x)\neq f(x')$. Soient $y<y'$ dans $f(I)$ ; si l'on avait $f^{-1}(y)\ge f^{-1}(y')$, la croissance de $f$ donnerait $y\ge y'$. Donc $f^{-1}(y)<f^{-1}(y')$.
+\end{preuve}
+\begin{theoreme}[Bijection continue]\label{thm-bijection}
+Soit $f$ continue et strictement monotone sur un intervalle $I$. Alors :
+\begin{enumerate}
+\item $J=f(I)$ est un intervalle, dont les bornes sont les limites de $f$ aux bornes de $I$ (fermé du côté où la borne de $I$ est atteinte) ;
+\item $f$ réalise une bijection de $I$ sur $J$ ;
+\item $f^{-1}:J\to I$ est continue et strictement monotone, de même sens que $f$ ;
+\item dans un repère orthonormé, les graphes de $f$ et de $f^{-1}$ sont symétriques par rapport à la droite $y=x$.
+\end{enumerate}
+\end{theoreme}
+\begin{preuve}
+1. Corollaire \voir{cor-image-intervalle} ; si $f$ est croissante, les bornes de $J$ sont $\inf f$ et $\sup f$, qui sont les limites aux bornes de $I$ (théorème \voir{thm-limite-monotone}), atteintes exactement quand la borne de $I$ appartient à $I$.
+2. $f:I\to J$ est surjective par définition de $J$, injective par la proposition \voir{prop-strict-inj}.
+3. $f^{-1}$ est strictement monotone (proposition \voir{prop-strict-inj}) et son image $f^{-1}(J)=I$ est un intervalle : elle est continue par le corollaire \voir{cor-sauts}.
+4. $(x,y)$ est sur le graphe de $f$ si et seulement si $y=f(x)$, si et seulement si $x=f^{-1}(y)$, si et seulement si $(y,x)$ est sur le graphe de $f^{-1}$ ; et $(x,y)\mapsto(y,x)$ est la symétrie d'axe $y=x$.
+\end{preuve}
+\widget{inverse}
+\begin{methode}[Dénombrer les solutions de $f(x)=m$]
+On dresse le tableau de variations complet de $f$, avec les valeurs et limites aux bornes de chaque intervalle de stricte monotonie. Sur chacun de ces intervalles $I_k$, le théorème \voir{thm-bijection} dit que l'équation a une solution si $m\in f(I_k)$, aucune sinon. On additionne.
+\end{methode}
+\begin{exemple}[Une équation à paramètre]\label{ex-param}
+$f(x)=x^3-3x$ : $f'(x)=3(x-1)(x+1)$. $f$ croît sur $\of{-\infty}{-1}$ de $-\infty$ à $2$, décroît sur $\ff{-1}1$ de $2$ à $-2$, croît sur $\fo1{+\infty}$ de $-2$ à $+\infty$. L'équation $x^3-3x=m$ a donc une solution si $\abs m>2$, deux si $\abs m=2$, trois si $\abs m<2$.
+\end{exemple}
+\begin{exemple}[Une réciproque explicite]\label{ex-reciproque}
+$f(x)=\frac{x}{1+\abs x}$ est continue sur $\R$, impaire, et sur $\fo0{+\infty}$, $f(x)=1-\frac{1}{1+x}$ est strictement croissante de $0$ vers $1$ (limite non atteinte). Par imparité, $f$ réalise une bijection strictement croissante de $\R$ sur $\oo{-1}1$. Pour $y\in\fo01$, $y=\frac{x}{1+x}$ donne $x=\frac{y}{1-y}$ ; par imparité, $f^{-1}(y)=\frac{y}{1-\abs y}$ pour $y\in\oo{-1}1$.
+\end{exemple}
+\begin{attention}[L'intervalle est essentiel]
+$x\mapsto\frac1x$ est strictement décroissante sur $\oo{-\infty}0$ et sur $\oo0{+\infty}$, mais pas sur $\R^*$ : $-1<1$ et $\frac1{-1}<\frac11$. Elle est pourtant bijective de $\R^*$ sur $\R^*$. Ni la monotonie ni le théorème ne s'appliquent sur une réunion d'intervalles.
+\end{attention}
+
+\section{Fonctions réciproques usuelles}
+\begin{definition}[Racines et logarithme]
+$x\mapsto x^n$ ($n\ge1$) est une bijection continue strictement croissante de $\fo0{+\infty}$ sur lui-même ; sa réciproque est la racine $n$-ième $x\mapsto\sqrt[n]{x}=x^{1/n}$. De même $\exp:\R\to\oo0{+\infty}$ a pour réciproque $\ln$.
+\end{definition}
+\begin{definition}[Arc sinus, arc cosinus, arc tangente]\label{def-arc}
+\begin{itemize}
+\item $\sin$ est continue et strictement croissante sur $\ff{-\frac\pi2}{\frac\pi2}$, d'image $\ff{-1}1$. Sa réciproque est $\arcsin:\ff{-1}1\to\ff{-\frac\pi2}{\frac\pi2}$ : $\arcsin y$ est \emph{l'unique} angle de $\ff{-\frac\pi2}{\frac\pi2}$ dont le sinus vaut $y$.
+\item $\cos$ est continue et strictement décroissante sur $\ff0\pi$, d'image $\ff{-1}1$. Sa réciproque est $\arccos:\ff{-1}1\to\ff0\pi$.
+\item $\tan$ est continue et strictement croissante sur $\oo{-\frac\pi2}{\frac\pi2}$, de limites $\mp\infty$ aux bornes. Sa réciproque est $\arctan:\R\to\oo{-\frac\pi2}{\frac\pi2}$.
+\end{itemize}
+\end{definition}
+\begin{tabular}{llll}
+Fonction & Domaine & Valeurs & Monotonie et parité \\
+$\arcsin$ & $\ff{-1}1$ & $\ff{-\frac\pi2}{\frac\pi2}$ & croissante, impaire \\
+$\arccos$ & $\ff{-1}1$ & $\ff0\pi$ & décroissante ; $\arccos(-y)=\pi-\arccos y$ \\
+$\arctan$ & $\R$ & $\oo{-\frac\pi2}{\frac\pi2}$ & croissante, impaire, limites $\pm\frac\pi2$ en $\pm\infty$ \\
+\end{tabular}
+\begin{essentiel}[Composer dans les deux sens]
+\begin{itemize}
+\item $\sin(\arcsin y)=y$ pour tout $y\in\ff{-1}1$ ; mais $\arcsin(\sin x)=x$ \textbf{seulement} pour $x\in\ff{-\frac\pi2}{\frac\pi2}$.
+\item $\cos(\arccos y)=y$ pour tout $y\in\ff{-1}1$ ; mais $\arccos(\cos x)=x$ \textbf{seulement} pour $x\in\ff0\pi$. Par exemple $\arccos(\cos(-\frac\pi3))=\frac\pi3$.
+\item $\tan(\arctan y)=y$ pour tout $y$ ; $\arctan(\tan x)=x$ seulement pour $x\in\oo{-\frac\pi2}{\frac\pi2}$.
+\end{itemize}
+\end{essentiel}
+\begin{methode}[Calculer $\arccos(\cos x)$]
+On cherche l'unique $\theta\in\ff0\pi$ tel que $\cos\theta=\cos x$, en utilisant la parité et la $2\pi$-périodicité du cosinus. Par exemple $\cos\frac{7\pi}4=\cos(-\frac\pi4)=\cos\frac\pi4$, donc $\arccos(\cos\frac{7\pi}{4})=\frac\pi4$.
+\end{methode}
+\begin{proposition}[Formules usuelles]\label{prop-arc-formules}
+Pour $y\in\ff{-1}1$ : $\cos(\arcsin y)=\sqrt{1-y^2}$, $\sin(\arccos y)=\sqrt{1-y^2}$ et $\arcsin y+\arccos y=\frac\pi2$. Pour $y\in\R$ : $\cos(\arctan y)=\frac{1}{\sqrt{1+y^2}}$.
+\end{proposition}
+\begin{preuve}
+Soit $\theta=\arcsin y\in\ff{-\frac\pi2}{\frac\pi2}$ : $\cos\theta\ge0$ et $\cos^2\theta=1-\sin^2\theta=1-y^2$, d'où $\cos\theta=\sqrt{1-y^2}$. Même méthode pour $\sin(\arccos y)$, avec $\sin\ge0$ sur $\ff0\pi$. Ensuite $\varphi=\frac\pi2-\arccos y\in\ff{-\frac\pi2}{\frac\pi2}$ et $\sin\varphi=\cos(\arccos y)=y$, donc $\varphi=\arcsin y$. Enfin, avec $\theta=\arctan y$, $\cos\theta>0$ et $1+\tan^2\theta=\frac1{\cos^2\theta}$.
+\end{preuve}
+
+\begin{erreurs}
+\item Écrire $\arccos(\cos x)=x$ pour tout $x$.
+\item Appliquer le théorème de la bijection sur une réunion d'intervalles.
+\item Oublier qu'une borne exclue de $I$ peut donner une borne exclue de $J$ : $\arctan$ ne prend jamais la valeur $\frac\pi2$.
+\item Confondre $f^{-1}$ (réciproque) et $\frac1f$ (inverse) : $\arctan\neq\frac{1}{\tan}$.
+\item Conclure qu'une bijection est monotone : c'est faux hors des fonctions continues sur un intervalle.
+\end{erreurs}
+
+\exercices
+
+\banque{analysis1-bank-c3}
+
+\begin{qcm}[Bijections et fonctions arc]
+\begin{question}
+Que vaut $\arccos\big(\cos\frac{4\pi}{3}\big)$ ?
+\choix{$\frac{4\pi}{3}$}{$\frac{4\pi}3\notin\ff0\pi$ : ce ne peut pas être une valeur d'$\arccos$.}
+\bonchoix{$\frac{2\pi}{3}$}{$\cos\frac{4\pi}3=\cos(2\pi-\frac{4\pi}3)=\cos\frac{2\pi}3$ et $\frac{2\pi}3\in\ff0\pi$.}
+\choix{$-\frac{2\pi}{3}$}{$\arccos$ est à valeurs dans $\ff0\pi$, donc positif.}
+\choix{$\frac{\pi}{3}$}{$\cos\frac\pi3=\frac12$ alors que $\cos\frac{4\pi}3=-\frac12$.}
+\begin{explication}
+On cherche l'unique $\theta\in\ff0\pi$ tel que $\cos\theta=\cos\frac{4\pi}{3}=-\frac12$ : c'est $\frac{2\pi}{3}$.
+\end{explication}
+\end{question}
+\begin{question}[plusieurs]
+Quelles égalités sont vraies pour tout réel $x$ du domaine indiqué ?
+\bonchoix{$\sin(\arcsin x)=x$ pour $x\in\ff{-1}1$}{$\arcsin x$ est un antécédent de $x$ par $\sin$.}
+\choix{$\arcsin(\sin x)=x$ pour $x\in\R$}{Faux pour $x=\pi$ : $\arcsin(\sin\pi)=0$.}
+\bonchoix{$\arctan(\tan x)=x$ pour $x\in\oo{-\frac\pi2}{\frac\pi2}$}{C'est l'intervalle sur lequel on a restreint $\tan$.}
+\bonchoix{$\cos(\arcsin x)=\sqrt{1-x^2}$ pour $x\in\ff{-1}1$}{Le cosinus est positif sur $\ff{-\frac\pi2}{\frac\pi2}$.}
+\begin{explication}
+$f\circ f^{-1}$ est l'identité sur tout le domaine de $f^{-1}$, mais $f^{-1}\circ f$ ne l'est que sur l'intervalle de restriction. La dernière formule est la proposition \voir{prop-arc-formules}.
+\end{explication}
+\end{question}
+\begin{question}
+Combien de solutions réelles a l'équation $x^3-3x=1$ ?
+\choix{$1$}{$1$ est entre les valeurs $-2$ et $2$ des extrema locaux : il y en a plus.}
+\choix{$2$}{Deux solutions seulement quand $m=\pm2$.}
+\bonchoix{$3$}{$\abs1<2$ : une solution sur chacun des trois intervalles de monotonie.}
+\begin{explication}
+Exemple \voir{ex-param} : $f(x)=x^3-3x$ croît jusqu'à $f(-1)=2$, décroît jusqu'à $f(1)=-2$, puis croît. La valeur $1$ est atteinte une fois sur chaque intervalle.
+\end{explication}
+\end{question}
+\begin{question}
+Soit $f$ continue et strictement croissante sur $\fo0{+\infty}$, avec $f(0)=1$ et $\lim_{+\infty}f=3$. Quel est l'intervalle $f(\fo0{+\infty})$ ?
+\choix{$\ff13$}{$3$ est une limite, pas une valeur : $f(x)<3$ pour tout $x$.}
+\bonchoix{$\fo13$}{$1$ est atteint en $0$ ; $3$ n'est jamais atteint (stricte croissance).}
+\choix{$\oo13$}{$1=f(0)$ est atteint.}
+\begin{explication}
+Théorème \voir{thm-bijection} : l'image est l'intervalle d'extrémités $f(0)=1$ (atteinte car $0\in I$) et $\lim_{+\infty}f=3$ (non atteinte car $+\infty\notin I$ et $f$ est strictement croissante).
+\end{explication}
+\end{question}
+\begin{question}[plusieurs]
+Soit $f:I\to J$ continue et strictement décroissante, avec $I$, $J$ intervalles et $f(I)=J$. Que peut-on affirmer ?
+\bonchoix{$f^{-1}$ est continue sur $J$.}{Théorème \voir{thm-bijection}, point 3.}
+\bonchoix{$f^{-1}$ est strictement décroissante.}{La réciproque a le même sens de variation.}
+\choix{$f^{-1}$ est strictement croissante.}{Le sens de variation est conservé : pensez à $x\mapsto-x$, sa propre réciproque.}
+\choix{$f^{-1}=\frac1f$.}{La réciproque n'est pas l'inverse pour la multiplication.}
+\begin{explication}
+Une bijection strictement décroissante a une réciproque strictement décroissante ; la continuité vient de ce que $f^{-1}$ est monotone d'image un intervalle.
+\end{explication}
+\end{question}
+\begin{question}
+Que vaut $\cos(\arctan 2)$ ?
+\choix{$\frac{2}{\sqrt5}$}{C'est $\sin(\arctan2)$.}
+\bonchoix{$\frac{1}{\sqrt5}$}{$\cos^2\theta=\frac1{1+\tan^2\theta}=\frac15$ et $\cos\theta>0$.}
+\choix{$\frac12$}{$\arctan 2$ n'est pas un angle remarquable.}
+\choix{$-\frac1{\sqrt5}$}{$\arctan2\in\oo{-\frac\pi2}{\frac\pi2}$ où le cosinus est positif.}
+\begin{explication}
+Avec $\theta=\arctan 2$ : $\cos\theta>0$ et $\cos^2\theta=\frac{1}{1+\tan^2\theta}=\frac15$.
+\end{explication}
+\end{question}
+\end{qcm}
+
+\rubrique{A}
+\begin{exo}[S][Une bijection de $\R$ sur $\oo{-1}1$]
+Soit $f(x)=\frac{x}{1+\abs x}$.
+\begin{enumerate}
+\item Étudier la parité de $f$ et ses variations sur $\fo0{+\infty}$.
+\item Montrer que $f$ réalise une bijection de $\R$ sur $\oo{-1}1$.
+\item Déterminer $f^{-1}$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item $f(-x)=\frac{-x}{1+\abs x}=-f(x)$ : $f$ est impaire. Sur $\fo0{+\infty}$, $f(x)=\frac{x}{1+x}=1-\frac1{1+x}$ est strictement croissante, $f(0)=0$ et $\lim_{+\infty}f=1$.
+\item $f$ est continue sur $\R$. Par imparité, elle est strictement croissante sur $\of{-\infty}0$ de limite $-1$ en $-\infty$, donc strictement croissante sur $\R$. Par le théorème \voir{thm-bijection}, elle réalise une bijection de $\R$ sur $f(\R)=\oo{-1}1$ (les limites $\pm1$ ne sont pas atteintes).
+\item Exemple \voir{ex-reciproque} : pour $y\in\fo01$, $x=\frac{y}{1-y}$ ; par imparité, $f^{-1}(y)=\frac{y}{1-\abs y}$ sur $\oo{-1}1$. Vérification : pour $y\ge0$, $f\big(\frac{y}{1-y}\big)=\frac{y/(1-y)}{1+y/(1-y)}=y$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Une involution homographique]
+Soit $f(x)=\frac{x+2}{x-1}$.
+\begin{enumerate}
+\item Montrer que $f$ envoie $\R\setminus\ens1$ dans $\R\setminus\ens1$.
+\item Calculer $f\circ f$. En déduire que $f$ est une bijection de $\R\setminus\ens1$ sur lui-même et donner $f^{-1}$.
+\item Retrouver la bijectivité à partir des variations de $f$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item $f(x)=1$ équivaut à $x+2=x-1$, impossible. Donc $f(x)\neq1$.
+\item $f(f(x))=\dfrac{\frac{x+2}{x-1}+2}{\frac{x+2}{x-1}-1}=\dfrac{x+2+2x-2}{x+2-x+1}=\dfrac{3x}{3}=x$. Ainsi $f\circ f=\mathrm{id}$ : $f$ est bijective et $f^{-1}=f$.
+\item $f(x)=1+\frac{3}{x-1}$ est strictement décroissante sur $\oo{-\infty}1$, de $1$ (limite en $-\infty$) à $-\infty$, et sur $\oo1{+\infty}$, de $+\infty$ à $1$. Par le théorème \voir{thm-bijection} sur chaque intervalle, $f$ envoie bijectivement $\oo{-\infty}1$ sur $\oo{-\infty}1$ et $\oo1{+\infty}$ sur $\oo1{+\infty}$ : c'est une bijection de $\R\setminus\ens1$ sur lui-même, bien qu'elle ne soit pas monotone sur cette réunion.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Valeurs des fonctions arc]
+Calculer :
+\[\arcsin\tfrac12,\quad\arccos\Big(-\tfrac{\sqrt2}2\Big),\quad\arctan(-\sqrt3),\quad\arcsin\Big(\sin\tfrac{5\pi}6\Big),\]
+\[\arccos\Big(\cos\big(-\tfrac\pi3\big)\Big),\quad\arctan\Big(\tan\tfrac{3\pi}4\Big),\quad\arcsin\Big(\sin\tfrac{7\pi}{6}\Big).\]
+\begin{corrige}
+$\arcsin\frac12=\frac\pi6$ ; $\arccos(-\frac{\sqrt2}2)=\frac{3\pi}4$ ; $\arctan(-\sqrt3)=-\frac\pi3$ ; $\sin\frac{5\pi}6=\sin\frac\pi6$ avec $\frac\pi6\in\ff{-\frac\pi2}{\frac\pi2}$, donc $\frac\pi6$ ; $\cos(-\frac\pi3)=\cos\frac\pi3$, donc $\frac\pi3$ ; $\tan\frac{3\pi}4=\tan(-\frac\pi4)$, donc $-\frac\pi4$ ; $\sin\frac{7\pi}6=-\frac12=\sin(-\frac\pi6)$, donc $-\frac\pi6$.
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Nombre de solutions]
+Soit $g(x)=x\ee^{-x}$. Selon la valeur du réel $m$, déterminer le nombre de solutions de l'équation $g(x)=m$.
+\begin{corrige}
+$g'(x)=(1-x)\ee^{-x}$. $g$ croît sur $\of{-\infty}1$ de $-\infty$ (limite en $-\infty$) à $g(1)=\ee^{-1}$, puis décroît sur $\fo1{+\infty}$ de $\ee^{-1}$ vers $0$ (croissances comparées), sans atteindre $0$. D'où : aucune solution si $m>\ee^{-1}$ ; une si $m=\ee^{-1}$ ; deux si $0<m<\ee^{-1}$ ; une si $m\le0$ (sur $\of{-\infty}1$ seulement, puisque $g>0$ sur $\oo0{+\infty}$).
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Simplifications]
+Simplifier, en précisant le domaine : $\sin(\arccos x)$, $\tan(\arcsin x)$, $\sin(\arctan x)$, $\cos(2\arctan x)$.
+\begin{corrige}
+\begin{itemize}
+\item Pour $x\in\ff{-1}1$ : $\sin(\arccos x)=\sqrt{1-x^2}$ (proposition \voir{prop-arc-formules}).
+\item Pour $x\in\oo{-1}1$ : $\tan(\arcsin x)=\frac{\sin(\arcsin x)}{\cos(\arcsin x)}=\frac{x}{\sqrt{1-x^2}}$.
+\item Pour $x\in\R$ : $\sin(\arctan x)=\tan(\arctan x)\cos(\arctan x)=\frac{x}{\sqrt{1+x^2}}$.
+\item Pour $x\in\R$ : $\cos(2\theta)=2\cos^2\theta-1$ avec $\cos^2(\arctan x)=\frac1{1+x^2}$, d'où $\frac{1-x^2}{1+x^2}$.
+\end{itemize}
+\end{corrige}
+\end{exo}
+
+\rubrique{B}
+\begin{exo}[S][Une réciproque non explicite]
+Soit $f(x)=x+\ee^x$.
+\begin{enumerate}
+\item Montrer que $f$ réalise une bijection de $\R$ sur $\R$, et que $f^{-1}$ est continue et strictement croissante.
+\item Calculer $f^{-1}(1)$ et $f^{-1}(1+\ee)$.
+\item Déterminer $\lim_{y\to+\infty}f^{-1}(y)$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item $f$ est continue et strictement croissante (somme de deux fonctions strictement croissantes), $\lim_{-\infty}f=-\infty$ et $\lim_{+\infty}f=+\infty$. Par le théorème \voir{thm-bijection}, $f:\R\to\R$ est bijective, de réciproque continue strictement croissante.
+\item $f(0)=1$ donc $f^{-1}(1)=0$ ; $f(1)=1+\ee$ donc $f^{-1}(1+\ee)=1$.
+\item $f^{-1}$ est croissante, donc a une limite en $+\infty$ (théorème \voir{thm-limite-monotone}) ; elle n'est pas majorée, car son image est $\R$. La limite est $+\infty$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[S][Somme d'arcs]
+\begin{enumerate}
+\item Démontrer que $\arctan x+\arctan\frac1x=\frac\pi2$ pour tout $x>0$. Que vaut cette somme pour $x<0$ ?
+\item Démontrer que $\arcsin x+\arccos x=\frac\pi2$ pour $x\in\ff{-1}1$, sans dérivée.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item Soit $x>0$ et $\theta=\arctan x\in\oo0{\frac\pi2}$. Alors $\frac\pi2-\theta\in\oo0{\frac\pi2}$ et $\tan(\frac\pi2-\theta)=\frac{\cos\theta}{\sin\theta}=\frac1x$, donc $\frac\pi2-\theta=\arctan\frac1x$. Pour $x<0$, par imparité de $\arctan$, la somme vaut $-\frac\pi2$.
+\item Proposition \voir{prop-arc-formules} : $\varphi=\frac\pi2-\arccos x\in\ff{-\frac\pi2}{\frac\pi2}$ et $\sin\varphi=\cos(\arccos x)=x$, donc $\varphi=\arcsin x$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Monotone et périodique]
+Montrer qu'une fonction monotone et périodique sur $\R$ est constante.
+\begin{corrige}
+Soit $f$ croissante et $T$-périodique, et $x<y$. Il existe $n\in\N$ avec $x+nT\ge y$. Alors $f(x)\le f(y)\le f(x+nT)=f(x)$, donc $f(y)=f(x)$. Si $f$ est décroissante, on applique ce qui précède à $-f$.
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Croissante et involutive]
+Soit $f:\R\to\R$ croissante telle que $f\circ f=\mathrm{id}_{\R}$. Montrer que $f=\mathrm{id}_{\R}$. Le résultat subsiste-t-il si $f$ est décroissante ?
+\begin{corrige}
+Soit $x$ réel. Si $f(x)>x$, la croissance donne $f(f(x))\ge f(x)$, soit $x\ge f(x)>x$ : absurde. De même $f(x)<x$ est impossible. Donc $f(x)=x$. Pour $f$ décroissante, non : $f(x)=-x$ et $f(x)=1-x$ sont des involutions décroissantes.
+\end{corrige}
+\end{exo}
+
+\rubrique{C}
+\begin{exo}[S][Vrai ou faux]
+\begin{enumerate}
+\item Une bijection de $\R$ sur $\R$ est strictement monotone.
+\item La somme de deux fonctions strictement croissantes est strictement croissante.
+\item Le produit de deux fonctions croissantes sur $\R$ est croissant.
+\item La composée de deux fonctions décroissantes est croissante.
+\item Si $f$ est croissante sur $\ff01$, elle est continue sur $\ff01$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item \textbf{Faux} : $f(x)=x$ pour $x\notin\ens{0,1}$, $f(0)=1$, $f(1)=0$ est bijective mais pas monotone. (Elle n'est pas continue : continue et injective sur un intervalle, elle serait strictement monotone, voir l'exercice \voir{exo-inj-mono}.)
+\item \textbf{Vrai} : $x<y\Rightarrow f(x)+g(x)<f(y)+g(y)$.
+\item \textbf{Faux} : $x\mapsto x$ est croissante, mais $x\mapsto x^2$ ne l'est pas sur $\R$. (Vrai pour des fonctions croissantes \emph{positives}.)
+\item \textbf{Vrai} : $x\le y\Rightarrow g(x)\ge g(y)\Rightarrow f(g(x))\le f(g(y))$.
+\item \textbf{Faux} : $\Ent$ est croissante sur $\ff01$ et discontinue en $1$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+
+\rubrique{D}
+\begin{exo}[A][Un zigzag : $\arcsin(\sin x)$]
+Soit $h(x)=\arcsin(\sin x)$.
+\begin{enumerate}
+\item Donner le domaine de $h$, sa parité, une période.
+\item Simplifier $h(x)$ sur $\ff{-\frac\pi2}{\frac\pi2}$, puis sur $\ff{\frac\pi2}{\frac{3\pi}2}$.
+\item Tracer le graphe de $h$ sur $\ff{-2\pi}{2\pi}$. La fonction $x\mapsto\sin(\arcsin x)$ a-t-elle le même graphe ?
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item $\sin x\in\ff{-1}1$ pour tout $x$ : $h$ est définie sur $\R$, impaire (composée de fonctions impaires) et $2\pi$-périodique.
+\item Sur $\ff{-\frac\pi2}{\frac\pi2}$, $h(x)=x$. Sur $\ff{\frac\pi2}{\frac{3\pi}2}$, $\pi-x\in\ff{-\frac\pi2}{\frac\pi2}$ et $\sin(\pi-x)=\sin x$, donc $h(x)=\pi-x$.
+\item Une ligne brisée (\og zigzag \fg) de pentes $\pm1$, de sommets $(\frac\pi2+2k\pi,\frac\pi2)$ et $(-\frac\pi2+2k\pi,-\frac\pi2)$. En revanche $\sin(\arcsin x)=x$ n'est définie que sur $\ff{-1}1$ : son graphe est le segment de la droite $y=x$ entre $(-1,-1)$ et $(1,1)$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[A][Sinus hyperbolique]
+Soit $\sh x=\frac{\ee^x-\ee^{-x}}{2}$.
+\begin{enumerate}
+\item Montrer que $\sh$ réalise une bijection de $\R$ sur $\R$.
+\item En résolvant $\sh x=y$, montrer que sa réciproque est $y\mapsto\ln\big(y+\sqrt{y^2+1}\big)$.
+\end{enumerate}
+\begin{corrige}
+\begin{enumerate}
+\item $\sh$ est continue, strictement croissante (comme $\ee^x$ et $-\ee^{-x}$) et tend vers $\pm\infty$ en $\pm\infty$ : théorème \voir{thm-bijection}.
+\item Avec $X=\ee^x>0$ : $\sh x=y\iff X-\frac1X=2y\iff X^2-2yX-1=0$. Les racines sont $y\pm\sqrt{y^2+1}$ ; leur produit vaut $-1$, une seule est positive : $X=y+\sqrt{y^2+1}$ (positive car $\sqrt{y^2+1}>\abs y$). Donc $x=\ln\big(y+\sqrt{y^2+1}\big)$.
+\end{enumerate}
+\end{corrige}
+\end{exo}
+\begin{exo}[D][Continue et injective implique strictement monotone]\label{exo-inj-mono}
+Soit $f$ continue et injective sur un intervalle $I$. On veut montrer que $f$ est strictement monotone.
+\begin{enumerate}
+\item Soient $x<y<z$ dans $I$. Montrer que $f(y)$ est strictement compris entre $f(x)$ et $f(z)$.
+\item On fixe $a<b$ dans $I$ avec, par exemple, $f(a)<f(b)$. Pour $x<y$ dans $I$, on pose $\varphi(t)=f\big((1-t)b+ty\big)-f\big((1-t)a+tx\big)$ pour $t\in\ff01$. Montrer que $\varphi$ ne s'annule pas, et conclure que $f(x)<f(y)$.
+\end{enumerate}
+\begin{indication}
+1. Si par exemple $f(y)>f(z)>f(x)$, appliquer le théorème des valeurs intermédiaires sur $\ff xy$ à la valeur $f(z)$. 2. $(1-t)a+tx<(1-t)b+ty$.
+\end{indication}
+\begin{corrige}
+\begin{enumerate}
+\item $f(y)$ est différent de $f(x)$ et $f(z)$ par injectivité. Supposons $f(y)$ hors de l'intervalle d'extrémités $f(x)$, $f(z)$, par exemple $f(y)>\max(f(x),f(z))$. Si $f(x)<f(z)$, la valeur $f(z)$ est strictement entre $f(x)$ et $f(y)$, donc atteinte en un $c\in\oo xy$ ; mais $c\neq z$ puisque $z>y$ : contradiction avec l'injectivité. Si $f(z)<f(x)$, la valeur $f(x)$ est entre $f(z)$ et $f(y)$, atteinte sur $\oo yz$ : même contradiction. Le cas $f(y)<\min$ est symétrique.
+\item Pour $t\in\ff01$, $u(t)=(1-t)a+tx$ et $v(t)=(1-t)b+ty$ sont dans $I$ (intervalle) et $u(t)<v(t)$. Par injectivité, $\varphi(t)\neq0$. Or $\varphi$ est continue, $\varphi(0)=f(b)-f(a)>0$ ; par le théorème des valeurs intermédiaires, $\varphi$ garde ce signe, et $\varphi(1)=f(y)-f(x)>0$. Donc $f$ est strictement croissante. (La question 1 n'est pas nécessaire pour cette méthode ; elle donne une autre preuve classique.)
+\end{enumerate}
+\end{corrige}
+\end{exo}
+
+\begin{bilan}
+\item J'énonce le théorème de la limite monotone et je l'utilise pour obtenir l'existence d'une limite.
+\item Je montre qu'une fonction est une bijection entre deux intervalles en citant le théorème de la bijection.
+\item Je dénombre les solutions de $f(x)=m$ à partir d'un tableau de variations complet.
+\item Je connais domaines, valeurs et graphes de $\arcsin$, $\arccos$, $\arctan$, et je calcule $\arccos(\cos x)$.
+\item Je démontre les formules $\cos(\arcsin x)=\sqrt{1-x^2}$ et $\arcsin x+\arccos x=\frac\pi2$.
+\end{bilan}

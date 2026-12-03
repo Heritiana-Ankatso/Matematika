@@ -41,6 +41,9 @@ def inputs():
     if 'annalsBank' in manifest:
         result['annals'] = fingerprint(['content/tex/annals/**/*', 'content/tex/core/**/*', 'scripts/build-annals.py', 'scripts/annals-code.py', 'scripts/build-annals-pdf.py'], manifest['annalsBank'])
     result['static-site'] = fingerprint(['site/**/*', 'content/data/edition.json', 'editions/*/scope.json'])
+    result['analyse-1'] = fingerprint(['content/university/analyse-1/**/*', 'scripts/build-analyse1.py', 'scripts/build-algebre1.py', 'scripts/unilesson.py',
+                                       'site/styles/algebra1.css', 'site/styles/analysis1.css', 'site/js/algebra1-*.js', 'site/js/analysis1-*.js'],
+                                      [s for s in manifest['university']['sections'] if s['id'] == 'analyse-1'])
     result['algebre-1'] = fingerprint(['content/university/algebre-1/**/*', 'scripts/build-algebre1.py', 'scripts/unilesson.py', 'site/styles/algebra1.css', 'site/js/algebra1-*.js'],
                                       [s for s in manifest['university']['sections'] if s['id'] == 'algebre-1'])
     result['foundations'] = fingerprint(
@@ -104,6 +107,8 @@ def run_job(key):
         return
     elif key == 'algebre-1':
         command(sys.executable, 'scripts/build-algebre1.py')
+    elif key == 'analyse-1':
+        command(sys.executable, 'scripts/build-analyse1.py')
     elif key == 'foundations':
         if any(s['id'] == 'foundations' for s in catalog.load()['university']['sections']):
             command(sys.executable, 'scripts/build-university.py')

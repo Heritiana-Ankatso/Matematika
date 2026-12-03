@@ -379,6 +379,11 @@ def html_blocks(nodes, ctx):
                        f'<noscript><p><a href="{html.escape(src)}">Ouvrir le diaporama interactif</a>.</p></noscript></figure>')
         elif t == 'rappel':   # outside an exercise: a reminder folded where it is written
             out.append(rappel_html(nd, ctx))
+        elif t == 'exercices' and ctx.get('exam'):   # an exam paper (Analyse 1 partiel and examen): the subject, then hints and solutions
+            ctx['toc'].append((2, 'exercices', 'Sujet'))
+            out.append('<section class="exercises" id="exercices" aria-labelledby="exercices-h"><h2 id="exercices-h"><span class="secnum">✎</span> Sujet</h2>'
+                       '<p class="lede">Compose d’abord en temps limité, sans document ni calculatrice. Ouvre ensuite, exercice par exercice, l’indication si tu bloques puis le corrigé détaillé avec son barème.</p>')
+            ctx['in_ex'] = True
         elif t == 'exercices' and nd.get('plain'):   # exercises without rubrics or levels (Fourier, Fondements, Module)
             ctx['toc'].append((2, 'exercices', 'Exercices et problèmes'))
             out.append('<section class="exercises" id="exercices" aria-labelledby="exercices-h"><h2 id="exercices-h"><span class="secnum">✎</span> Exercices et problèmes</h2>'
@@ -541,9 +546,10 @@ ALGEBRE1 = {'name': 'Algèbre 1', 'home': 'index.html', 'root': '../../../../', 
 
 def page_html(ch, chapters, labels, pdfs, coll=ALGEBRE1):
     """One lesson page. `coll`: name, home (the collection's first page, relative to the lesson), root (the site, relative to
-    the lesson), store (the browser key of the reader's progress), footer. `pdfs`: (href relative to the lesson, label)."""
+    the lesson), store (the browser key of the reader's progress), footer; optional `css` and `modules` (keys of ASSETS, default
+    the Algèbre 1 sheet and figures; Analyse 1 adds its own). `ch['exam']` marks an exam paper (heading « Sujet »). `pdfs`: (href relative to the lesson, label)."""
     R = coll['root']
-    ctx = {'root': R, 'labels': labels, 'page': ch['slide'], 'toc': [], 'sec': 0, 'sub': 0, 'rub': 'A', 'exos': 0, 'qcms': 0, 'widgets': 0, 'prefix': ch['prefix'], 'in_ex': False}
+    ctx = {'root': R, 'labels': labels, 'page': ch['slide'], 'toc': [], 'sec': 0, 'sub': 0, 'rub': 'A', 'exos': 0, 'qcms': 0, 'widgets': 0, 'prefix': ch['prefix'], 'in_ex': False, 'exam': ch.get('exam')}
     body = html_blocks(ch['nodes'], ctx)
     meta = ch['meta']; inl = lambda s: html_inline(s, labels, ch['slide'])
     get = lambda t: next((n for n in ch['nodes'] if n['t'] == t), None)
@@ -585,10 +591,10 @@ def page_html(ch, chapters, labels, pdfs, coll=ALGEBRE1):
 <meta name="description" content="{html.escape(meta["summary"][0])}">
 <script>try{{if(window.top!==window.self)document.documentElement.classList.add('embedded')}}catch(e){{}}</script>
 <script>try{{var t=localStorage.getItem('maths-explorer-theme');if(t==='jour'||t==='nuit')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
-<link rel="stylesheet" href="{R}styles/algebra1.css{version('css')}">
+{''.join(f'<link rel="stylesheet" href="{R}styles/{ASSETS[k].name}{version(k)}">' for k in coll.get('css', ['css']))}
 <script>window.MathJax={{tex:{{inlineMath:[['\\\\(','\\\\)']],displayMath:[['\\\\[','\\\\]']],macros:{macros}}},svg:{{fontCache:'global'}},options:{{enableAssistiveMml:true}}}};</script>
 <script defer src="{R}vendor/mathjax-tex-svg.js"></script>
-<script type="module" src="{R}js/algebra1-widgets.js{version(*[k for k in ASSETS if k != 'css'])}"></script>
+{''.join(f'<script type="module" src="{R}js/{ASSETS[k].name}{version(*[a for a in ASSETS if not a.endswith("css")])}"></script>' for k in coll.get('modules', ['js']))}
 </head><body>
 <a class="skip" href="#main">Aller au contenu</a>
 <div class="topbar"><a class="brand" href="{R}index.html#university">Matematika</a><span class="crumbs"><a href="{R}index.html#university">Université</a> / <a href="{coll["home"]}">{html.escape(coll["name"])}</a></span><button type="button" class="theme" data-theme-toggle aria-label="Changer de thème"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div>
