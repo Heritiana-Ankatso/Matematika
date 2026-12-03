@@ -23,6 +23,7 @@ rubrics (A techniques, B proofs, C decisions and counterexamples, D synthesis) a
 | `\label{key}` inside a box or an exercise, `\voir{key}` anywhere | cross-reference, rendered "Théorème 4.7" with a link |
 | `\begin{preuve}[titre] ... \end{preuve}` | proof (open by default on the web) |
 | `\widget{venn}`, `\widget[ring]{zn}` | interactive figure (`site/js/analysis1-widgets.js`, maths in `analysis1-model.js`): `epsdelta`, `sequences`, `ivt`, `inverse`, `tangent`, `mvt`, `taylor`, `extrema`; a note in the PDFs |
+| `\labo[légende]{derivative}` | a laboratory experiment (`<experiment>[/<mission>]`) embedded in the lesson, loaded when scrolled to; ignored by the PDFs (renderer `scripts/unilesson.py`, shared by every university lesson) |
 | `\exercices` | starts the exercise part of the lesson |
 | `\rubrique{A}` | rubric A, B, C or D |
 | `\begin{exo}[S][titre] ... \begin{indication} ... \end{indication} \begin{corrige} ... \end{corrige} \end{exo}` | exercise, level S, A or D |

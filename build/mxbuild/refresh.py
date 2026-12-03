@@ -41,16 +41,20 @@ def inputs():
     if 'annalsBank' in manifest:
         result['annals'] = fingerprint(['content/tex/annals/**/*', 'content/tex/core/**/*', 'scripts/build-annals.py', 'scripts/annals-code.py', 'scripts/build-annals-pdf.py'], manifest['annalsBank'])
     result['static-site'] = fingerprint(['site/**/*', 'content/data/edition.json', 'editions/*/scope.json'])
-    result['fourier'] = fingerprint(['content/university/fourier/**/*','scripts/build-fourier.py'],[s for s in manifest['university']['sections'] if s['id']=='fourier'])
-    result['analyse-1'] = fingerprint(['content/university/analyse-1/**/*', 'scripts/build-analyse1.py', 'scripts/build-algebre1.py',
+    result['analyse-1'] = fingerprint(['content/university/analyse-1/**/*', 'scripts/build-analyse1.py', 'scripts/build-algebre1.py', 'scripts/unilesson.py',
                                        'site/styles/algebra1.css', 'site/styles/analysis1.css', 'site/js/algebra1-*.js', 'site/js/analysis1-*.js'],
                                       [s for s in manifest['university']['sections'] if s['id'] == 'analyse-1'])
-    result['algebre-1'] = fingerprint(['content/university/algebre-1/**/*', 'scripts/build-algebre1.py', 'site/styles/algebra1.css', 'site/js/algebra1-*.js'],
+    result['algebre-1'] = fingerprint(['content/university/algebre-1/**/*', 'scripts/build-algebre1.py', 'scripts/unilesson.py', 'site/styles/algebra1.css', 'site/js/algebra1-*.js'],
                                       [s for s in manifest['university']['sections'] if s['id'] == 'algebre-1'])
     result['foundations'] = fingerprint(
         ['content/tex/university/foundations/**/*', 'content/slides/university/foundations/*',
          'scripts/build-university.py'],
         [s for s in manifest['university']['sections'] if s['id'] == 'foundations'])
+    # The web lessons of Fondements and of the module, from their TeX sources (scripts/build-university-lessons.py).
+    result['university-lessons'] = fingerprint(
+        ['content/tex/university/foundations/sections/*', 'content/tex/university/foundations/answers/*',
+         'content/university/module-maths/3_Sources_LaTeX/cahier/*', 'scripts/unilesson.py', 'scripts/build-university-lessons.py'],
+        [s for s in manifest['university']['sections'] if s['id'] in ('foundations', 'module-maths')])
     result['module-tex'] = fingerprint(['content/university/module-maths/3_Sources_LaTeX/**/*','scripts/build-module-maths.py'])
     result['module'] = fingerprint(['content/university/module-maths/**/*', 'scripts/build-module-maths.py'],
                                   [s for s in manifest['university']['sections'] if s['id'] == 'module-maths'])
@@ -101,8 +105,6 @@ def run_job(key):
     elif key == 'static-site':
         # site.write() below copies source and updates linked catalogue metadata.
         return
-    elif key == 'fourier':
-        command(sys.executable, 'scripts/build-fourier.py')
     elif key == 'algebre-1':
         command(sys.executable, 'scripts/build-algebre1.py')
     elif key == 'analyse-1':
@@ -110,6 +112,8 @@ def run_job(key):
     elif key == 'foundations':
         if any(s['id'] == 'foundations' for s in catalog.load()['university']['sections']):
             command(sys.executable, 'scripts/build-university.py')
+    elif key == 'university-lessons':
+        command(sys.executable, 'scripts/build-university-lessons.py')
     elif key == 'module-tex':
         command(sys.executable, 'scripts/build-module-maths.py', '--compile')
     elif key == 'module':

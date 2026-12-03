@@ -4,7 +4,7 @@
 <meta name="description" content="Sujet d&#x27;examen en 3 heures sur tout le cours, noté sur 20 : questions de cours avec démonstration, calcul de limites et de dérivées, étude d&#x27;une fonction et de sa réciproque, accroissements finis et inégalités, et un problème sur une suite récurrente. Corrigé détaillé et barème.">
 <script>try{if(window.top!==window.self)document.documentElement.classList.add('embedded')}catch(e){}</script>
 <script>try{var t=localStorage.getItem('maths-explorer-theme');if(t==='jour'||t==='nuit')document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="../../../../styles/algebra1.css?v=bcf6e4a23b21"><link rel="stylesheet" href="../../../../styles/analysis1.css?v=af455c1156b4">
+<link rel="stylesheet" href="../../../../styles/algebra1.css?v=17a0a54da794"><link rel="stylesheet" href="../../../../styles/analysis1.css?v=af455c1156b4">
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],macros:{"N": "\\mathbb{N}", "Z": "\\mathbb{Z}", "Q": "\\mathbb{Q}", "R": "\\mathbb{R}", "C": "\\mathbb{C}", "K": "\\mathbb{K}", "parties": "\\mathcal{P}", "Card": "\\operatorname{Card}", "pgcd": "\\operatorname{pgcd}", "ppcm": "\\operatorname{ppcm}", "Ker": "\\operatorname{Ker}", "Img": "\\operatorname{Im}", "Id": "\\mathrm{Id}", "id": "\\mathrm{id}", "GL": "\\mathrm{GL}", "SL": "\\mathrm{SL}", "rg": "\\operatorname{rang}", "Mat": "\\mathcal{M}", "cl": ["\\overline{#1}", 1], "ens": ["\\{#1\\}", 1], "abs": ["\\left\\lvert #1\\right\\rvert", 1], "norm": ["\\left\\lVert #1\\right\\rVert", 1], "Aut": "\\operatorname{Aut}", "Inn": "\\operatorname{Inn}", "Fix": "\\operatorname{Fix}", "Syl": "\\operatorname{Syl}", "sgn": "\\operatorname{sgn}", "tr": "^{T}", "Vect": "\\operatorname{L}", "Hom": "\\operatorname{Hom}", "ee": "\\mathrm{e}", "ii": "\\mathrm{i}", "dd": "\\mathrm{d}", "Ent": "\\operatorname{E}", "Df": "\\mathcal{D}", "ch": "\\operatorname{ch}", "sh": "\\operatorname{sh}", "ff": ["\\left[#1,#2\\right]", 2], "oo": ["\\left]#1,#2\\right[", 2], "of": ["\\left]#1,#2\\right]", 2], "fo": ["\\left[#1,#2\\right[", 2], "limx": ["\\lim_{x\\to #1}", 1], "Cl": ["\\mathcal{C}^{#1}", 1]}},svg:{fontCache:'global'},options:{enableAssistiveMml:true}};</script>
 <script defer src="../../../../vendor/mathjax-tex-svg.js"></script>
 <script type="module" src="../../../../js/algebra1-widgets.js?v=92dc72ca288f"></script><script type="module" src="../../../../js/analysis1-widgets.js?v=92dc72ca288f"></script>
@@ -28,13 +28,35 @@ var levels={S:1,A:1,D:1},rubs={A:1,B:1,C:1,D:1},hide=document.querySelector('[da
 document.querySelectorAll('[data-level],[data-rub]').forEach(function(b){if(b.tagName!=='BUTTON')return;b.addEventListener('click',function(){var map=b.dataset.level?levels:rubs,k=b.dataset.level||b.dataset.rub;map[k]=!map[k];b.setAttribute('aria-pressed',String(!!map[k]));apply();})});
 if(hide)hide.addEventListener('change',apply);
 function apply(){var ex=[].slice.call(document.querySelectorAll('article.exo')),shown=0,done=0;
-ex.forEach(function(a){var cb=a.querySelector('[data-done]'),d=cb&&cb.checked;if(d)done++;var on=levels[a.dataset.level]&&rubs[a.dataset.rub]&&!(hide&&hide.checked&&d);a.hidden=!on;if(on)shown++;a.classList.toggle('is-done',!!d)});
+ex.forEach(function(a){var cb=a.querySelector('[data-done]'),d=cb&&cb.checked;if(d)done++;var lv=a.dataset.level,rb=a.dataset.rub,on=(!(lv in levels)||levels[lv])&&(!(rb in rubs)||rubs[rb])&&!(hide&&hide.checked&&d);a.hidden=!on;if(on)shown++;a.classList.toggle('is-done',!!d)});
 document.querySelectorAll('[data-rub-head]').forEach(function(h){h.hidden=!rubs[h.dataset.rubHead]});
 var o=document.querySelector('.progress');if(o)o.textContent=done+' / '+ex.length+' maîtrisés · '+shown+' affichés';}
 apply();
 var tg=document.querySelector('[data-theme-toggle]');if(tg)tg.addEventListener('click',function(){var r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'nuit':'jour'),n=cur==='nuit'?'jour':'nuit';r.dataset.theme=n;try{localStorage.setItem('maths-explorer-theme',n)}catch(e){}});
 var links=[].slice.call(document.querySelectorAll('.toc a')),targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
 if('IntersectionObserver'in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var i=targets.indexOf(e.target);links.forEach(function(l,k){l.classList.toggle('is-here',k===i)})}})},{rootMargin:'0px 0px -70% 0px'});targets.forEach(function(t){t&&io.observe(t)})}
-if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t){var d=t.closest('article.exo');if(d)d.hidden=false}}
+if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t){var d=t.closest('article.exo');if(d)d.hidden=false;if(t.tagName==='DETAILS')t.open=true}}
+// Embedded figures (laboratory, interactive deck): framed when they near the viewport; a laboratory frame takes the height its page reports.
+var frames=[];function load(f){if(f.dataset.loaded)return;f.dataset.loaded='1';var i=document.createElement('iframe');i.src=f.dataset.embedSrc;i.title=f.querySelector('figcaption').textContent.trim();i.setAttribute('allow','fullscreen');f.appendChild(i);frames.push(i)}
+var embeds=[].slice.call(document.querySelectorAll('[data-embed-src]'));
+if('IntersectionObserver'in window){var eo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){eo.unobserve(e.target);load(e.target)}})},{rootMargin:'600px 0px'});embeds.forEach(function(f){eo.observe(f)})}else embeds.forEach(load);
+addEventListener('message',function(e){var m=e.data;if(!m||m.type!=='lab-embed-height')return;frames.forEach(function(i){if(i.contentWindow===e.source)i.style.height=Math.max(320,Math.min(2400,+m.height||0))+'px'})});
+if(tg)tg.addEventListener('click',function(){var th=document.documentElement.dataset.theme;frames.forEach(function(i){try{i.contentWindow.postMessage({type:'lab-embed-theme',theme:th},'*')}catch(e){}})});
+// A cross-reference shows what it names (a definition, a theorem, an exercise) in a card, on hover or keyboard focus; a click still goes there.
+var peek=null,timer=0,owner=null;
+function unpeek(){clearTimeout(timer);if(peek){peek.remove();peek=null}if(owner){owner.removeAttribute('aria-describedby');owner=null}}
+function peekAt(a){var h=a.getAttribute('href')||'';if(h.charAt(0)!=='#')return;var t=document.getElementById(h.slice(1));if(!t||!t.matches('.box,article.exo'))return;unpeek();
+var c=t.cloneNode(true);c.removeAttribute('id');[].forEach.call(c.querySelectorAll('[id]'),function(x){x.removeAttribute('id')});[].forEach.call(c.querySelectorAll('details.indication,details.corrige,.rappels,label.done,input'),function(x){x.remove()});if(c.tagName==='DETAILS')c.open=true;c.hidden=false;
+peek=document.createElement('div');peek.className='peek';peek.id='peek';peek.setAttribute('role','tooltip');peek.appendChild(c);document.body.appendChild(peek);owner=a;a.setAttribute('aria-describedby','peek');
+var r=a.getBoundingClientRect(),w=peek.offsetWidth,ph=peek.offsetHeight,left=Math.max(8,Math.min(r.left,innerWidth-w-8)),top=r.bottom+8;if(top+ph>innerHeight-8&&r.top-ph-8>8)top=r.top-ph-8;
+peek.style.left=(left+scrollX)+'px';peek.style.top=(top+scrollY)+'px';
+peek.addEventListener('mouseenter',function(){clearTimeout(timer)});peek.addEventListener('mouseleave',function(){clearTimeout(timer);timer=setTimeout(unpeek,150)})}
+function near(e){return e.target.closest&&e.target.closest('a.xref')}
+document.addEventListener('mouseover',function(e){var a=near(e);if(a&&!a.closest('.peek')){clearTimeout(timer);timer=setTimeout(function(){peekAt(a)},250)}});
+document.addEventListener('mouseout',function(e){if(near(e)){clearTimeout(timer);timer=setTimeout(unpeek,200)}});
+document.addEventListener('focusin',function(e){var a=near(e);if(a&&!a.closest('.peek'))peekAt(a)});
+document.addEventListener('focusout',function(e){if(near(e))unpeek()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')unpeek()});
+addEventListener('scroll',function(){if(peek&&owner){var r=owner.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)unpeek()}},{passive:true});
 })();</script>
 </body></html>

@@ -43,7 +43,6 @@ export const LIT = {
   'analyse-1': ['ar'],
   foundations: ['log', 'ens'],
   'module-maths': ['ar', 'ed', 'lin'],
-  fourier: ['harm'],
 };
 export const fieldById = (id) => FIELDS.find((f) => f.id === id) || null;
 export const litFields = () => new Set(Object.values(LIT).flat());

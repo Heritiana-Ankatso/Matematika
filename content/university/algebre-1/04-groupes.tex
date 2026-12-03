@@ -13,10 +13,10 @@ Chapitre 1 : applications bijectives, relations d'équivalence, quotient, $\Z/n\
 \end{prerequis}
 
 \section{Lois et structures algébriques}
-\begin{definition}[Loi de composition interne]
+\begin{definition}[Loi de composition interne]\label{def-loi-de-composition-interne}
 Une \textbf{loi de composition interne} (ou opération binaire) sur un ensemble $E$ est une application $E\times E\to E$, $(x,y)\mapsto x\star y$. Une partie $T\subset E$ est \textbf{fermée} (ou stable) pour $\star$ si $x\star y\in T$ dès que $x,y\in T$. Le couple $(E,\star)$ est une \textbf{structure algébrique}. Pour $E$ fini, la loi se résume dans sa \textbf{table de Cayley} : la case (ligne $x$, colonne $y$) contient $x\star y$.
 \end{definition}
-\begin{definition}[Propriétés d'une loi]
+\begin{definition}[Propriétés d'une loi]\label{def-proprietes-d-une-loi}
 La loi $\star$ est \textbf{associative} si $(x\star y)\star z=x\star(y\star z)$ pour tous $x,y,z$ ; \textbf{commutative} si $x\star y=y\star x$. Un élément $e$ est \textbf{neutre} si $e\star x=x\star e=x$ pour tout $x$. Si $e$ est neutre, $y$ est un \textbf{inverse} (ou symétrique) de $x$ si $x\star y=y\star x=e$.
 \end{definition}
 \begin{proposition}[Unicités]\label{prop-unicite-neutre}
@@ -57,7 +57,7 @@ Chaque axiome se vérifie composante par composante.
 \end{methode}
 
 \section{Sous-groupes, ordre, groupes cycliques}
-\begin{definition}[Sous-groupe]
+\begin{definition}[Sous-groupe]\label{def-sous-groupe}
 Une partie $H$ d'un groupe $G$ est un \textbf{sous-groupe}, noté $H<G$, si elle est un groupe pour la loi de $G$ restreinte à $H$. Les sous-groupes $\ens e$ et $G$ sont les sous-groupes \textbf{triviaux} ; les autres sont dits propres.
 \end{definition}
 \begin{theoreme}[Critère de sous-groupe]\label{thm-critere-sg}
@@ -75,7 +75,7 @@ Une intersection de sous-groupes est un sous-groupe. Une réunion de deux sous-g
 \begin{preuve}
 Le critère se vérifie dans chacun. Pour la réunion, la preuve est celle des sous-espaces (\voir{prop-inter-sev}) : si $h\in H\setminus K$ et $k\in K\setminus H$, alors $hk\notin H\cup K$. Exemple : $2\Z\cup3\Z$ contient $2$ et $3$ mais pas $5$.
 \end{preuve}
-\begin{definition}[Sous-groupe engendré, ordre d'un élément]
+\begin{definition}[Sous-groupe engendré, ordre d'un élément]\label{def-sous-groupe-engendre-ordre-d-un-element}
 Pour $g\in G$, on pose $g^0=e$, $g^{k+1}=g^kg$ et $g^{-k}=(g^{-1})^k$ ; alors $g^{k+l}=g^kg^l$. Le \textbf{sous-groupe engendré} par $g$ est $\langle g\rangle=\ens{g^k\mid k\in\Z}$. $G$ est \textbf{cyclique} s'il existe $g$ avec $G=\langle g\rangle$. L'\textbf{ordre} de $g$, noté $\abs g$, est l'ordre de $\langle g\rangle$ (éventuellement infini).
 \end{definition}
 \begin{proposition}\label{prop-engendre-g}
@@ -113,7 +113,7 @@ La ligne de $a$ est $(ax)_{x\in G}$ ; $x\mapsto ax$ est une bijection de $G$ (de
 \begin{intuition}
 Les groupes $(\Z/2\Z,+)$ et $(\ens{1,-1},\times)$ ont \og la même \fg{} table, à un renommage près : $\cl0\leftrightarrow1$, $\cl1\leftrightarrow-1$. Un isomorphisme est précisément un renommage qui respecte la loi ; un homomorphisme est une application qui respecte la loi sans être forcément bijective.
 \end{intuition}
-\begin{definition}[Homomorphisme, isomorphisme]
+\begin{definition}[Homomorphisme, isomorphisme]\label{def-homomorphisme-isomorphisme}
 Une application $f:(G_1,\star_1)\to(G_2,\star_2)$ entre groupes est un \textbf{homomorphisme} (ou morphisme) si $f(x\star_1y)=f(x)\star_2f(y)$ pour tous $x,y$. Un \textbf{isomorphisme} est un homomorphisme bijectif ; s'il en existe un, $G_1$ et $G_2$ sont \textbf{isomorphes}, noté $G_1\simeq G_2$.
 \end{definition}
 \begin{exemple}
@@ -125,7 +125,7 @@ Si $f:G_1\to G_2$ est un homomorphisme : $f(e_1)=e_2$ et $f(x^{-1})=f(x)^{-1}$ ;
 \begin{preuve}
 $f(e_1)=f(e_1e_1)=f(e_1)f(e_1)$ ; on simplifie par $f(e_1)$ dans $G_2$. Puis $f(x)f(x^{-1})=f(xx^{-1})=f(e_1)=e_2$. Pour la réciproque $g$ d'un isomorphisme $f$ : $f(g(u)g(v))=f(g(u))f(g(v))=uv$, donc $g(u)g(v)=g(uv)$ en appliquant $g$.
 \end{preuve}
-\begin{definition}[Noyau, image]
+\begin{definition}[Noyau, image]\label{def-noyau-image}
 Le \textbf{noyau} de $f$ est $\Ker f=\ens{x\in G_1\mid f(x)=e_2}$ et son \textbf{image} est $\Img f=f(G_1)$.
 \end{definition}
 \begin{proposition}\label{prop-hom}
@@ -148,7 +148,7 @@ Une ficelle enroulée autour de clous $a,b,\dots$ se décrit par un mot en $a,a^
 \end{remarque}
 
 \section{Classes à gauche et théorème de Lagrange}
-\begin{definition}[Classes]
+\begin{definition}[Classes]\label{def-classes}
 Soit $H<G$. Pour $x\in G$, la \textbf{classe à gauche} de $x$ est $xH=\ens{xh\mid h\in H}$ et sa \textbf{classe à droite} est $Hx$. Ce sont les classes des relations d'équivalence $a\,\mathcal R_g\,b\iff b^{-1}a\in H$ et $a\,\mathcal R_d\,b\iff ab^{-1}\in H$. Le nombre de classes à gauche est l'\textbf{indice} de $H$, noté $[G:H]$.
 \end{definition}
 \begin{lemme}\label{lem-classes}
@@ -187,7 +187,7 @@ Si $f:G_1\to G_2$ est un homomorphisme et $K=\Ker f$, alors pour tout $x\in G_1$
 \begin{preuve}
 Si $k\in K$, $f(xkx^{-1})=f(x)e_2f(x)^{-1}=e_2$. Donc $xKx^{-1}\subset K$, c'est-à-dire $xK\subset Kx$ ; avec $x^{-1}$ à la place de $x$, $x^{-1}Kx\subset K$, c'est-à-dire $Kx\subset xK$.
 \end{preuve}
-\begin{definition}[Sous-groupe normal]
+\begin{definition}[Sous-groupe normal]\label{def-sous-groupe-normal}
 Un sous-groupe $H<G$ est \textbf{normal} (ou distingué), noté $H\lhd G$, si l'une des conditions équivalentes suivantes est vérifiée : (i) $xH=Hx$ pour tout $x\in G$ ; (ii) $xHx^{-1}=H$ pour tout $x$ ; (iii) $xhx^{-1}\in H$ pour tous $x\in G$, $h\in H$. Les relations $\mathcal R_g$ et $\mathcal R_d$ coïncident alors, et l'ensemble des classes est noté $G/H$.
 \end{definition}
 \begin{proposition}[Cas usuels]\label{prop-normaux-usuels}
@@ -239,7 +239,7 @@ Si $G=\langle g\rangle$, $\varphi:\Z\to G$, $k\mapsto g^k$ est un homomorphisme 
 \end{preuve}
 
 \section{Le groupe symétrique $S_n$}
-\begin{definition}[Permutations, cycles]
+\begin{definition}[Permutations, cycles]\label{def-permutations-cycles}
 $S_n$ est le groupe des bijections de $\ens{1,\dots,n}$, muni de la composition ; $\abs{S_n}=n!$. On écrit $\sigma$ en \textbf{notation à deux lignes} $\begin{pmatrix}1&2&\cdots&n\\\sigma(1)&\sigma(2)&\cdots&\sigma(n)\end{pmatrix}$. Pour $a_1,\dots,a_k$ distincts, le \textbf{$k$-cycle} $(a_1\,a_2\,\cdots\,a_k)$ envoie $a_1\mapsto a_2\mapsto\cdots\mapsto a_k\mapsto a_1$ et fixe les autres éléments ; son \textbf{support} est $\ens{a_1,\dots,a_k}$. Un $2$-cycle est une \textbf{transposition}. On compose \textbf{de droite à gauche} : $\sigma\tau=\sigma\circ\tau$.
 \end{definition}
 \begin{proposition}[Cycles disjoints, décomposition]\label{prop-cycles}
@@ -260,7 +260,7 @@ Si une permutation $\sigma\in S_n$ s'écrit comme produit de $k$ transpositions 
 \begin{preuve}
 Montrons que pour toute transposition $\tau=(a\,b)$, $c(\tau\sigma)=c(\sigma)\pm1$. Si $a$ et $b$ sont dans le même cycle de $\sigma$, écrivons ce cycle $(a\,x_1\cdots x_r\,b\,y_1\cdots y_s)$ ; on vérifie que $(a\,b)(a\,x_1\cdots x_r\,b\,y_1\cdots y_s)=(a\,x_1\cdots x_r)(b\,y_1\cdots y_s)$ : le cycle se coupe en deux. Si $a$ et $b$ sont dans deux cycles différents, la même identité lue de droite à gauche montre que les deux cycles fusionnent. Ainsi chaque multiplication par une transposition change la parité de $c$. Partant de $\id$ ($c=n$), après $k$ transpositions on a $c(\sigma)\equiv n-k\pmod 2$. Donc $k\equiv n-c(\sigma)$, qui ne dépend que de $\sigma$.
 \end{preuve}
-\begin{definition}[Signature, groupe alterné]
+\begin{definition}[Signature, groupe alterné]\label{def-signature-groupe-alterne}
 La \textbf{signature} de $\sigma$ est $\sgn(\sigma)=(-1)^k$ si $\sigma$ est produit de $k$ transpositions. $\sigma$ est \textbf{paire} si $\sgn(\sigma)=1$, \textbf{impaire} sinon. Les permutations paires forment le \textbf{groupe alterné} $A_n$.
 \end{definition}
 \begin{theoreme}[La signature est un homomorphisme]\label{thm-signature}
@@ -277,6 +277,8 @@ Un $k$-cycle est d'ordre $k$. Les cycles disjoints commutent, donc $\sigma^m=\ga
 \end{preuve}
 \widget{perms}
 Au laboratoire, \site{lab/shuffles}{Mélanger des cartes} anime ces calculs (ordre d'un mélange, nombre d'échanges, signature) et \site{lab/rubik}{Le Rubik's cube, un groupe dans la main} les applique au cube : la séquence $RU$ est d'ordre $105=3\times5\times7$, et le commutateur $RUR^{-1}U^{-1}$ ne déplace que 7 des 20 petits cubes.
+\labo[Mélanger des cartes : l'ordre d'un mélange est le ppcm des longueurs de ses cycles]{shuffles/lcm}
+\labo[Le Rubik's cube : un commutateur ne déplace que quelques petits cubes]{rubik/commutator}
 \begin{theoreme}[Cayley]\label{thm-cayley}
 Tout groupe fini $G$ d'ordre $n$ est isomorphe à un sous-groupe de $S_n$.
 \end{theoreme}
@@ -295,6 +297,7 @@ Une isométrie qui préserve le polygone fixe son centre $O$ et permute ses somm
 \end{preuve}
 \widget{dihedral}
 Au laboratoire, \site{lab/polygon}{Les symétries d'un polygone} fait tourner et retourner le polygone en trois dimensions et range les $2n$ éléments de $D_n$.
+\labo[Tourner puis retourner, ou retourner puis tourner : l'ordre compte]{polygon/order-matters}
 
 \section{Groupes de matrices}
 \begin{proposition}\label{prop-gl}
@@ -464,6 +467,9 @@ $\abs{\langle g\rangle}=\abs g$ ; si $\abs g=\abs G$, alors $\langle g\rangle=G$
 \rubrique{A}
 \begin{exo}[S][Compléter une table]
 Un groupe $G=\ens{e,a,b,c}$ d'ordre $4$ vérifie $a\star a=b$. (a) Compléter sa table de Cayley en justifiant chaque case. (b) Est-il abélien ? cyclique ? (c) Même question si l'on sait seulement que $a\star a=e$, $b\star b=e$ et $c\star c=e$.
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{thm-cycliques}
+\rappel{prop-carre-latin}
 \begin{indication}
 Chaque ligne et chaque colonne est un carré latin. Quel est l'ordre de $a$, sachant que $a^2\neq e$ et que l'ordre divise $4$ ?
 \end{indication}
@@ -475,12 +481,14 @@ Chaque ligne et chaque colonne est un carré latin. Quel est l'ordre de $a$, sac
 \end{exo}
 \begin{exo}[S][Groupe ou pas ?]
 Pour chaque structure, dire si c'est un monoïde, un groupe, un groupe abélien, et nommer l'axiome qui échoue : (a) $(\Z,-)$ ; (b) $(\N,+)$ ; (c) $(\Q^*,\times)$ ; (d) $(2\Z+1,+)$ ; (e) $(\ens{1,-1,i,-i},\times)$ ; (f) $(\Z/6\Z\setminus\ens{\cl0},\times)$ ; (g) $(\Z/7\Z\setminus\ens{\cl0},\times)$ ; (h) $(\Mat_2(\R),\times)$.
+\rappel{def-groupe}
 \begin{corrige}
 (a) Pas associative : $(1-1)-1=-1\neq1-(1-1)=1$. (b) Monoïde, pas groupe : $1$ n'a pas d'opposé dans $\N$. (c) Groupe abélien. (d) Pas une loi interne : $1+1=2$ est pair. (e) Groupe abélien (cyclique, engendré par $i$). (f) Pas une loi interne : $\cl2\cdot\cl3=\cl0$. (g) Groupe abélien d'ordre $6$ ($7$ premier). (h) Monoïde de neutre $I_2$, pas groupe ($0$ et toutes les singulières n'ont pas d'inverse), non commutatif.
 \end{corrige}
 \end{exo}
 \begin{exo}[S][Ordres d'éléments]
 (a) Donner l'ordre de chaque élément de $\Z/12\Z$. Lesquels engendrent $\Z/12\Z$ ? (b) Calculer l'ordre de $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$, de $\begin{pmatrix}0&1\\-1&-1\end{pmatrix}$ et de $\begin{pmatrix}1&1\\0&1\end{pmatrix}$ dans $\GL_2(\R)$. (c) Ordre de $(1\,2\,3)(4\,5)$ dans $S_5$ ; de $(\cl2,\cl3)$ dans $\Z/4\Z\times\Z/6\Z$.
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
 \begin{corrige}
 (a) L'ordre de $\cl k$ est $\frac{12}{\pgcd(k,12)}$ : $\cl0$ : 1 ; $\cl6$ : 2 ; $\cl4,\cl8$ : 3 ; $\cl3,\cl9$ : 4 ; $\cl2,\cl{10}$ : 6 ; $\cl1,\cl5,\cl7,\cl{11}$ : 12, qui sont les générateurs.
 (b) La première est la rotation d'angle $\frac\pi2$ : ordre 4. Pour $M=\begin{pmatrix}0&1\\-1&-1\end{pmatrix}$ : $M^2=\begin{pmatrix}-1&-1\\1&0\end{pmatrix}$ et $M^3=I_2$ : ordre 3. $T^k=\begin{pmatrix}1&k\\0&1\end{pmatrix}\neq I_2$ pour $k\neq0$ : ordre infini.
@@ -489,6 +497,9 @@ Pour chaque structure, dire si c'est un monoïde, un groupe, un groupe abélien,
 \end{exo}
 \begin{exo}[S][Tous les sous-groupes]
 (a) Lister tous les sous-groupes de $\Z/12\Z$ et de $\Z/8\Z$, avec leurs ordres. (b) Lister les sous-groupes de $\Z/2\Z\times\Z/2\Z$. (c) Quels sont les sous-groupes de $\Z$ qui contiennent $12$ ?
+\rappel{thm-critere-sg}
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{def-groupe}
 \begin{corrige}
 (a) Un par diviseur (\voir{prop-sg-Zn}) : dans $\Z/12\Z$, $\ens{\cl0}$, $\langle\cl6\rangle$ (ordre 2), $\langle\cl4\rangle$ (3), $\langle\cl3\rangle$ (4), $\langle\cl2\rangle$ (6), $\Z/12\Z$. Dans $\Z/8\Z$ : $\ens{\cl0}$, $\langle\cl4\rangle$, $\langle\cl2\rangle$, $\Z/8\Z$.
 (b) $\ens{(0,0)}$, les trois $\ens{(0,0),x}$ pour $x\neq(0,0)$, et le groupe entier : cinq sous-groupes (il y a donc plus de sous-groupes que de diviseurs de 4 ; le groupe n'est pas cyclique).
@@ -497,6 +508,9 @@ Pour chaque structure, dire si c'est un monoïde, un groupe, un groupe abélien,
 \end{exo}
 \begin{exo}[S][Calculer avec des permutations]
 Soient $\sigma=\begin{pmatrix}1&2&3&4&5&6\\4&6&1&3&5&2\end{pmatrix}$ et $\tau=(1\,2\,3\,4\,5\,6)$. (a) Écrire $\sigma$ en cycles disjoints, puis comme produit de transpositions. (b) Calculer $\sigma^{-1}$, $\sigma\tau$, $\tau\sigma$. (c) Donner la signature et l'ordre de $\sigma$, de $\tau$ et de $\sigma\tau$. Vérifier $\sgn(\sigma\tau)=\sgn(\sigma)\sgn(\tau)$ avec la figure.
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{def-signature-groupe-alterne}
+\rappel{def-permutations-cycles}
 \begin{corrige}
 (a) $1\mapsto4\mapsto3\mapsto1$, $2\mapsto6\mapsto2$, $5$ fixe : $\sigma=(1\,4\,3)(2\,6)=(1\,4)(4\,3)(2\,6)$.
 (b) $\sigma^{-1}=(1\,3\,4)(2\,6)$. $\sigma\tau$ : $1\overset\tau\mapsto2\overset\sigma\mapsto6$, $6\mapsto1\mapsto4$, $4\mapsto5\mapsto5$, $5\mapsto6\mapsto2$, $2\mapsto3\mapsto1$, $3\mapsto4\mapsto3$ : $\sigma\tau=(1\,6\,4\,5\,2)$. $\tau\sigma$ : $1\mapsto4\mapsto5$, $5\mapsto5\mapsto6$, $6\mapsto2\mapsto3$, $3\mapsto1\mapsto2$, $2\mapsto6\mapsto1$, $4\mapsto3\mapsto4$ : $\tau\sigma=(1\,5\,6\,3\,2)$. Ils diffèrent.
@@ -505,6 +519,9 @@ Soient $\sigma=\begin{pmatrix}1&2&3&4&5&6\\4&6&1&3&5&2\end{pmatrix}$ et $\tau=(1
 \end{exo}
 \begin{exo}[S][Noyau et image]
 (a) Soit $f:\Z\to\Z/6\Z$, $k\mapsto\cl{2k}$. Montrer que c'est un homomorphisme, déterminer $\Ker f$ et $\Img f$, énoncer le premier théorème d'isomorphisme et écrire côte à côte les tables de $\Z/\Ker f$ et de $\Img f$. (b) Même travail pour $g:\Z/6\Z\to\Z/6\Z$, $\cl k\mapsto\cl{3k}$, après avoir vérifié que $g$ est bien défini.
+\rappel{def-homomorphisme-isomorphisme}
+\rappel{def-noyau-image}
+\rappel{thm-iso1}
 \begin{corrige}
 (a) $f(k+l)=\cl{2k+2l}=f(k)+f(l)$. $\Ker f=\ens{k\mid6\mid2k}=3\Z$ ; $\Img f=\ens{\cl0,\cl2,\cl4}$. Premier théorème : $\Z/3\Z\simeq\ens{\cl0,\cl2,\cl4}$ via $\cl k\mapsto\cl{2k}$ ; les tables d'addition se correspondent case par case ($\cl1+\cl2=\cl0$ et $\cl2+\cl4=\cl0$, etc.).
 (b) Bien défini : si $k\equiv k'\pmod6$, alors $3k\equiv3k'\pmod{18}$, a fortiori modulo $6$. $\Ker g=\ens{\cl0,\cl2,\cl4}$, $\Img g=\ens{\cl0,\cl3}$, et $(\Z/6\Z)/\langle\cl2\rangle\simeq\ens{\cl0,\cl3}\simeq\Z/2\Z$ (ordres : $6/3=2$).
@@ -512,6 +529,9 @@ Soient $\sigma=\begin{pmatrix}1&2&3&4&5&6\\4&6&1&3&5&2\end{pmatrix}$ et $\tau=(1
 \end{exo}
 \begin{exo}[S][Le groupe $D_4$]
 (a) Lister les 8 éléments de $D_4$ comme puissances de $r$ et $r^k\tau$, et donner leurs ordres. (b) Calculer $(r\tau)(r^2\tau)$, $\tau r^3$ et $(r\tau)^2$. (c) Écrire $r$ et $\tau$ comme matrices de $O_2(\R)$, et comme permutations des sommets numérotés $1,2,3,4$ dans le sens direct. (d) $D_4$ est-il abélien ?
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{def-permutations-cycles}
+\rappel{prop-diedral}
 \begin{corrige}
 (a) $e$ (ordre 1), $r,r^3$ (ordre 4), $r^2$ (ordre 2), $\tau,r\tau,r^2\tau,r^3\tau$ (réflexions, ordre 2).
 (b) $(r\tau)(r^2\tau)=r^{1-2}=r^{-1}=r^3$. $\tau r^3=r^{-3}\tau=r\tau$. $(r\tau)^2=r^0=e$.
@@ -521,6 +541,8 @@ Soient $\sigma=\begin{pmatrix}1&2&3&4&5&6\\4&6&1&3&5&2\end{pmatrix}$ et $\tau=(1
 \end{exo}
 \begin{exo}[A][Compter par ordre]
 (a) Compter les éléments de chaque ordre dans $S_4$ et dans $A_4$. (b) Combien $D_n$ a-t-il d'éléments d'ordre 2 ? (c) Combien $S_5$ a-t-il d'éléments d'ordre 6 ?
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{prop-diedral}
 \begin{corrige}
 (a) $S_4$ : $\id$ (1) ; transpositions $\binom42=6$ (ordre 2) ; doubles transpositions $(a\,b)(c\,d)$ : 3 (ordre 2) ; 3-cycles : $4\cdot2=8$ (ordre 3) ; 4-cycles : $3!=6$ (ordre 4). Total $1+9+8+6=24$. $A_4$ : $\id$, les 3 doubles transpositions, les 8 3-cycles : $12$ éléments, sans élément d'ordre 4 ni 6.
 (b) Les $n$ réflexions, plus $r^{n/2}$ si $n$ est pair : $n$ ou $n+1$.
@@ -529,6 +551,9 @@ Soient $\sigma=\begin{pmatrix}1&2&3&4&5&6\\4&6&1&3&5&2\end{pmatrix}$ et $\tau=(1
 \end{exo}
 \begin{exo}[A][Les groupes d'ordre 4]
 Montrer qu'un groupe d'ordre 4 est isomorphe à $\Z/4\Z$ ou à $\Z/2\Z\times\Z/2\Z$, et que ces deux groupes ne sont pas isomorphes.
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{thm-iso1}
+\rappel{def-groupe}
 \begin{corrige}
 Les ordres possibles des éléments sont $1,2,4$ (Lagrange). S'il existe un élément d'ordre 4, le groupe est cyclique, donc $\simeq\Z/4\Z$ (\voir{thm-cycliques}). Sinon les trois éléments différents de $e$ sont d'ordre 2, et l'exercice \og Compléter une table \fg, cas (c), montre que la table est forcée : c'est celle de $\Z/2\Z\times\Z/2\Z$. Non isomorphes : un isomorphisme conserve l'ordre des éléments ($f(x)^k=e\iff x^k=e$ par injectivité), et $\Z/4\Z$ a un élément d'ordre 4 alors que $\Z/2\Z\times\Z/2\Z$ n'en a pas.
 \end{corrige}
@@ -537,72 +562,104 @@ Les ordres possibles des éléments sont $1,2,4$ (Lagrange). S'il existe un él�
 \rubrique{B}
 \begin{exo}[S][Les premières preuves]
 Démontrer : (a) l'unicité du neutre et de l'inverse ; (b) le critère de sous-groupe ; (c) que $\langle g\rangle$ est un sous-groupe ; (d) qu'une intersection de sous-groupes en est un ; (e) que les sous-groupes de $\Z$ sont les $n\Z$.
+\rappel{thm-critere-sg}
+\rappel{def-groupe}
 \begin{corrige}
 Voir \voir{prop-unicite-neutre}, \voir{thm-critere-sg}, \voir{prop-engendre-g}, \voir{prop-inter-sg}, \voir{thm-sg-Z}. Pour (e), l'idée clé est de prendre \emph{le plus petit élément strictement positif} de $H$ et d'utiliser la division euclidienne : le reste est dans $H$ et plus petit, donc nul.
 \end{corrige}
 \end{exo}
 \begin{exo}[S][Homomorphismes]
 Soit $f:G_1\to G_2$ un homomorphisme. Démontrer que $f(e_1)=e_2$, $f(x^{-1})=f(x)^{-1}$, que $\Ker f$ et $\Img f$ sont des sous-groupes, que $f$ est injectif si et seulement si $\Ker f=\ens{e_1}$, et que l'image directe et l'image réciproque d'un sous-groupe sont des sous-groupes.
+\rappel{thm-critere-sg}
+\rappel{def-homomorphisme-isomorphisme}
+\rappel{def-groupe}
 \begin{corrige}
 Voir \voir{prop-hom-base} et \voir{prop-hom}. Point de rédaction : pour l'injectivité, on transforme $f(x)=f(y)$ en $f(xy^{-1})=e_2$ ; c'est le seul endroit où l'on utilise vraiment la structure de groupe.
 \end{corrige}
 \end{exo}
 \begin{exo}[S][Lagrange et ses corollaires]
 (a) Rédiger la preuve du théorème de Lagrange en citant précisément le lemme sur les classes. (b) En déduire : l'ordre d'un élément divise l'ordre du groupe ; un groupe d'ordre premier est cyclique ; $a^{16}\equiv1\pmod{17}$ pour $17\nmid a$. (c) Un groupe d'ordre 15 peut-il avoir un sous-groupe d'ordre 4 ? un élément d'ordre 6 ?
+\rappel{thm-critere-sg}
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{thm-lagrange}
 \begin{corrige}
 (a) et (b) : voir \voir{thm-lagrange} et \voir{cor-lagrange} ; pour $17$, appliquer au groupe $(\Z/17\Z)^\times$ d'ordre 16. (c) Non et non : $4\nmid15$ et $6\nmid15$.
 \end{corrige}
 \end{exo}
 \begin{exo}[S][Normal ou pas]
 (a) Montrer que le noyau d'un homomorphisme est normal et que tout sous-groupe d'un groupe abélien est normal. (b) Montrer qu'un sous-groupe d'indice 2 est normal ; en déduire que $A_n\lhd S_n$ et que $\langle r\rangle\lhd D_n$. (c) Montrer que $H=\ens{\id,(1\,2)}$ n'est pas normal dans $S_3$, et en déduire qu'aucun homomorphisme de source $S_3$ n'a $H$ pour noyau.
+\rappel{thm-critere-sg}
+\rappel{def-homomorphisme-isomorphisme}
+\rappel{def-noyau-image}
 \begin{corrige}
 (a), (b) : voir \voir{prop-noyau-normal} et \voir{prop-normaux-usuels} ; $A_n$ et $\langle r\rangle$ sont d'indice $2$ ($\frac{n!}{n!/2}$ et $\frac{2n}n$). (c) $(1\,3)(1\,2)(1\,3)^{-1}=(1\,3)(1\,2)(1\,3)=(2\,3)\notin H$ (calcul de droite à gauche : $1\mapsto3\mapsto3\mapsto1$, $2\mapsto2\mapsto1\mapsto3$, $3\mapsto1\mapsto2\mapsto2$). Un noyau étant toujours normal, $H$ n'en est pas un.
 \end{corrige}
 \end{exo}
 \begin{exo}[S][Le quotient est bien défini]
 Soit $H\lhd G$. Démontrer que $(xH)(yH)=xyH$ ne dépend pas des représentants et fait de $G/H$ un groupe. Où la normalité intervient-elle exactement ? Montrer que la projection est un homomorphisme surjectif de noyau $H$.
+\rappel{def-homomorphisme-isomorphisme}
+\rappel{def-noyau-image}
+\rappel{def-sous-groupe-normal}
 \begin{corrige}
 Voir \voir{thm-quotient}. La normalité intervient pour faire passer $h$ à droite de $y$ : $hy=y(y^{-1}hy)$ avec $y^{-1}hy\in H$.
 \end{corrige}
 \end{exo}
 \begin{exo}[S][Le premier théorème d'isomorphisme]
 (a) Énoncer et démontrer le premier théorème d'isomorphisme, en commençant par la bonne définition de $\overline f$. (b) L'appliquer à $\det:\GL_2(\R)\to\R^*$ et à $\R\to\C^*$, $\theta\mapsto e^{2i\pi\theta}$. (c) L'appliquer à $\C^*\to\R_+^*$, $z\mapsto\abs z$.
+\rappel{def-homomorphisme-isomorphisme}
+\rappel{thm-iso1}
 \begin{corrige}
 (a) et (b) : voir \voir{thm-iso1} et les exemples qui suivent. (c) Homomorphisme ($\abs{zw}=\abs z\abs w$), surjectif, de noyau $S^1$ : $\C^*/S^1\simeq\R_+^*$. On retrouve le quotient du chapitre 1 (classes = cercles centrés en 0), maintenant muni d'une loi de groupe.
 \end{corrige}
 \end{exo}
 \begin{exo}[S][Groupes cycliques]
 (a) Démontrer que tout groupe cyclique est isomorphe à $\Z$ ou à un $\Z/n\Z$. (b) Montrer qu'un sous-groupe d'un groupe cyclique est cyclique. (c) Montrer que $\Z/2\Z\times\Z/3\Z$ est cyclique, mais pas $\Z/2\Z\times\Z/2\Z$.
+\rappel{thm-critere-sg}
+\rappel{thm-iso1}
+\rappel{thm-cycliques}
 \begin{corrige}
 (a) Voir \voir{thm-cycliques}. (b) Si $G=\langle g\rangle$ et $H<G$, l'image réciproque de $H$ par $k\mapsto g^k$ est un sous-groupe $m\Z$ de $\Z$, et $H=\langle g^m\rangle$. (c) $(\cl1,\cl1)$ est d'ordre $\mathrm{ppcm}(2,3)=6$ : il engendre le groupe d'ordre 6. Dans $\Z/2\Z\times\Z/2\Z$, tout élément est d'ordre au plus 2.
 \end{corrige}
 \end{exo}
 \begin{exo}[A][Troisième théorème, dans $\Z$]
 (a) Démontrer le troisième théorème d'isomorphisme. (b) Décrire $(\Z/12\Z)/\langle\cl4\rangle$ et $(\Z/12\Z)/\langle\cl3\rangle$ : ordre, et groupe connu auquel ils sont isomorphes. (c) Montrer que les sous-groupes de $\Z/n\Z$ sont les $d\Z/n\Z$ avec $d\mid n$, et que le quotient correspondant est isomorphe à $\Z/d\Z$.
+\rappel{thm-critere-sg}
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{def-homomorphisme-isomorphisme}
 \begin{corrige}
 (a) Voir \voir{thm-iso3}. (b) $\langle\cl4\rangle=4\Z/12\Z$ (ordre 3) et le quotient est $\simeq\Z/4\Z$ (ordre $12/3$) ; $\langle\cl3\rangle=3\Z/12\Z$ (ordre 4), quotient $\simeq\Z/3\Z$. (c) Voir \voir{prop-sg-Zn} : le sous-groupe d'ordre $n/d$ est $\langle\cl d\rangle=d\Z/n\Z$, et le troisième théorème donne le quotient.
 \end{corrige}
 \end{exo}
 \begin{exo}[A][Parité]
 (a) Vérifier que $(1\,2\,3\,4\,5)=(1\,2)(2\,3)(3\,4)(4\,5)$. (b) Démontrer que $(a\,b)\sigma$ a un cycle de plus ou de moins que $\sigma$ (points fixes comptés) ; en déduire le Théorème \voir{thm-parite}. (c) Montrer que $\sgn$ est un homomorphisme, que $A_n$ est normal d'indice 2, et qu'un $k$-cycle est pair si et seulement si $k$ est impair.
+\rappel{def-homomorphisme-isomorphisme}
+\rappel{def-sous-groupe-normal}
+\rappel{thm-lagrange}
 \begin{corrige}
 (a) De droite à gauche : $1\mapsto1\mapsto1\mapsto1\mapsto2$ ; $2\mapsto2\mapsto2\mapsto3\mapsto3$ ; $3\mapsto3\mapsto4\mapsto4\mapsto4$ ; $4\mapsto5\mapsto5\mapsto5\mapsto5$ ; $5\mapsto4\mapsto3\mapsto2\mapsto1$. C'est le 5-cycle. (b) et (c) : voir \voir{thm-parite} et \voir{thm-signature}. Il est instructif de vérifier l'identité de coupure sur un exemple : $(1\,4)(1\,2\,3\,4\,5\,6)=(1\,2\,3)(4\,5\,6)$.
 \end{corrige}
 \end{exo}
 \begin{exo}[A][Le théorème de Cayley]
 (a) Démontrer le théorème de Cayley. (b) Pour $G=\Z/4\Z$, numéroter $\cl0,\cl1,\cl2,\cl3$ par $1,2,3,4$ et écrire les permutations $f_{\cl k}$ en cycles. (c) Même chose pour $\Z/2\Z\times\Z/2\Z$. Ces deux sous-groupes de $S_4$ sont-ils conjugués ?
+\rappel{thm-critere-sg}
+\rappel{def-permutations-cycles}
+\rappel{def-groupe}
 \begin{corrige}
 (a) Voir \voir{thm-cayley}. (b) $f_{\cl1}=(1\,2\,3\,4)$, $f_{\cl2}=(1\,3)(2\,4)$, $f_{\cl3}=(1\,4\,3\,2)$, $f_{\cl0}=\id$. (c) Avec $(0,0),(1,0),(0,1),(1,1)\leftrightarrow1,2,3,4$ : $f_{(1,0)}=(1\,2)(3\,4)$, $f_{(0,1)}=(1\,3)(2\,4)$, $f_{(1,1)}=(1\,4)(2\,3)$. On obtient le sous-groupe $V$ des doubles transpositions. Non conjugués : la conjugaison conserve le type de cycles, et l'un contient des 4-cycles, l'autre non.
 \end{corrige}
 \end{exo}
 \begin{exo}[A][$S_3$ et $D_3$, $O_2(\R)$]
 (a) Montrer que $D_3\simeq S_3$ en faisant agir $D_3$ sur les trois sommets d'un triangle équilatéral. (b) Montrer que tout élément de $O_2(\R)$ est une rotation ou une réflexion, et que le produit de deux réflexions est une rotation.
+\rappel{prop-diedral}
 \begin{corrige}
 (a) L'action sur les sommets donne un homomorphisme injectif $D_3\to S_3$ (une isométrie qui fixe les trois sommets est l'identité) entre groupes d'ordre 6 : c'est un isomorphisme. (b) Voir la proposition sur $O_2(\R)$. Le produit de deux réflexions a pour déterminant $(-1)(-1)=1$ : c'est une rotation (dans $D_n$ : $(r^k\tau)(r^l\tau)=r^{k-l}$).
 \end{corrige}
 \end{exo}
 \begin{exo}[A][Contraintes sur les ordres]
 (a) Montrer que si $g^2=e$ pour tout $g\in G$, alors $G$ est abélien. (b) Montrer qu'un groupe fini d'ordre pair a un élément d'ordre 2. (c) Montrer qu'un groupe fini dont tous les éléments différents de $e$ sont d'ordre 2 a pour ordre une puissance de 2 (on admettra qu'un tel groupe est un espace vectoriel sur $\Z/2\Z$).
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{def-signature-groupe-alterne}
+\rappel{def-groupe}
 \begin{indication}
 (a) Calcule $(xy)^2$ de deux façons. (b) Regroupe chaque élément avec son inverse.
 \end{indication}
@@ -614,6 +671,9 @@ Voir \voir{thm-quotient}. La normalité intervient pour faire passer $h$ à droi
 \end{exo}
 \begin{exo}[D][Homomorphismes triviaux, homomorphismes vers un cyclique]
 (a) Montrer que tout homomorphisme $S_3\to\Z/3\Z$ est trivial. (b) Montrer que tout homomorphisme $S_n\to\Z/m\Z$ avec $m$ impair est trivial. (c) Montrer que les homomorphismes $\Z/n\Z\to\Z/m\Z$ sont déterminés par l'image de $\cl1$, et qu'il y en a exactement $\pgcd(n,m)$.
+\rappel{def-homomorphisme-isomorphisme}
+\rappel{thm-cycliques}
+\rappel{def-signature-groupe-alterne}
 \begin{corrige}
 (a) Le noyau est un sous-groupe normal de $S_3$, donc $\ens\id$, $A_3$ ou $S_3$ (les sous-groupes d'ordre 2 ne sont pas normaux). Par le premier théorème, l'image est d'ordre $6$, $2$ ou $1$, et doit diviser $3$ (Lagrange dans $\Z/3\Z$) : seul $1$ convient.
 (b) Une transposition $t$ vérifie $t^2=\id$, donc $2f(t)=\cl0$ ; comme $m$ est impair, $\cl2$ est inversible dans $\Z/m\Z$ et $f(t)=\cl0$. Les transpositions engendrent $S_n$ (\voir{prop-transpositions}), donc $f$ est trivial.
@@ -624,6 +684,7 @@ Voir \voir{thm-quotient}. La normalité intervient pour faire passer $h$ à droi
 \rubrique{C}
 \begin{exo}[S][Lois définies par une formule]
 Étudier (associativité, commutativité, neutre, inverses) les lois suivantes, et reconnaître un groupe connu quand c'en est un : (a) sur $\R$, $x\star y=x+y-3$ ; (b) sur $\R\setminus\ens{-1}$, $x\star y=xy+x+y$ ; (c) sur $\R$, $x\star y=2x+y$ ; (d) sur $\R$, $x\star y=\max(x,y)$.
+\rappel{def-groupe}
 \begin{corrige}
 (a) Associative et commutative ; neutre : $x+e-3=x\iff e=3$ ; inverse de $x$ : $6-x$. Groupe abélien, isomorphe à $(\R,+)$ par $x\mapsto x-3$ : $(x-3)+(y-3)=(x\star y)-3$.
 (b) $x\star y=(x+1)(y+1)-1$ : avec $\varphi(x)=x+1$, on a $\varphi(x\star y)=\varphi(x)\varphi(y)$ et $\varphi$ est une bijection de $\R\setminus\ens{-1}$ sur $\R^*$. La loi est donc transportée de $(\R^*,\times)$ : groupe abélien, neutre $0$, inverse $\frac1{x+1}-1$.
@@ -633,42 +694,59 @@ Voir \voir{thm-quotient}. La normalité intervient pour faire passer $h$ à droi
 \end{exo}
 \begin{exo}[S][Ce qui manque pour être un groupe]
 Nommer l'axiome violé et dire dans quel cas la structure devient un groupe : (a) $(\Z,-)$ ; (b) $(\N,+)$ ; (c) $(\Z\setminus\ens0,\times)$ ; (d) $(\Z/n\Z\setminus\ens{\cl0},\times)$ ; (e) $(\Mat_n(\R),\times)$.
+\rappel{def-groupe}
 \begin{corrige}
 (a) Associativité ; aucune modification naturelle ne la rend associative, mais $(\Z,+)$ est le groupe sous-jacent. (b) Inverses ; on obtient $(\Z,+)$ en ajoutant les opposés. (c) Inverses ; $(\Q^*,\times)$ ou $\ens{\pm1}$. (d) Loi interne si $n$ composé ; groupe si et seulement si $n$ est premier ; en général on se restreint à $(\Z/n\Z)^\times$. (e) Inverses ; on se restreint à $\GL_n(\R)$.
 \end{corrige}
 \end{exo}
 \begin{exo}[S][Pas des sous-groupes de $\Z$]
 Pour chaque partie de $(\Z,+)$, dire pourquoi ce n'est pas un sous-groupe : (a) $\N$ ; (b) les entiers impairs ; (c) $\ens{-1,0,1}$ ; (d) $2\Z\cup3\Z$ ; (e) $\ens{n\mid n\ge-5}$.
+\rappel{thm-critere-sg}
+\rappel{def-signature-groupe-alterne}
+\rappel{def-groupe}
 \begin{corrige}
 (a) Pas stable par opposé ($-1\notin\N$). (b) Ne contient pas $0$ ; pas stable ($1+1=2$). (c) Pas stable : $1+1=2$. (d) Pas stable : $2+3=5$. (e) Pas stable par opposé : $10$ y est, mais pas $-10$.
 \end{corrige}
 \end{exo}
 \begin{exo}[S][Images et réunions de sous-groupes]
 Vrai ou faux ? (a) L'image d'un sous-groupe par un homomorphisme est un sous-groupe. (b) L'image d'un sous-groupe normal est normale dans le groupe d'arrivée. (c) La réunion de deux sous-groupes est un sous-groupe. (d) L'image réciproque d'un sous-groupe normal est normale.
+\rappel{thm-critere-sg}
+\rappel{def-homomorphisme-isomorphisme}
+\rappel{def-sous-groupe-normal}
 \begin{corrige}
 (a) Vrai (\voir{prop-hom}). (b) Faux : l'inclusion $f:\langle(1\,2)\rangle\to S_3$ ; $\langle(1\,2)\rangle$ est normal dans lui-même (abélien) mais son image n'est pas normale dans $S_3$. (c) Faux (\voir{prop-inter-sg}). (d) Vrai : si $f(h)\in N$ alors $f(xhx^{-1})=f(x)f(h)f(x)^{-1}\in N$.
 \end{corrige}
 \end{exo}
 \begin{exo}[S][Homomorphisme ou pas ?]
 (a) $(\Z^2,+)\to(\Z,+)$, $(a,b)\mapsto a+b$ ; (b) $(\Z^2,+)\to(\Z,+)$, $(a,b)\mapsto ab$ ; (c) $(\R,+)\to(\R,+)$, $x\mapsto x^2$ ; (d) $(\R,+)\to(\R_+^*,\times)$, $x\mapsto e^x$ ; (e) $(\R^*,\times)\to(\R^*,\times)$, $x\mapsto x+1$ ; (f) $(\R^*,\times)\to(\R^*,\times)$, $x\mapsto x^3$ ; (g) $\GL_2(\R)\to\GL_2(\R)$, $A\mapsto A\tr$.
+\rappel{def-homomorphisme-isomorphisme}
 \begin{corrige}
 (a) Oui. (b) Non : $(1,1)+(1,1)=(2,2)\mapsto4\neq1+1$. (c) Non : $(1+1)^2\neq1^2+1^2$. (d) Oui, et c'est un isomorphisme. (e) Non (et ce n'est même pas à valeurs dans $\R^*$ : $-1\mapsto0$). (f) Oui ($(xy)^3=x^3y^3$), et même bijectif. (g) Non : $(AB)\tr=B\tr A\tr\neq A\tr B\tr$ en général ; en revanche $A\mapsto(A\tr)^{-1}$ est un homomorphisme. Pièges typiques : additif d'un côté, multiplicatif de l'autre ; ou ordre inversé.
 \end{corrige}
 \end{exo}
 \begin{exo}[S][Même ordre, pas isomorphes]
 Pour chaque paire, dire si les groupes sont isomorphes, en exhibant un isomorphisme ou un invariant qui les distingue : (a) $\Z/4\Z$ et $\Z/2\Z\times\Z/2\Z$ ; (b) $\Z/6\Z$ et $S_3$ ; (c) $\Z/6\Z$ et $\Z/2\Z\times\Z/3\Z$ ; (d) $\Z/8\Z$, $\Z/2\Z\times\Z/4\Z$, $D_4$ et le groupe des quaternions $Q_8$ (utiliser la figure des tables de Cayley) ; (e) $(\Z/8\Z)^\times$ et $(\Z/10\Z)^\times$.
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{def-homomorphisme-isomorphisme}
+\rappel{thm-iso1}
 \begin{corrige}
 (a) Non : élément d'ordre 4 d'un côté seulement. (b) Non : $\Z/6\Z$ est abélien, $S_3$ non. (c) Oui : $(\cl1,\cl1)$ est d'ordre 6, et $\cl k\mapsto(\cl k,\cl k)$ est un isomorphisme. (d) Aucun n'est isomorphe à un autre. Nombre d'éléments d'ordre 2 : $\Z/8\Z$ : 1 ; $\Z/2\Z\times\Z/4\Z$ : 3 ; $D_4$ : 5 ; $Q_8$ : 1 (seulement $-1$). $\Z/8\Z$ et $Q_8$ se distinguent par la commutativité. (e) $(\Z/8\Z)^\times=\ens{\cl1,\cl3,\cl5,\cl7}$ : tous d'ordre au plus 2, donc $\simeq\Z/2\Z\times\Z/2\Z$ ; $(\Z/10\Z)^\times=\ens{\cl1,\cl3,\cl7,\cl9}$ et $\cl3$ est d'ordre 4 ($3^2=9$, $3^4=81\equiv1$) : $\simeq\Z/4\Z$. Non isomorphes.
 \end{corrige}
 \end{exo}
 \begin{exo}[S][Parité d'un cycle]
 Vrai ou faux ? (a) Un $k$-cycle est pair si et seulement si $k$ est pair. (b) Le produit de deux permutations impaires est pair. (c) $A_n$ contient tous les 3-cycles. (d) Une permutation d'ordre impair est paire.
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{def-signature-groupe-alterne}
+\rappel{def-permutations-cycles}
 \begin{corrige}
 (a) Faux : c'est l'inverse, un $k$-cycle est pair si et seulement si $k$ est \emph{impair} (signature $(-1)^{k-1}$). (b) Vrai. (c) Vrai. (d) Vrai : si $\sigma^m=\id$ avec $m$ impair, $\sgn(\sigma)^m=1$ donc $\sgn(\sigma)=1$. (Ou : les cycles sont tous de longueur impaire.)
 \end{corrige}
 \end{exo}
 \begin{exo}[A][Normalité dans de petits groupes]
 (a) Montrer que $V=\ens{\id,(1\,2)(3\,4),(1\,3)(2\,4),(1\,4)(2\,3)}$ est un sous-groupe normal de $S_4$. (b) $\langle(1\,2\,3\,4)\rangle$ est-il normal dans $S_4$ ? (c) Le groupe des symétries d'un rectangle non carré est-il abélien ? Celui d'un carré ?
+\rappel{thm-critere-sg}
+\rappel{def-sous-groupe-normal}
+\rappel{def-groupe}
 \begin{corrige}
 (a) $V$ est stable (le produit de deux doubles transpositions distinctes est la troisième) et chaque élément est son propre inverse. La conjugaison $\sigma(a\,b)(c\,d)\sigma^{-1}=(\sigma(a)\,\sigma(b))(\sigma(c)\,\sigma(d))$ envoie une double transposition sur une double transposition : $V$ est normal.
 (b) Non : $(1\,2)(1\,2\,3\,4)(1\,2)^{-1}=(2\,1\,3\,4)=(1\,3\,4\,2)$, qui n'est pas une puissance de $(1\,2\,3\,4)$ (ces puissances sont $(1\,2\,3\,4)$, $(1\,3)(2\,4)$, $(1\,4\,3\,2)$, $\id$).
@@ -677,6 +755,9 @@ Vrai ou faux ? (a) Un $k$-cycle est pair si et seulement si $k$ est pair. (b) Le
 \end{exo}
 \begin{exo}[A][Groupes de matrices classiques]
 Vrai ou faux ? (a) $\SL_n(\R)$ est un sous-groupe normal de $\GL_n(\R)$. (b) Les matrices de déterminant $\pm1$ à coefficients entiers forment un groupe. (c) Les matrices de permutation sont toutes dans $\SL_n(\R)$. (d) $S_n$ est isomorphe à un sous-groupe de $\SL_{n+1}(\R)$. (e) $O_n(\R)$ est un sous-groupe normal de $\GL_n(\R)$.
+\rappel{def-groupe}
+\rappel{thm-critere-sg}
+\rappel{def-sous-groupe-normal}
 \begin{corrige}
 (a) Vrai : noyau de $\det$. (b) Vrai : c'est $\GL_n(\Z)$. (c) Faux : $\det P_\sigma=\sgn(\sigma)$ (\voir{prop-gl}). (d) Vrai : $\sigma\mapsto\begin{pmatrix}P_\sigma&0\\0&\sgn(\sigma)\end{pmatrix}$ est un homomorphisme injectif à valeurs dans $\SL_{n+1}(\R)$. (e) Faux : avec $A=\mathrm{diag}(2,1)$ et la rotation $R$ d'angle $\frac\pi2$, $ARA^{-1}=\begin{pmatrix}0&-2\\\frac12&0\end{pmatrix}$ n'est pas orthogonale.
 \end{corrige}
@@ -685,30 +766,45 @@ Vrai ou faux ? (a) $\SL_n(\R)$ est un sous-groupe normal de $\GL_n(\R)$. (b) Les
 \rubrique{D}
 \begin{exo}[S][Quatre homomorphismes concrets]
 Pour chacun : noyau, image, énoncé du premier théorème, identification du quotient à un groupe connu. (a) $\det:\GL_n(\R)\to\R^*$ ; (b) $(\R,+)\to(\C^*,\times)$, $\theta\mapsto e^{2i\pi\theta}$ ; (c) $\Z\to\Z/n\Z$ ; (d) $\Z\to G$, $k\mapsto g^k$, où $g$ est d'ordre $n$ ; (e) $\GL_n(\R)\to\ens{\pm1}$, $A\mapsto\det A/\abs{\det A}$.
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{def-homomorphisme-isomorphisme}
+\rappel{def-noyau-image}
 \begin{corrige}
 (a) $\Ker=\SL_n(\R)$, $\Img=\R^*$, $\GL_n/\SL_n\simeq\R^*$. (b) $\Ker=\Z$, $\Img=S^1$, $\R/\Z\simeq S^1$. (c) $\Ker=n\Z$, image tout $\Z/n\Z$. (d) $\Ker=n\Z$, $\Img=\langle g\rangle$, $\Z/n\Z\simeq\langle g\rangle$. (e) Composée de deux homomorphismes, surjective, de noyau $\GL_n^+(\R)$ (déterminant $>0$) : $\GL_n^+(\R)$ est normal d'indice 2.
 \end{corrige}
 \end{exo}
 \begin{exo}[S][Étudier $S_3$]
 (a) Dresser la table de $S_3$ (vérifier avec la figure). (b) Donner l'ordre et la signature de chaque élément. (c) Trouver tous les sous-groupes de $S_3$ et dire lesquels sont normaux. (d) Identifier $A_3$ et $S_3/A_3$.
+\rappel{thm-critere-sg}
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{def-signature-groupe-alterne}
 \begin{corrige}
 (b) $\id$ : ordre 1, pair ; $(1\,2),(1\,3),(2\,3)$ : ordre 2, impairs ; $(1\,2\,3),(1\,3\,2)$ : ordre 3, pairs. (c) Par Lagrange, ordres $1,2,3,6$ : $\ens\id$ ; trois sous-groupes d'ordre 2 $\langle(a\,b)\rangle$ (non normaux, exemple \voir{ex-s3-h}) ; un seul d'ordre 3, $A_3=\langle(1\,2\,3)\rangle$ (normal, indice 2) ; $S_3$. Six sous-groupes, trois normaux. (d) $A_3\simeq\Z/3\Z$ et $S_3/A_3\simeq\ens{\pm1}\simeq\Z/2\Z$.
 \end{corrige}
 \end{exo}
 \begin{exo}[A][Un sous-groupe d'ordre 2 dans $S_3$]
 Soit $H=\ens{\id,(2\,3)}$. Écrire toutes les classes à gauche et toutes les classes à droite, l'indice, et dire si $H$ est normal. Vérifier que la \og loi \fg{} $(xH)(yH)=xyH$ n'est pas bien définie en exhibant deux choix de représentants.
+\rappel{thm-critere-sg}
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{def-sous-groupe-normal}
 \begin{corrige}
 $(1\,2)(2\,3)=(1\,2\,3)$ et $(1\,3)(2\,3)=(1\,3\,2)$ ; $(2\,3)(1\,2)=(1\,3\,2)$ et $(2\,3)(1\,3)=(1\,2\,3)$. Classes à gauche : $H$, $\ens{(1\,2),(1\,2\,3)}$, $\ens{(1\,3),(1\,3\,2)}$. Classes à droite : $H$, $\ens{(1\,2),(1\,3\,2)}$, $\ens{(1\,3),(1\,2\,3)}$. Indice 3 ; non normal. Avec $X=(1\,2)H=(1\,2\,3)H$ : $(1\,2)(1\,2)H=H$ mais $(1\,2\,3)(1\,2)H=(1\,3)H\neq H$ (calcul : $(1\,2\,3)(1\,2)=(1\,3)$). Le produit $X\cdot X$ dépend du représentant.
 \end{corrige}
 \end{exo}
 \begin{exo}[A][De $\Z$ à $\Z/n\Z$]
 (a) Décrire les sous-groupes de $\Z$ et de $\Z/n\Z$. (b) Pour $n=12$, dessiner le treillis des sous-groupes (inclusions). (c) Montrer que $\Z/m\Z\times\Z/n\Z\simeq\Z/mn\Z$ si $\pgcd(m,n)=1$, en utilisant l'homomorphisme $\Z\to\Z/m\Z\times\Z/n\Z$, $k\mapsto(\cl k,\cl k)$.
+\rappel{thm-critere-sg}
+\rappel{def-homomorphisme-isomorphisme}
+\rappel{def-groupe}
 \begin{corrige}
 (a) Voir \voir{thm-sg-Z} et \voir{prop-sg-Zn}. (b) Notons $H_d$ l'unique sous-groupe d'ordre $d$, pour $d\in\ens{1,2,3,4,6,12}$. Alors $H_d\subset H_e$ si et seulement si $d\mid e$ (Lagrange pour le sens direct ; pour la réciproque, $H_e$ est cyclique et contient un sous-groupe d'ordre $d$, qui est $H_d$ par unicité). Le treillis des sous-groupes est donc celui des diviseurs de $12$ : $H_1\subset H_2\subset H_4\subset H_{12}$, $H_1\subset H_3\subset H_6\subset H_{12}$, et $H_2\subset H_6$. (c) Le noyau est $m\Z\cap n\Z=\ppcm(m,n)\Z=mn\Z$. Par le premier théorème, $\Z/mn\Z$ s'injecte dans le produit, qui a aussi $mn$ éléments : c'est un isomorphisme (théorème chinois).
 \end{corrige}
 \end{exo}
 \begin{exo}[D][Groupes d'ordre 6]
 Montrer qu'un groupe $G$ d'ordre 6 est isomorphe à $\Z/6\Z$ ou à $S_3$.
+\rappel{def-sous-groupe-engendre-ordre-d-un-element}
+\rappel{thm-iso1}
+\rappel{def-groupe}
 \begin{indication}
 Il existe un élément $a$ d'ordre 2 (exercice sur les contraintes d'ordre) et un élément $b$ d'ordre 3 (sinon tous les éléments seraient d'ordre 2, et l'ordre serait une puissance de 2). $\langle b\rangle$ est d'indice 2. Que vaut $aba^{-1}$ ?
 \end{indication}

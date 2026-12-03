@@ -40,10 +40,6 @@ Workflow for a PDF change: edit the `.fr.tex` (and its `.en.json` segment if pro
 Rules: translate prose only (`docs/ADR-0001-tex-i18n.md`); environments and macros in `docs/TEX_STYLE_GUIDE.md`;
 no names of owner, school or city; no audit or code verification is required before publication (owner, 1 November 2026).
 
-`university/fourier/lessons.py`: original French Fourier lesson and exercise source shared by the web and PDF editions.
-
-Fourier sequence titles, summaries and prerequisites are derived from the original lesson source by content_index.py. `data/fourier-build.json` is a generated, tracked output receipt.
-
 `tex/mada/`: chapter sources of the Malagasy books (T10, T11 S), copied from the owner's Mada-Boky repository for the slide decks; rewritten by `build/mxbuild/mada.py` (PDFs: `scripts/build-mada.py`, see `docs/CURRICULUM.md`).
 
 `data/prerequisites.json`: internal concept vocabulary/DAG, course entry assumptions and introduction placements, per-question requirement contracts with source fingerprints. The manifest owns chapter identity/order. Audit reports are not deployed. See `docs/PREREQUISITES.md`.

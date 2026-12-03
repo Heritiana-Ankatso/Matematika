@@ -14,10 +14,33 @@ original).
 - Eight figures (`site/js/analysis1-widgets.js`, maths `analysis1-model.js`): ε-δ, sequential limits, intermediate values
   and bisection, reciprocal by reflection, secant to tangent, Rolle and the mean value theorem (animated), Taylor
   polynomials with the Lagrange bound, extrema with the sign line. Links to the laboratories `derivative` and `cobweb`.
-- The Algèbre 1 engine gained `configure()` (course name, folders, bank size wording, exam papers); Algèbre 1 output is
-  unchanged except the version of its widget script.
+- Engine: the pages are rendered by `scripts/unilesson.py` (collection record with optional `css` and `modules`, exam papers
+  headed « Sujet »); the LaTeX side is `scripts/build-algebre1.py`, which gained `configure()` (course name, folders, bank
+  size wording, exam papers). Algèbre 1 output is unchanged.
 - Open: an English summary is in each lesson head; the lessons themselves are French (language rule). Next natural course:
   Analyse 2 (integration, series, Taylor expansions).
+
+## University: one lesson shape everywhere; Fourier section removed (3 December 2026, owner request)
+
+- Every university lesson now comes from one parser and renderer, `scripts/unilesson.py` (moved out of
+  `build-algebre1.py`): plain readable notes, examples folded under « voir », a cross-reference shows its box in a card on
+  hover or focus, exercises carry folded reminders (« Rappel » : the definition or theorem repeated in full, with a link
+  back to the course), laboratory experiments and decks embedded in the page (`\labo`, `\diaporama`; loaded when
+  scrolled to, through the new `site/lab-embed.html`). Dialect: `content/university/algebre-1/README.md`.
+- Algèbre 1: 323 `\rappel{...}` lines placed by keyword rules (at most 3 per exercise; for example the group axioms on the
+  group exercises), definition labels added, three experiments embedded in chapter 4 (shuffles, Rubik, dihedral).
+  **Owner review wanted**: the reminders were placed automatically; remove or change any `\rappel` line in the sources.
+- Fondements and the applied mathematics module, which were slide decks only, are now web lessons converted from their
+  TeX (`scripts/build-university-lessons.py`, job `university-lessons`, receipt `content/data/university-lessons-build.json`):
+  notes, worked solutions joined to exercises, levels A/B/C, the deck and one experiment per sequence (`labRefs` in the
+  manifest), automatic reminders matched by the words of each statement (`auto_reminders`). Decks stay recorded as
+  `<id>-deck` and in the lesson menu.
+- The Fourier university section (« Séries de Fourier : des ondes aux contours », six lessons, four PDFs) is removed at the
+  owner's request: manifest record, `scripts/build-fourier.py`, `content/university/fourier/`, its receipt, published
+  files, build job and check. The gallery circles and the two experiments `fourier-series`, `fourier-drawing` stay; the
+  exhibit now shows its links to both experiments again (`galleryLinks`, hidden since the exhibit got its article).
+- PDFs were not rebuilt (no TeX in the session): the TeX editions ignore the new web-only commands, so the published PDFs
+  equal a rebuild; `refresh --adopt` recorded the state. The Algèbre 1 source bundle was refreshed (it needs no TeX).
 
 ## Ported from Maths-explorer: FAUX flag, Terminale slides from the lessons, prerequisites, finding again (2 December 2026)
 

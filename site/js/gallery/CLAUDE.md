@@ -15,7 +15,7 @@ relative to `site/js/gallery/`. Imports between these files use `./`; shared mod
 | `gallery-knot-model.js` | legacy pure braid/invariant helpers and verified mirror certificate, retained for model tests |
 | `gallery-knot-render.js` | shared solid-colour strand drawing with depth-ordered crossing gaps for the card and full explorer |
 | `gallery-soap-model.js` | 13 fixed-topology spatial meshes and a separate tetrahedral junction solver; movable frame handles (`frameHandleIds`, `moveFrameHandle`) |
-| `gallery-context.js` | mathematical ideas, historical context and applications for all gallery entries |
+| `gallery-context.js` | mathematical ideas, historical context and applications for the gallery entries without an article (`galleryContext`); `galleryLinks`: the links of an exhibit to its experiments (Fourier circles), shown with or without an article |
 | `gallery-hat-model.js`, `gallery-hat.js` | H7/H8 geometry and continuous hat-family explorer |
 | `gallery-four-colour-model.js`, `gallery-four-colour.js` | four colour exhibit: nine menu choices, point-contact and disconnected-country examples, connected-country border editor with undo, shared-border neighbours and exact backtracking colouring |
 | `gallery-curiosities.js` | catalogue lines (and `links`) of the Game of Life, square packing, moving sofa, inscribed square, opaque square, equidecomposition, self-similar fractals, polyhedra, Viviani, Dandelin, Cavalieri, Rupert, star polyhedra, Wythoff, basins, Apollonian gasket and 3D escape-time curiosities |
