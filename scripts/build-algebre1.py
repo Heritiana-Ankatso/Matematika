@@ -185,7 +185,7 @@ def build(check=False, web_only=False):
     (OUT / 'lecons').mkdir(parents=True, exist_ok=True)
     main = [c for c in chapters if not c['exam']]
     exams = [c for c in chapters if c['exam']]
-    pdfs = [('../cours.pdf', 'Cours complet'), ('../exercices.pdf', 'Exercices avec indications'), ('../corriges.pdf', 'Exercices corrigés')]
+    pdfs = [('../cours.pdf', 'Cours complet'), ('../exercices.pdf', 'Exercices avec indications'), ('../corriges.pdf', 'Exercices corrigés'), ('../sources-latex.zip', 'Sources LaTeX (ZIP)')]
     for c in exams: pdfs += [(f'../{c["exam"]}.pdf', c['meta']['title'][0] + ' (sujet)'), (f'../{c["exam"]}-corrige.pdf', c['meta']['title'][0] + ' (corrigé)')]
     coll = collection()
     for ch in chapters:

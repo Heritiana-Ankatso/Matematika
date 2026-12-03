@@ -28,11 +28,11 @@ MACROS = {'ii': r'\mathrm{i}', 'PP': r'\mathcal{P}', 'vide': r'\varnothing', 'ca
 COLLECTIONS = {
     'foundations': {'name': 'Fondements mathématiques', 'store': 'fondements-progress',
                     'footer': 'Fondements mathématiques · premiers outils du supérieur · Matematika. Cours, ateliers et solutions originaux.',
-                    'pdfs': [('../notes-etudiant.pdf', 'Notes de cours étudiant'), ('../guide-enseignant.pdf', 'Guide enseignant et solutions')]},
+                    'pdfs': [('../notes-etudiant.pdf', 'Notes de cours étudiant'), ('../guide-enseignant.pdf', 'Guide enseignant et solutions'), ('../sources-latex.zip', 'Sources LaTeX (ZIP)')]},
     'module-maths': {'name': 'Mathématiques appliquées · L1', 'store': 'module-maths-progress',
                      'footer': 'Mathématiques appliquées · première année · Matematika. Cours, exemples, exercices corrigés et contrôles originaux.',
                      'pdfs': [('../cahier-de-travail-autonome.pdf', 'Cahier avec corrigés'), ('../cahier-de-travail-autonome-ENONCES.pdf', 'Cahier : énoncés seuls'),
-                              ('../Guide-etudiant.pdf', 'Guide étudiant')]},
+                              ('../Guide-etudiant.pdf', 'Guide étudiant'), ('../module-complet.zip', 'Le module complet (ZIP)'), ('../sources-latex.zip', 'Sources LaTeX (ZIP)')]},
 }
 
 

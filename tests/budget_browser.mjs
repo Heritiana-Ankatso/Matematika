@@ -36,7 +36,7 @@ assert.ok(chapter && exhibit && lesson, 'a chapter, an exhibit and a university 
 const PAGES = {
   home: '#home',
   chapter: '#chapter/' + chapter.id,
-  university: '#university/' + lesson.id,
+  university: university.files[lesson.id].path,   // a lesson is its own page (no frame in the site)
   lab: '#lab',
   gallery: '#gallery/' + exhibit.id,
   olympiad: '#olympiad',
@@ -93,7 +93,7 @@ async function measure(hash, throttled) {
   log = [];
   await page.goto(origin + hash, { waitUntil: 'load', timeout: 300_000 });
   // Content is on screen: the app has drawn a heading in the page (time taken in the page, from navigation start).
-  const content = await page.waitForFunction(() => document.querySelector('#app h1, #app h2') && Math.round(performance.now()),
+  const content = await page.waitForFunction(() => document.querySelector('#app h1, #app h2, .hero h1') && Math.round(performance.now()),
     null, { timeout: 120_000, polling: 50 }).then(h => h.jsonValue()).catch(() => null);
   await page.waitForLoadState('networkidle', { timeout: 300_000 });
   const paint = await page.evaluate(() => {
