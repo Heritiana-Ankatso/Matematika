@@ -598,11 +598,11 @@ def page_html(ch, chapters, labels, pdfs, coll=ALGEBRE1):
 {''.join(f'<script type="module" src="{R}js/{ASSETS[k].name}{version(*[a for a in ASSETS if not a.endswith("css")])}"></script>' for k in coll.get('modules', ['js']))}
 </head><body>
 <a class="skip" href="#main">Aller au contenu</a>
-<div class="topbar"><a class="brand" href="{R}index.html#university">Matematika</a><span class="crumbs"><a href="{R}index.html#university">Université</a> / <a href="{coll["home"]}">{html.escape(coll["name"])}</a></span><button type="button" class="theme" data-theme-toggle aria-label="Changer de thème"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button></div>
+<header class="topbar"><a class="brand" href="{R}index.html#home" aria-label="Matematika"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path d="M90 60A30 30 0 1 1 30 60A30 30 0 1 1 90 60ZM30 0A30 30 0 0 1 0 30M90 0A30 30 0 0 0 120 30M0 90A30 30 0 0 1 30 120M120 90A30 30 0 0 0 90 120"/></svg><span>Matematika</span></a><a class="world" href="{R}index.html#university">Université</a><span class="crumbs"><a href="{coll["home"]}">{html.escape(coll["name"])}</a></span><button type="button" class="theme" data-theme-toggle aria-label="Changer de thème"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><a class="icon" href="{R}index.html#search" aria-label="Rechercher" title="Rechercher"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a></header>
 <div class="layout">
 <aside class="rail" aria-label="Sommaire"><details open class="railbox"><summary>Dans ce chapitre</summary><ol class="toc">{toc}</ol></details>
 <details class="railbox host-only"><summary>Tous les chapitres</summary><ol class="chapters">{chapters_nav}</ol></details>
-{f'<details class="railbox host-only"><summary>Télécharger (PDF)</summary><ul class="dl">{downloads}</ul></details>' if downloads else ''}</aside>
+{f'<details class="railbox host-only"><summary>Télécharger</summary><ul class="dl">{downloads}</ul></details>' if downloads else ''}</aside>
 <main id="main">{hero}<div id="cours" class="course">{body}</div>{nav}</main></div>
 <footer class="foot"><p>{html.escape(coll["footer"])}</p></footer>
 <script>{PAGE_SCRIPT.replace('@STORE@', coll['store'])}</script>
@@ -625,16 +625,17 @@ ex.forEach(function(a){var cb=a.querySelector('[data-done]'),d=cb&&cb.checked;if
 document.querySelectorAll('[data-rub-head]').forEach(function(h){h.hidden=!rubs[h.dataset.rubHead]});
 var o=document.querySelector('.progress');if(o)o.textContent=done+' / '+ex.length+' maîtrisés · '+shown+' affichés';}
 apply();
-var tg=document.querySelector('[data-theme-toggle]');if(tg)tg.addEventListener('click',function(){var r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'nuit':'jour'),n=cur==='nuit'?'jour':'nuit';r.dataset.theme=n;try{localStorage.setItem('maths-explorer-theme',n)}catch(e){}});
+if(matchMedia('(max-width: 960px)').matches)[].forEach.call(document.querySelectorAll('.rail details[open]'),function(d){d.open=false});
+var tg=document.querySelector('[data-theme-toggle]');if(tg)tg.addEventListener('click',function(){var r=document.documentElement,cur=r.dataset.theme||'nuit',n=cur==='nuit'?'jour':'nuit';r.dataset.theme=n;try{localStorage.setItem('maths-explorer-theme',n)}catch(e){}});
 var links=[].slice.call(document.querySelectorAll('.toc a')),targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
 if('IntersectionObserver'in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var i=targets.indexOf(e.target);links.forEach(function(l,k){l.classList.toggle('is-here',k===i)})}})},{rootMargin:'0px 0px -70% 0px'});targets.forEach(function(t){t&&io.observe(t)})}
 if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t){var d=t.closest('article.exo');if(d)d.hidden=false;if(t.tagName==='DETAILS')t.open=true}}
 // Embedded figures (laboratory, interactive deck): framed when they near the viewport; a laboratory frame takes the height its page reports.
-var frames=[];function load(f){if(f.dataset.loaded)return;f.dataset.loaded='1';var i=document.createElement('iframe');i.src=f.dataset.embedSrc;i.title=f.querySelector('figcaption').textContent.trim();i.setAttribute('allow','fullscreen');f.appendChild(i);frames.push(i)}
+var frames=[];function load(f){if(f.dataset.loaded)return;f.dataset.loaded='1';var i=document.createElement('iframe');i.src=f.dataset.embedSrc;i.title=f.querySelector('figcaption').textContent.trim();i.setAttribute('allow','fullscreen');f.appendChild(i);i.addEventListener('load',function(){try{i.contentWindow.postMessage({type:'lab-embed-theme',theme:document.documentElement.dataset.theme||'nuit'},'*')}catch(e){}});frames.push(i)}
 var embeds=[].slice.call(document.querySelectorAll('[data-embed-src]'));
 if('IntersectionObserver'in window){var eo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){eo.unobserve(e.target);load(e.target)}})},{rootMargin:'600px 0px'});embeds.forEach(function(f){eo.observe(f)})}else embeds.forEach(load);
 addEventListener('message',function(e){var m=e.data;if(!m||m.type!=='lab-embed-height')return;frames.forEach(function(i){if(i.contentWindow===e.source)i.style.height=Math.max(320,Math.min(2400,+m.height||0))+'px'})});
-if(tg)tg.addEventListener('click',function(){var th=document.documentElement.dataset.theme;frames.forEach(function(i){try{i.contentWindow.postMessage({type:'lab-embed-theme',theme:th},'*')}catch(e){}})});
+if(tg)tg.addEventListener('click',function(){var th=document.documentElement.dataset.theme||'nuit';frames.forEach(function(i){try{i.contentWindow.postMessage({type:'lab-embed-theme',theme:th},'*')}catch(e){}})});
 // A cross-reference shows what it names (a definition, a theorem, an exercise) in a card, on hover or keyboard focus; a click still goes there.
 var peek=null,timer=0,owner=null;
 function unpeek(){clearTimeout(timer);if(peek){peek.remove();peek=null}if(owner){owner.removeAttribute('aria-describedby');owner=null}}

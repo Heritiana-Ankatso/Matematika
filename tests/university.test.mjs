@@ -12,7 +12,13 @@ test('university pathway lists every collection and all sequence pages have comp
   for(const lang of ['fr','en'])for(const id of ['',...units.map(s=>s.id)]){
     const html=universityContent(index,id,lang);assert.ok(!/undefined|NaN/.test(html));
     for(const [,href]of html.matchAll(/href="\.\/([^"#]+)(?:#[^"]*)?"/g))assert.ok(fs.existsSync(new URL('../dist/'+href.split('?')[0],import.meta.url)),href);
-    assert.match(html,/FR/);assert.ok(html.includes('sources-latex.zip'));
+    const seq=units.find(s=>s.id===id);
+    if(seq?.edition==='lesson'){
+      // a lesson is a page of its own (no frame): its address leads to the lesson file, which offers the collection's downloads
+      const page=fs.readFileSync(new URL('../dist/'+index.files[id].path,import.meta.url),'utf8');
+      assert.ok(html.includes(index.files[id].path),id);assert.ok(!html.includes('<iframe'),id);
+      assert.ok(page.includes('class="topbar"')&&page.includes('index.html#university'),id);assert.ok(page.includes('sources-latex.zip'),id);
+    } else {assert.match(html,/FR/);assert.ok(html.includes('sources-latex.zip'));}
   }
   assert.match(universityContent(index,'missing','en'),/Sequence not found/);
 });
