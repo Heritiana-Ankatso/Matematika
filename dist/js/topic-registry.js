@@ -10,7 +10,7 @@ export const TOPICS = [
     sub('linear','Vecteurs et algèbre linéaire','Vectors and linear algebra','vectors scalar matrices matrix orthogonality space-equations','vect|matri|linéaire|linear'),
     sub('complex','Nombres complexes','Complex numbers','complex complex-algebra complex-plane complex-exponential complex-rotations roots-of-unity','complex|racines de l.unité|roots of unity')]},
   {id:'analysis', title:P('Analyse','Analysis'), preview:'curve', subtopics:[
-    sub('functions','Fonctions et variations','Functions and variation','functions quadratic derivative convexity exponential logarithm log10 reciprocal bisection optimisation line lines ferris-wheel hiker','fonction|function|dériv|deriv|exponent|logarith|convex|optimis'),
+    sub('functions','Fonctions et variations','Functions and variation','functions quadratic derivative convexity exponential euler-exp logarithm log10 reciprocal bisection optimisation line lines ferris-wheel hiker','fonction|function|dériv|deriv|exponent|logarith|convex|optimis'),
     sub('limits','Suites et limites','Sequences and limits','sequences sequence-limits function-limits induction telescoping differential','suite|sequence|limit|récurrence'),
     sub('integration','Intégration et Fourier','Integration and Fourier','integral fourier fourier-series fourier-drawing trig-functions trigonometry','intégr|integr|fourier|trigonom')]},
   {id:'geometry', title:P('Géométrie','Geometry'), preview:'geometry', subtopics:[
@@ -22,7 +22,7 @@ export const TOPICS = [
     sub('knots','Nœuds et enlacements','Knots and links','knots nails','nœud|noeud|knot|enlac|hanging')]},
   {id:'probability', title:P('Probabilités','Probability'), preview:'distribution', subtopics:[
     sub('experiments','Expériences et modèles','Experiments and models','random probability galton buffon bertrand binomial birthday monty-hall','probabil|hasard|random|binomial|birthday|anniversaire|monty'),
-    sub('conditioning','Conditionnement et décision','Conditioning and decisions','conditional bayes waiting-time stopping optimal-stopping markov','condition|bayes|stopping|arrêt optimal|decision|décision')]},
+    sub('conditioning','Conditionnement et décision','Conditioning and decisions','conditional bayes screening waiting-time stopping optimal-stopping markov','condition|bayes|stopping|arrêt optimal|decision|décision')]},
   {id:'statistics', title:P('Statistiques','Statistics'), preview:'distribution', subtopics:[
     sub('data','Données et distributions','Data and distributions','statistics regression tables benford','statisti|\\bdonnées\\b|\\bdata\\b|régression|regression|benford'),
     sub('inference','Estimation et incertitude','Estimation and uncertainty','concentration german-tank baker inference','estimat|incert|uncertain|tank|boulanger|baker|inferen')]},

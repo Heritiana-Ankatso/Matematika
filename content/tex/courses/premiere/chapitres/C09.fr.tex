@@ -24,48 +24,105 @@ Comparer les accroissements de $e^x$ et les valeurs de la fonction autour de 0, 
 \paragraph{Organisation.} Recherche individuelle 5 min, confrontation à deux 5 min, mise en commun 5 min. Garder une trace d’un essai, même non abouti. Une conjecture doit ensuite être justifiée.
 \mxnewpage
 \section{Définir une fonction nouvelle}\label{C09-U1}
-\begin{keypoint}[Définition et résultats]
-La fonction exponentielle est l’unique fonction f dérivable sur $\R$ vérifiant $f\prime=f$ et $f(0)=1$. Son existence et son unicité sont admises. On la note $\exp$, puis $e^x$ avec $e=\exp(1)\approx\num{2,71828}$. Le nombre e est une constante ; x est la variable. L’exponentielle est strictement positive.
+\begin{keypoint}[Une question pour commencer]
+Une banque imaginaire verse \pc{100} d’intérêts par an. Avec un versement annuel, 1 euro devient 2 euros. Avec deux versements de \pc{50}, il devient $\num{1,5}^2=\num{2,25}$ euros ; avec quatre versements de \pc{25}, $\num{1,25}^4\approx\num{2,44}$ euros. Avec n versements, $\left(1+\dfrac1n\right)^n$. Le gain plafonne-t-il ? Ici la quantité grandit à chaque instant proportionnellement à elle-même : sa vitesse de croissance est égale à sa valeur. C’est ce que traduit l’équation $f\prime=f$.
 \end{keypoint}
-\paragraph{Statut et justification.} Existence et unicité admises conformément au programme. La positivité se déduit, après les propriétés algébriques admises ci-dessous, de $\exp (x)=\exp (\dfrac{x}{2})^2$ et de $\exp(x)\exp(-x)=1$.
+\begin{definition}[Fonction exponentielle]
+Il existe une unique fonction f dérivable sur $\R$ vérifiant $f\prime=f$ et $f(0)=1$. L’existence est admise ; l’unicité est démontrée ci-dessous. Cette fonction est la fonction exponentielle, notée $\exp$. On pose $e=\exp(1)\approx\num{2,71828}$ ; e est une constante, x est la variable.
+\end{definition}
+\begin{theorem}[Propriété 1 : dériver $x\mapsto f(ax+b)$]
+Soit f dérivable sur $\R$ et a, b deux réels. La fonction $g:x\mapsto f(ax+b)$ est dérivable sur $\R$ et $g\prime(x)=af\prime(ax+b)$.
+\end{theorem}
+\begin{proof}Si $a=0$, g est constante et $g\prime=0=af\prime(b)$. Si $a\ne0$, on fixe x et on pose $X=ax+b$. Pour $h\ne0$, avec $k=ah\ne0$ :\[\dfrac{g(x+h)-g(x)}{h}=\dfrac{f(X+ah)-f(X)}{h}=a\times\dfrac{f(X+k)-f(X)}{k}.\]Quand h se rapproche de 0, k aussi, et le dernier quotient se rapproche de $f\prime(X)$. Le taux de g se rapproche donc de $af\prime(ax+b)$.\end{proof}
+\begin{theorem}[Propriété 2 : l’exponentielle ne s’annule pas]
+Pour tout réel x, $\exp(x)\times\exp(-x)=1$. En particulier, $\exp(x)\ne0$ et $\exp(-x)=\dfrac{1}{\exp(x)}$.
+\end{theorem}
+\begin{proof}Soit $\varphi(x)=\exp(x)\exp(-x)$. Par la propriété 1 (avec $a=-1$, $b=0$), la dérivée de $x\mapsto\exp(-x)$ est $-\exp(-x)$. Par la dérivée d’un produit, $\varphi\prime(x)=\exp(x)\exp(-x)-\exp(x)\exp(-x)=0$. La fonction $\varphi$ est donc constante sur $\R$, égale à $\varphi(0)=1\times1=1$. Un produit égal à 1 n’a aucun facteur nul.\end{proof}
+\begin{theorem}[Propriété 3 : unicité]
+Si f est dérivable sur $\R$, avec $f\prime=f$ et $f(0)=1$, alors $f=\exp$.
+\end{theorem}
+\begin{proof}Soit $\psi(x)=f(x)\exp(-x)$. Alors $\psi\prime(x)=f\prime(x)\exp(-x)-f(x)\exp(-x)=0$ car $f\prime=f$. Donc $\psi$ est constante, égale à $\psi(0)=1$. Ainsi $f(x)=\dfrac{1}{\exp(-x)}=\exp(x)$ par la propriété 2.\end{proof}
 \begin{example}$\exp(0)=1$, $\exp(1)=e$, $\exp\prime(0)=1$. La tangente en 0 est donc $y=1+x$. La notation $e^x$ étend les propriétés des puissances à tout exposant réel.\end{example}\label{C09-EX1}
+\begin{example}Tangente en un réel a quelconque : $\exp\prime(a)=\exp(a)$, donc la tangente a pour équation $y=e^a+e^a(x-a)$. En $a=2$ : $y=e^2(x-1)$. Elle coupe l’axe des abscisses en $x=1$.\end{example}\label{C09-EX1b}
+\begin{example}Les placements de la question de départ : $\left(1+\dfrac11\right)^1=2$, $\left(1+\dfrac12\right)^2=\num{2,25}$, $\left(1+\dfrac14\right)^4=\num{2,44140625}$. On démontre en section 5 que ces nombres restent inférieurs à e.\end{example}\label{C09-EX1c}
 \mxinclude{figures/C09-U1}
 \begin{pitfall}$e^0=1$, pas 0. La fonction ne prend jamais la valeur 0, même pour des x négatifs.\end{pitfall}
-\begin{application}Quelle est l’équation de la tangente à $e^x$ en 1 ?\end{application}\label{C09-AP1}
+\begin{application}[Niveau 1]Quelle est l’équation de la tangente à $e^x$ en 1 ?\end{application}\label{C09-AP1}
+\begin{application}[Niveau 2]Montrer que, pour tout réel a, la tangente à la courbe de l’exponentielle au point d’abscisse a coupe l’axe des abscisses au point d’abscisse $a-1$.\end{application}\label{C09-AP1-N2}
+\begin{application}[Niveau 3]Soit f dérivable sur $\R$ avec $f\prime=f$ et $f(0)=3$. Démontrer que $f(x)=3e^x$ pour tout réel x.\end{application}\label{C09-AP1-N3}
 \section{Propriétés algébriques et comparaisons}\label{C09-U2}
-\begin{keypoint}[Définition et résultats]
-Pour tous réels x,y, $e^{x+y}=e^xe^y$, $e^{-x}=\dfrac{1}{e^x}$, $e^{x-y}=\dfrac{e^x}{e^y}$. Pour n entier, $(e^x)^n=e^{nx}$. La fonction est strictement croissante sur $\R$, donc $e^u=e^v\iff u=v$ et $e^u<e^v\iff u<v$.
+\begin{keypoint}[Une question pour commencer]
+Pour les puissances, $2^3\times2^4=2^{3+4}$ : un produit de puissances devient une somme d’exposants. La fonction exponentielle, définie par une équation sur sa dérivée, partage-t-elle cette propriété ? Si oui, la notation $e^x$ est justifiée.
 \end{keypoint}
-\paragraph{Statut et justification.} La relation d’addition est admise dans le parcours commun ; elle peut être approfondie via l’unicité. La positivité et $\exp\prime=\exp>0$ donnent la stricte croissance. Celle-ci justifie les équivalences sur équations et inéquations.
+\begin{theorem}[Propriété 4 : relation fonctionnelle]
+Pour tous réels a et b, $\exp(a+b)=\exp(a)\exp(b)$.
+\end{theorem}
+\begin{proof}On fixe b et on pose $\varphi(x)=\exp(x+b)\exp(-x)$. Par la propriété 1, $\varphi\prime(x)=\exp(x+b)\exp(-x)-\exp(x+b)\exp(-x)=0$. Donc $\varphi$ est constante, égale à $\varphi(0)=\exp(b)$. Ainsi $\exp(x+b)=\dfrac{\exp(b)}{\exp(-x)}=\exp(b)\exp(x)$ par la propriété 2. On conclut avec $x=a$.\end{proof}
+\begin{theorem}[Propriété 5 : conséquences]
+Pour tous réels x, y et tout entier relatif n : $e^{-x}=\dfrac{1}{e^x}$, $e^{x-y}=\dfrac{e^x}{e^y}$, $(e^x)^n=e^{nx}$. De plus $e^x>0$ pour tout réel x.
+\end{theorem}
+\begin{proof}La première égalité est la propriété 2. Ensuite $e^{x-y}e^y=e^{x-y+y}=e^x$ ; on divise par $e^y\ne0$. Pour $n=0$, les deux membres valent 1. Pour $n\geq1$, $(e^x)^n$ est le produit de n facteurs égaux à $e^x$ ; en appliquant $n-1$ fois la propriété 4, ce produit vaut $e^{x+x+\cdots+x}=e^{nx}$. Pour $n<0$, on écrit $(e^x)^n=\dfrac{1}{(e^x)^{-n}}=\dfrac{1}{e^{-nx}}=e^{nx}$. Enfin $e^x=e^{\frac x2+\frac x2}=\left(e^{\frac x2}\right)^2\geq0$, et $e^x\ne0$ : donc $e^x>0$.\end{proof}
+\begin{theorem}[Propriété 6 : sens de variation]
+La fonction exponentielle est strictement croissante sur $\R$. Pour tous réels u et v : $e^u=e^v\iff u=v$ et $e^u<e^v\iff u<v$.
+\end{theorem}
+\begin{proof}$\exp\prime=\exp>0$ (propriété 5), donc exp est strictement croissante. Si $u<v$, alors $e^u<e^v$ ; si $u>v$, $e^u>e^v$ ; si $u=v$, $e^u=e^v$. Ces trois cas couvrent toutes les possibilités, d’où les équivalences.\end{proof}
 \begin{example}$e^{2x}e^{1-x}=e^{x+1}$. $e^{3x-2}=e^{x+4}$ équivaut à $3x-2=x+4$, donc x=3. $e^{2x}\leq1=e^0$ équivaut à $x\leq0$.\end{example}\label{C09-EX2}
+\begin{example}Résoudre $e^{x^2}=e^{4x-3}$. Par la propriété 6, cela équivaut à $x^2=4x-3$, soit $x^2-4x+3=0$, soit $(x-1)(x-3)=0$. Les solutions sont 1 et 3.\end{example}\label{C09-EX2b}
+\begin{example}Pour tout réel x, $\left(e^x+e^{-x}\right)^2-\left(e^x-e^{-x}\right)^2=4e^xe^{-x}=4$ : l’identité $(A+B)^2-(A-B)^2=4AB$ et la propriété 2 suffisent.\end{example}\label{C09-EX2c}
 \begin{pitfall}$e^{x+y}$ est un produit, jamais en général $e^x+e^y$. On ne résout pas $e^x=2$ avec un logarithme non étudié en première.\end{pitfall}
-\begin{application}Simplifier $\dfrac{e^{3x}}{e^{x-1}}$ ; résoudre $e^{x+2}>e^{2x}$.\end{application}\label{C09-AP2}
+\begin{application}[Niveau 1]Simplifier $\dfrac{e^{3x}}{e^{x-1}}$ ; résoudre $e^{x+2}>e^{2x}$.\end{application}\label{C09-AP2}
+\begin{application}[Niveau 2]Résoudre dans $\R$ l’inéquation $e^{x^2}<e^{x+2}$.\end{application}\label{C09-AP2-N2}
+\begin{application}[Niveau 3]Démontrer que, pour tout réel x, $e^x+e^{-x}\geq2$, et préciser le cas d’égalité. On pourra développer $\left(e^{\frac x2}-e^{-\frac x2}\right)^2$.\end{application}\label{C09-AP2-N3}
 \section{Dériver et étudier}\label{C09-U3}
-\begin{keypoint}[Définition et résultats]
-Pour a réel, $t\mapsto e^{at}$ est dérivable et sa dérivée vaut $ae^{at}$. Pour $e^{at+b}=e^be^{at}$, la dérivée est $ae^{at+b}$. Les règles de produit et quotient s’appliquent avec les dérivées déjà connues. Le signe de l’exponentielle simplifie souvent l’étude du signe de la dérivée.
+\begin{keypoint}[Une question pour commencer]
+Après une injection, la concentration d’un médicament dans le sang est modélisée par $C(t)=10te^{-\num{0,5}t}$, t en heures. Elle monte puis redescend : à quel instant est-elle maximale, et que vaut ce maximum ? Il faut dériver un produit contenant une exponentielle.
 \end{keypoint}
-\paragraph{Statut et justification.} La formule de dérivation de $e^{at}$ est admise ; le cas avec b en découle en sortant le facteur constant $e^b$. La dérivation composée générale n’est pas nécessaire ici.
+\begin{theorem}[Propriété 7 : dérivée de $t\mapsto e^{at+b}$]
+Pour tous réels a et b, la fonction $t\mapsto e^{at+b}$ est dérivable sur $\R$ et sa dérivée est $t\mapsto ae^{at+b}$. Les règles de produit et de quotient s’appliquent avec les dérivées déjà connues.
+\end{theorem}
+\begin{proof}C’est la propriété 1 appliquée à $f=\exp$, pour laquelle $f\prime=\exp$.\end{proof}
+\paragraph{Méthode.} Pour étudier $f(x)=u(x)e^{ax+b}$, on dérive le produit, on factorise par $e^{ax+b}$, puis on étudie le signe du facteur restant : $e^{ax+b}>0$ ne change pas le signe.
 \begin{example}Pour $f(x)=(x+1)e^{-x}$, $f\prime(x)=e^{-x}-(x+1)e^{-x}=-xe^{-x}$. Comme $e^{-x}>0$, la dérivée a le signe de $-x$ : maximum global 1 en 0.\end{example}\label{C09-EX3}
+\begin{example}Pour $f(x)=x^2e^x$ : $f\prime(x)=2xe^x+x^2e^x=x(x+2)e^x$. La dérivée est positive sur $\intof{-\infty}{-2}$, négative sur $\intff{-2}{0}$, positive sur $\intfo{0}{+\infty}$. Maximum local $f(-2)=4e^{-2}\approx\num{0,541}$ ; minimum $f(0)=0$, qui est aussi le minimum global car $f\geq0$.\end{example}\label{C09-EX3b}
 \begin{pitfall}Ne pas oublier le facteur a ni le signe négatif dans $e^{-x}$. Le facteur exponentiel est positif, pas nécessairement croissant.\end{pitfall}
-\begin{application}Dériver $g(t)=3e^{-2t}$ et étudier son sens de variation.\end{application}\label{C09-AP3}
+\begin{application}[Niveau 1]Dériver $g(t)=3e^{-2t}$ et étudier son sens de variation.\end{application}\label{C09-AP3}
+\begin{application}[Niveau 2]Étudier les variations de $f(x)=(2x-1)e^x$ sur $\R$ et donner son minimum.\end{application}\label{C09-AP3-N2}
+\begin{application}[Niveau 3]Répondre à la question de départ : étudier $C(t)=10te^{-\num{0,5}t}$ sur $\intfo{0}{+\infty}$, puis donner l’instant du maximum et sa valeur exacte et approchée.\end{application}\label{C09-AP3-N3}
 \section{Du discret au continu}\label{C09-U4}
-\begin{keypoint}[Définition et résultats]
-Un modèle $Q(t)=Q_0e^{kt}$, avec $Q_0>0$, représente une croissance si $k>0$, une décroissance si $k<0$, une constance si $k=0$. Pour un pas h fixe, $\dfrac{Q(t+h)}{Q(t)}=e^{kh}$. Les valeurs aux instants entiers forment une suite géométrique de raison $e^k$. L’unité de k est l’inverse de l’unité de temps.
+\begin{keypoint}[Une question pour commencer]
+Une substance se désintègre en continu. On ne la pèse qu’une fois par heure : les mesures forment une suite. Est-elle géométrique ? Inversement, comment passer d’une suite géométrique, définie aux seuls instants entiers, à un modèle défini à tout instant ?
 \end{keypoint}
-\paragraph{Statut et justification.} Le rapport résulte de $e^{k(t+h)}=e^{kt}e^{kh}$. Le sens de variation se déduit de $Q\prime(t)=kQ_0e^{kt}$ et de la positivité du facteur restant.
+\begin{theorem}[Propriété 8 : modèle exponentiel]
+Soit $Q(t)=Q_0e^{kt}$ avec $Q_0>0$. Q est croissante si $k>0$, décroissante si $k<0$, constante si $k=0$. Pour tout pas h, $\dfrac{Q(t+h)}{Q(t)}=e^{kh}$ ne dépend pas de t. Les valeurs $Q(n)$ aux instants entiers forment une suite géométrique de raison $e^k$. L’unité de k est l’inverse de l’unité de temps.
+\end{theorem}
+\begin{proof}$Q\prime(t)=kQ_0e^{kt}$ (propriété 7), du signe de k car $Q_0e^{kt}>0$. Ensuite $Q(t+h)=Q_0e^{kt}e^{kh}=Q(t)e^{kh}$ (propriété 4). Avec $h=1$ et $t=n$ : $Q(n+1)=e^kQ(n)$, définition d’une suite géométrique de raison $e^k$.\end{proof}
 \begin{example}$Q(t)=100e^{-\num{0,2}t}$, t en heures : $Q(0)=100$, $\dfrac{Q(t+1)}{Q(t)}=e^{-\num{0,2}}$. Une simulation peut chercher le premier nombre entier d’heures où Q passe sous 50 ; l’équation exacte n’est pas résolue par logarithme dans ce chapitre.\end{example}\label{C09-EX4}
+\begin{example}Avec le même modèle : $Q(3)=100e^{-\num{0,6}}\approx\num{54,9}$ et $Q(4)=100e^{-\num{0,8}}\approx\num{44,9}$. Comme Q est décroissante, la quantité passe sous 50 entre 3 h et 4 h : la première heure entière où elle est sous 50 est la quatrième.\end{example}\label{C09-EX4b}
+\begin{example}Croissance continue au taux $k=\num{0,03}$ par an : sur une année, le coefficient multiplicateur vaut $e^{\num{0,03}}\approx\num{1,03045}$, soit une hausse d’environ \pc{3,045}, un peu plus que \pc{3}.\end{example}\label{C09-EX4c}
 \mxinclude{figures/C09-U4}
 \begin{pitfall}Le taux relatif par unité de temps discrète est $e^k-1$, pas exactement k ; ils sont proches seulement pour k petit.\end{pitfall}
-\begin{application}Pour $Q(t)=5e^{\num{0,3}t}$, exprimer $Q(n)$ et $\dfrac{Q(t+2)}{Q(t)}$.\end{application}\label{C09-AP4}
+\begin{application}[Niveau 1]Pour $Q(t)=5e^{\num{0,3}t}$, exprimer $Q(n)$ et $\dfrac{Q(t+2)}{Q(t)}$.\end{application}\label{C09-AP4}
+\begin{application}[Niveau 2]Pour $Q(t)=200e^{-\num{0,1}t}$, montrer que $u_n=Q(n)$ définit une suite géométrique ; donner sa raison, son sens de variation et $u_{10}$ sous forme exacte.\end{application}\label{C09-AP4-N2}
+\begin{application}[Niveau 3]Pour $Q(t)=Q_0e^{kt}$, montrer que le taux d’évolution sur une unité de temps, $\dfrac{Q(t+1)-Q(t)}{Q(t)}$, ne dépend pas de t. Le calculer à $10^{-4}$ près pour $k=\num{0,1}$ et le comparer à k.\end{application}\label{C09-AP4-N3}
 \section{Démontrer une inégalité}\label{C09-U5}
-\begin{keypoint}[Définition et résultats]
-L’inégalité $e^x\geq1+x$, valable pour tout réel x, s’obtient par l’étude de la fonction $g(x)=e^x-1-x$ : la courbe de l’exponentielle est au-dessus de sa tangente en 0.
+\begin{keypoint}[Une question pour commencer]
+Près de 0, la courbe de l’exponentielle est proche de sa tangente $y=1+x$. Est-elle au-dessus partout, ou la croise-t-elle quelque part ? Et que nous apprend la réponse sur les placements $\left(1+\dfrac1n\right)^n$ ?
 \end{keypoint}
-\paragraph{Statut et justification.} Pour $g(x)=e^x-1-x$, $g\prime(x)=e^x-1$, négative si x<0 et positive si x>0. Le minimum vaut $g(0)=0$, ce qui prouve l’inégalité ; égalité seulement en 0.
+\begin{theorem}[Propriété 9 : position par rapport à la tangente en 0]
+Pour tout réel x, $e^x\geq1+x$, avec égalité si et seulement si $x=0$.
+\end{theorem}
+\begin{proof}Soit $g(x)=e^x-1-x$. Alors $g\prime(x)=e^x-1$. Par la propriété 6, $e^x-1<0$ si $x<0$ et $e^x-1>0$ si $x>0$. Donc g est strictement décroissante sur $\intof{-\infty}{0}$ et strictement croissante sur $\intfo{0}{+\infty}$ : son minimum est $g(0)=0$, atteint seulement en 0. Ainsi $g(x)\geq0$, avec égalité seulement en 0.\end{proof}
+\begin{theorem}[Propriété 10 : encadrement de e]
+Pour tout entier $n\geq1$ : $\left(1+\dfrac1n\right)^n\leq e\leq\left(1+\dfrac1n\right)^{n+1}$.
+\end{theorem}
+\begin{proof}Avec $x=\dfrac1n$, la propriété 9 donne $e^{\frac1n}\geq1+\dfrac1n>0$. Les deux membres sont positifs ; en les élevant à la puissance n : $e\geq\left(1+\dfrac1n\right)^n$ (propriété 5). Avec $x=-\dfrac{1}{n+1}$ : $e^{-\frac{1}{n+1}}\geq1-\dfrac{1}{n+1}=\dfrac{n}{n+1}>0$. En passant aux inverses de nombres positifs : $e^{\frac{1}{n+1}}\leq\dfrac{n+1}{n}=1+\dfrac1n$, puis à la puissance $n+1$ : $e\leq\left(1+\dfrac1n\right)^{n+1}$.\end{proof}
 \begin{example}Avec $x=\num{0,1}$, l’inégalité donne $e^{\num{0,1}}\geq\num{1,1}$ ; la calculatrice affiche $e^{\num{0,1}}\approx\num{1,10517}$. Avec $x=-1$, elle donne $e^{-1}\geq0$, ce qui est vrai mais peu précis.\end{example}\label{C09-EX5}
-\begin{beyond}[Méthode d’Euler]Pour approcher la solution de $y\prime=y$, $y(0)=1$ avec un pas $h$, on remplace l’accroissement par $hy$ : $y_{k+1}=(1+h)y_k$. Avec $h=\dfrac1n$ sur $\intff{0}{1}$, on obtient $\left(1+\dfrac1n\right)^n$, soit \num{2,25} pour n=2 et environ \num{2,59374} pour n=10, à comparer à $e\approx\num{2,71828}$. Cette méthode ne figure pas au programme de première et n’est pas évaluée.\end{beyond}
+\begin{example}Avec $n=10$ : $\num{1,1}^{10}\approx\num{2,5937}$ et $\num{1,1}^{11}\approx\num{2,8531}$, donc $\num{2,59}<e<\num{2,86}$. La question de départ est résolue : le placement fractionné rapporte toujours moins que $e-1\approx\num{1,72}$ euro par euro placé.\end{example}\label{C09-EX5b}
+\begin{beyond}[Méthode d’Euler]Pour approcher la solution de $y\prime=y$, $y(0)=1$ avec un pas $h$, on remplace l’accroissement par $hy$ : $y_{k+1}=(1+h)y_k$. Avec $h=\dfrac1n$ sur $\intff{0}{1}$, on obtient $\left(1+\dfrac1n\right)^n$, soit \num{2,25} pour n=2 et environ \num{2,59374} pour n=10, à comparer à $e\approx\num{2,71828}$. La propriété 10 explique pourquoi la ligne brisée reste sous la courbe. Cette méthode ne figure pas au programme de première et n’est pas évaluée.\end{beyond}
 \begin{pitfall}Un graphique qui montre une courbe au-dessus d’une droite ne prouve pas l’inégalité sur tous les réels.\end{pitfall}
-\begin{application}Montrer que $e^{2x}\geq1+2x$ pour tout réel x.\end{application}\label{C09-AP5}
+\begin{application}[Niveau 1]Montrer que $e^{2x}\geq1+2x$ pour tout réel x.\end{application}\label{C09-AP5}
+\begin{application}[Niveau 2]Montrer que $e^{-x}\geq1-x$ pour tout réel x, et en déduire que $e^{-\num{0,1}}\geq\num{0,9}$.\end{application}\label{C09-AP5-N2}
+\begin{application}[Niveau 3]À l’aide de la propriété 10 et d’une calculatrice, encadrer e avec $n=100$. Quel est l’écart entre les deux bornes ? Montrer qu’en général cet écart vaut $\dfrac1n\left(1+\dfrac1n\right)^n$ et qu’il est inférieur à $\dfrac{3}{n}$.\end{application}\label{C09-AP5-N3}
 \mxnewpage
 \section*{Parcours d’exercices}\label{C09-PARC}
 Commencer par les exercices 1 et 2. Choisir ensuite un exercice 3 ou 4 sans aide. Les exercices 5 à 7 sont une réserve de transfert, de recherche ou de programmation : le professeur en désigne un. L’exercice 8 se reprend à distance.
@@ -222,4 +279,22 @@ Ces exercices se traitent dans votre manuel. La progression indique la séance ;
 
 Pour chaque objectif, indiquer : acquis sans aide ; réussi avec aide ; à retravailler. Écrire un exemple et une erreur à éviter.\end{keypoint}
 \endgroup
+\mxnewpage
+\section*{Solutions des exercices gradués}\label{C09-SOL}
+Chercher chaque exercice avant de lire sa solution. Les niveaux 1, 2 et 3 suivent les sections du cours.
+\paragraph{Section 1, niveau 1.}\label{C09-AP1-S} $\exp(1)=e$ et $\exp\prime(1)=e$, donc $y=e+e(x-1)=ex$. Cette tangente passe par l’origine.
+\paragraph{Section 1, niveau 2.}\label{C09-AP1-N2-S} La tangente en a a pour équation $y=e^a+e^a(x-a)=e^a(1+x-a)$. Comme $e^a\ne0$ (propriété 2), $y=0$ équivaut à $1+x-a=0$, soit $x=a-1$.
+\paragraph{Section 1, niveau 3.}\label{C09-AP1-N3-S} Soit $\psi(x)=f(x)e^{-x}$. Alors $\psi\prime(x)=f\prime(x)e^{-x}-f(x)e^{-x}=0$ car $f\prime=f$. Donc $\psi$ est constante, égale à $\psi(0)=3$. Ainsi $f(x)=\dfrac{3}{e^{-x}}=3e^x$. Réciproquement, $3e^x$ convient.
+\paragraph{Section 2, niveau 1.}\label{C09-AP2-S} $\dfrac{e^{3x}}{e^{x-1}}=e^{3x-(x-1)}=e^{2x+1}$. Par la propriété 6, $e^{x+2}>e^{2x}$ équivaut à $x+2>2x$, soit $x<2$ : l’ensemble des solutions est $\intoo{-\infty}{2}$.
+\paragraph{Section 2, niveau 2.}\label{C09-AP2-N2-S} Par la propriété 6, l’inéquation équivaut à $x^2<x+2$, soit $x^2-x-2<0$, soit $(x-2)(x+1)<0$. Un trinôme est du signe opposé à son coefficient dominant entre ses racines : l’ensemble des solutions est $\intoo{-1}{2}$.
+\paragraph{Section 2, niveau 3.}\label{C09-AP2-N3-S} $\left(e^{\frac x2}-e^{-\frac x2}\right)^2=e^x-2e^{\frac x2}e^{-\frac x2}+e^{-x}=e^x-2+e^{-x}$. Un carré est positif, donc $e^x+e^{-x}\geq2$. Il y a égalité si et seulement si $e^{\frac x2}=e^{-\frac x2}$, soit $\dfrac x2=-\dfrac x2$, soit $x=0$.
+\paragraph{Section 3, niveau 1.}\label{C09-AP3-S} $g\prime(t)=3\times(-2)e^{-2t}=-6e^{-2t}$. Comme $e^{-2t}>0$, $g\prime(t)<0$ : g est strictement décroissante sur $\R$.
+\paragraph{Section 3, niveau 2.}\label{C09-AP3-N2-S} $f\prime(x)=2e^x+(2x-1)e^x=(2x+1)e^x$, du signe de $2x+1$. f est décroissante sur $\intof{-\infty}{-\dfrac12}$ et croissante sur $\intfo{-\dfrac12}{+\infty}$. Son minimum est $f\left(-\dfrac12\right)=-2e^{-\frac12}\approx-\num{1,213}$.
+\paragraph{Section 3, niveau 3.}\label{C09-AP3-N3-S} $C\prime(t)=10e^{-\num{0,5}t}+10t\times(-\num{0,5})e^{-\num{0,5}t}=10e^{-\num{0,5}t}(1-\num{0,5}t)$, du signe de $1-\num{0,5}t$ : positive sur $\intff{0}{2}$, négative sur $\intfo{2}{+\infty}$. Le maximum est atteint à $t=2$ h et vaut $C(2)=20e^{-1}=\dfrac{20}{e}\approx\num{7,36}$.
+\paragraph{Section 4, niveau 1.}\label{C09-AP4-S} $Q(n)=5e^{\num{0,3}n}=5\left(e^{\num{0,3}}\right)^n$ : suite géométrique de premier terme 5 et de raison $e^{\num{0,3}}$. Et $\dfrac{Q(t+2)}{Q(t)}=e^{\num{0,3}\times2}=e^{\num{0,6}}$.
+\paragraph{Section 4, niveau 2.}\label{C09-AP4-N2-S} $u_{n+1}=200e^{-\num{0,1}(n+1)}=e^{-\num{0,1}}u_n$ : suite géométrique de premier terme $u_0=200$ et de raison $e^{-\num{0,1}}$. Cette raison est comprise entre 0 et 1 (propriété 6, car $-\num{0,1}<0$) et $u_0>0$ : la suite est strictement décroissante. $u_{10}=200e^{-1}=\dfrac{200}{e}$.
+\paragraph{Section 4, niveau 3.}\label{C09-AP4-N3-S} $\dfrac{Q(t+1)-Q(t)}{Q(t)}=\dfrac{Q(t+1)}{Q(t)}-1=e^k-1$, qui ne dépend pas de t. Pour $k=\num{0,1}$ : $e^{\num{0,1}}-1\approx\num{0,1052}$, soit \pc{10,52}, un peu plus que k. La propriété 9 montre que $e^k-1\geq k$ toujours.
+\paragraph{Section 5, niveau 1.}\label{C09-AP5-S} On applique la propriété 9 au réel $2x$ : $e^{2x}\geq1+2x$, avec égalité seulement si $2x=0$, soit $x=0$.
+\paragraph{Section 5, niveau 2.}\label{C09-AP5-N2-S} On applique la propriété 9 au réel $-x$ : $e^{-x}\geq1+(-x)=1-x$. Avec $x=\num{0,1}$ : $e^{-\num{0,1}}\geq\num{0,9}$. La calculatrice donne $e^{-\num{0,1}}\approx\num{0,90484}$.
+\paragraph{Section 5, niveau 3.}\label{C09-AP5-N3-S} $\num{1,01}^{100}\approx\num{2,70481}$ et $\num{1,01}^{101}\approx\num{2,73186}$, donc $\num{2,704}<e<\num{2,732}$, écart environ $\num{0,027}$. En général $\left(1+\dfrac1n\right)^{n+1}-\left(1+\dfrac1n\right)^n=\left(1+\dfrac1n\right)^n\left(1+\dfrac1n-1\right)=\dfrac1n\left(1+\dfrac1n\right)^n$. Par la propriété 10, $\left(1+\dfrac1n\right)^n\leq e<3$, donc l’écart est inférieur à $\dfrac3n$.
 \ifmxteacher\mxinclude{corriges/C09}\fi

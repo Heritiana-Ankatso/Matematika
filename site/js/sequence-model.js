@@ -56,20 +56,25 @@ export function sequenceModel(deck) {
     if(slide.stage==='diagnostic'){diagnostics.push(slide);continue;}
     if(slide.stage==='check'){checks.push(slide);continue;}
     if (slide.k === 'goals') { goals.push(slide); continue; }
-    if (slide.k === 'widget' || slide.k === 'activity') { activities.push({ ...slide, index }); continue; }
+    if (slide.k === 'widget' || slide.k === 'activity') {
+      activities.push({ ...slide, index });
+      // a laboratory figure placed after a notion is also handled inside that notion (Cours tab), not only in Manipuler
+      if (slide.k === 'widget' && slide.w?.type === 'lab' && current && !current.figures.includes(slide.w.ref)) current.figures.push(slide.w.ref);
+      continue;
+    }
     if (['concept', 'method', 'proof'].includes(slide.k)) {
       if (current && current.title[0] === slide.t[0]) current.statements.push(slide);
-      else { current = { title: slide.t, statements: [slide], examples: [], warnings: [], tasks: [], index }; lessons.push(current); }
+      else { current = { title: slide.t, statements: [slide], examples: [], warnings: [], tasks: [], figures: [], index }; lessons.push(current); }
     } else if (slide.k === 'try') {
       const task = { ...slide, index, lesson: current?.title || slide.t, lessonIndex: Math.max(0, lessons.indexOf(current)) };
       tasks.push(task); current?.tasks.push(task);
     } else if (slide.k === 'example') {
-      if (!current) { current = { title: slide.t, statements: [], examples: [], warnings: [], tasks: [], index }; lessons.push(current); }
+      if (!current) { current = { title: slide.t, statements: [], examples: [], warnings: [], tasks: [], figures: [], index }; lessons.push(current); }
       current.examples.push(slide);
     } else if (slide.k === 'error') {
       current?.warnings.push(slide);
     } else {
-      if (!current) { current = { title: slide.t, statements: [], examples: [], warnings: [], tasks: [], index }; lessons.push(current); }
+      if (!current) { current = { title: slide.t, statements: [], examples: [], warnings: [], tasks: [], figures: [], index }; lessons.push(current); }
       current.statements.push(slide);
     }
   }
