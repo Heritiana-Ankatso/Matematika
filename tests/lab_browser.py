@@ -14,9 +14,9 @@ BASE = os.environ.get('MATHS_EXPLORER_URL', 'http://localhost:4173')
 DRAGS = ['quadratic/vertex', 'trig/quadrants', 'sequences/difference', 'derivative/where', 'integral/bound',
          'probability/mean', 'vectors/collinear', 'statistics/box', 'complex/angles', 'line/slope', 'exponential/base', 'cobweb/slope',
          'matrix/columns', 'space-lines/parallel', 'space-lines/normal', 'ferris-wheel/first', 'eratosthenes/shadow',
-         'euclid/six', 'bezout/find', 'modular/shuffle']
+         'euclid/six', 'bezout/find', 'modular/shuffle', 'euler-exp/close', 'screening/common']
 EXPERIMENTS = ['quadratic', 'trig', 'sequences', 'derivative', 'integral', 'probability', 'vectors', 'statistics', 'complex',
-               'line', 'exponential', 'cobweb', 'matrix', 'space-lines', 'tiles', 'euler-primes', 'fermat', 'circle-regions', 'buffon', 'bertrand', 'ferris-wheel', 'eratosthenes', 'euclid', 'bezout', 'modular']
+               'line', 'exponential', 'cobweb', 'matrix', 'space-lines', 'tiles', 'euler-primes', 'fermat', 'circle-regions', 'buffon', 'bertrand', 'ferris-wheel', 'eratosthenes', 'euclid', 'bezout', 'modular', 'euler-exp', 'screening']
 
 # index of the first handle the current mission suggests (every handle is free, the mission's one is the meaningful drag)
 MISSION_HANDLE = "() => { const l = document.querySelector('.lab2').__lab, u = l.mission.unlock || []; return Math.max(0, l.stage.handles.findIndex(h => u.includes(h.id))); }"

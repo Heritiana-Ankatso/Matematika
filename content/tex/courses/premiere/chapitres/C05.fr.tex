@@ -24,46 +24,109 @@ Construire un tableau de 100 personnes pour lequel A et B sont indépendants, av
 \paragraph{Organisation.} Recherche individuelle 5 min, confrontation à deux 5 min, mise en commun 5 min. Garder une trace d’un essai, même non abouti. Une conjecture doit ensuite être justifiée.
 \mxnewpage
 \section{Conditionner : changer le dénominateur}\label{C05-U1}
-\begin{keypoint}[Définition et résultats]
-Pour $P(A)>0$, la probabilité de B sachant A est $P_A(B)=\dfrac{P(A\cap B)}{P(A)}$. Dans un tableau d’effectifs équiprobables, elle est le quotient effectif de $A\cap B$ sur effectif de A. En général $P_A(B)\ne P_B(A)$.
+\begin{keypoint}[Une question pour commencer]
+Une maladie touche une personne sur cent. Un test la détecte chez \pc{99} des malades, mais il est aussi positif chez \pc{2} des personnes saines. Une personne reçoit un résultat positif : quelle est la probabilité qu’elle soit malade ? Beaucoup répondent \pc{99}. La bonne réponse est environ \pc{33}, et ce chapitre explique pourquoi : on ne compte plus parmi toute la population, mais parmi les positifs.
 \end{keypoint}
-\paragraph{Statut et justification.} Définition. En multipliant par $P(A)$, on obtient la règle $P(A\cap B)=P(A)P_A(B)$. La condition $P(A)>0$ est indispensable.
+\begin{definition}[Probabilité conditionnelle]
+Soit A un événement tel que $P(A)>0$. La probabilité de B sachant A est $P_A(B)=\dfrac{P(A\cap B)}{P(A)}$. Dans un tableau d’effectifs équiprobables, elle est le quotient effectif de $A\cap B$ sur effectif de A. En général $P_A(B)\ne P_B(A)$.
+\end{definition}
+\begin{theorem}[Propriété 1 : règle du produit]
+Si $P(A)>0$, alors $P(A\cap B)=P(A)\times P_A(B)$.
+\end{theorem}
+\begin{proof}On multiplie les deux membres de la définition par $P(A)>0$.\end{proof}
+\begin{theorem}[Propriété 2 : $P_A$ est une probabilité]
+Si $P(A)>0$, alors pour tout événement B : $0\leq P_A(B)\leq1$, $P_A(\Omega)=1$ et $P_A\left(\overline B\right)=1-P_A(B)$.
+\end{theorem}
+\begin{proof}$A\cap B$ est inclus dans A, donc $0\leq P(A\cap B)\leq P(A)$ ; on divise par $P(A)>0$. Ensuite $A\cap\Omega=A$, d’où $P_A(\Omega)=1$. Enfin A est la réunion disjointe de $A\cap B$ et $A\cap\overline B$ : $P(A\cap B)+P\left(A\cap\overline B\right)=P(A)$ ; en divisant par $P(A)$, $P_A(B)+P_A\left(\overline B\right)=1$.\end{proof}
 \begin{example}Sur 100 personnes, 40 appartiennent à A, 30 à B et 12 aux deux. $P_A(B)=\dfrac{12}{40}=\num{0,3}$, tandis que $P_B(A)=\dfrac{12}{30}=\num{0,4}$. $P(A\cap B)=\num{0,12}$.\end{example}\label{C05-EX1}
+\begin{example}On lance un dé équilibré. Sachant que le résultat est pair, la probabilité d’obtenir 6 vaut $\dfrac{1/6}{1/2}=\dfrac13$. Sachant que le résultat est 6, la probabilité qu’il soit pair vaut 1. Les deux conditionnements répondent à deux questions différentes.\end{example}\label{C05-EX1b}
+\begin{example}Dans un lycée, \pc{55} des élèves sont des filles et \pc{22} des élèves sont des filles qui font du théâtre. Par la propriété 2, la probabilité qu’une fille ne fasse pas de théâtre vaut $1-\dfrac{\num{0,22}}{\num{0,55}}=1-\num{0,4}=\num{0,6}$.\end{example}\label{C05-EX1c}
 \begin{pitfall}« Parmi les A » fixe le dénominateur. Une probabilité conditionnelle n’est pas une intersection.\end{pitfall}
-\begin{application}Sur 60 objets, 20 sont rouges ; parmi les rouges, 5 sont abîmés. Calculer $P(R\cap D)$ et $P_R(D)$.\end{application}\label{C05-AP1}
+\begin{application}[Niveau 1]Sur 60 objets, 20 sont rouges ; parmi les rouges, 5 sont abîmés. Calculer $P(R\cap D)$ et $P_R(D)$.\end{application}\label{C05-AP1}
+\begin{application}[Niveau 2]On donne $P(A)=\num{0,5}$, $P(B)=\num{0,4}$ et $P(A\cup B)=\num{0,7}$. Calculer $P(A\cap B)$, $P_A(B)$ et $P_B(A)$.\end{application}\label{C05-AP1-N2}
+\begin{application}[Niveau 3]Soit A et B deux événements avec $P(A\cap B)>0$. Démontrer que $P_A(B)=P_B(A)$ si et seulement si $P(A)=P(B)$.\end{application}\label{C05-AP1-N3}
 \section{Arbres, partitions et probabilités totales}\label{C05-U2}
-\begin{keypoint}[Définition et résultats]
-Une partition $A_1,\ldots,A_k$ est une famille d’événements deux à deux disjoints dont la réunion est l’univers. Si leurs probabilités sont positives, $P(B)=\sum_iP(A_i)P_{A_i}(B)$. Sur un arbre, les probabilités issues d’un même nœud ont une somme de 1 ; les probabilités d’un chemin se multiplient ; les chemins disjoints se réunissent en additionnant.
+\begin{keypoint}[Une question pour commencer]
+Pour le test de la section 1, on connaît $P_M(+)=\num{0,99}$ et $P_{\overline M}(+)=\num{0,02}$, mais pas $P(+)$ : combien de personnes reçoivent un résultat positif ? Il faut réunir deux groupes de poids très différents, les malades et les personnes saines.
 \end{keypoint}
-\paragraph{Statut et justification.} $B$ est la réunion disjointe des $B\cap A_i$. Par additivité et par définition des probabilités conditionnelles, $P(B)=\sum_iP(B\cap A_i)=\sum_iP(A_i)P_{A_i}(B)$.
+\begin{definition}[Partition]
+Une partition de l’univers est une famille d’événements $A_1,\ldots,A_k$ deux à deux disjoints dont la réunion est l’univers. Sur un arbre, les probabilités issues d’un même nœud ont une somme de 1 ; les probabilités d’un chemin se multiplient ; les chemins disjoints se réunissent en additionnant.
+\end{definition}
+\begin{theorem}[Propriété 3 : probabilités totales]
+Si $A_1,\ldots,A_k$ est une partition de l’univers formée d’événements de probabilités strictement positives, alors pour tout événement B : $P(B)=\sum_iP(A_i)P_{A_i}(B)$.
+\end{theorem}
+\begin{proof}Les événements $B\cap A_i$ sont deux à deux disjoints, car les $A_i$ le sont, et leur réunion est $B\cap\Omega=B$. Par additivité, $P(B)=\sum_iP(B\cap A_i)$, puis la propriété 1 donne $P(B\cap A_i)=P(A_i)P_{A_i}(B)$.\end{proof}
+\begin{theorem}[Propriété 4 : inverser un conditionnement]
+Si $P(A)>0$ et $P(B)>0$, alors $P_B(A)=\dfrac{P(A)\times P_A(B)}{P(B)}$, où $P(B)$ se calcule souvent par la propriété 3.
+\end{theorem}
+\begin{proof}Par définition $P_B(A)=\dfrac{P(A\cap B)}{P(B)}$, et la propriété 1 donne $P(A\cap B)=P(A)P_A(B)$.\end{proof}
 \begin{example}Deux machines fournissent \pc{60} et \pc{40} d’une production ; leurs taux de défaut sont \pc{2} et \pc{5}. $P(D)=\num{0,6}\times\num{0,02}+\num{0,4}\times\num{0,05}=\num{0,032}$. Parmi les défauts, la première machine représente $\dfrac{\num{0,012}}{\num{0,032}}=\dfrac{3}{8}$.\end{example}\label{C05-EX2}
+\begin{example}Retour au test. $P(+)=\num{0,01}\times\num{0,99}+\num{0,99}\times\num{0,02}=\num{0,0099}+\num{0,0198}=\num{0,0297}$. Par la propriété 4, $P_+(M)=\dfrac{\num{0,0099}}{\num{0,0297}}=\dfrac13$. Sur \num{10000} personnes : 99 malades positifs et 198 personnes saines positives ; seul un positif sur trois est malade, car les personnes saines sont 99 fois plus nombreuses.\end{example}\label{C05-EX2b}
 \mxinclude{figures/C05-U2}
 \begin{pitfall}La moyenne simple des taux n’est correcte que si les poids des branches sont égaux.\end{pitfall}
-\begin{application}$P(A)=\dfrac{1}{3}$, $P_A(B)=\dfrac{3}{4}$, $P_{\overline A}(B)=\dfrac{1}{4}$. Calculer $P(B)$.\end{application}\label{C05-AP2}
+\begin{application}[Niveau 1]$P(A)=\dfrac{1}{3}$, $P_A(B)=\dfrac{3}{4}$, $P_{\overline A}(B)=\dfrac{1}{4}$. Calculer $P(B)$.\end{application}\label{C05-AP2}
+\begin{application}[Niveau 2]Une maladie touche \pc{5} d’une population. Un test est positif chez \pc{90} des malades et chez \pc{10} des personnes saines. Calculer $P(+)$, puis la probabilité qu’une personne positive soit malade.\end{application}\label{C05-AP2-N2}
+\begin{application}[Niveau 3]Avec le test de la section 1, une personne positive refait le test. On suppose que, sachant l’état de la personne (malade ou non), les deux résultats sont indépendants. Calculer la probabilité qu’une personne deux fois positive soit malade.\end{application}\label{C05-AP2-N3}
 \section{Indépendance et incompatibilité}\label{C05-U3}
-\begin{keypoint}[Définition et résultats]
-A et B sont indépendants si $P(A\cap B)=P(A)P(B)$. Si $P(A)>0$, cela équivaut à $P_A(B)=P(B)$. Ils sont incompatibles si $A\cap B=\varnothing$. Deux événements de probabilités strictement positives et incompatibles ne sont pas indépendants.
+\begin{keypoint}[Une question pour commencer]
+Un test qui serait positif chez \pc{30} des malades et chez \pc{30} des personnes saines serait inutile : savoir qu’il est positif n’apprendrait rien sur la maladie. Comment exprimer « ne rien apprendre » avec des probabilités ?
 \end{keypoint}
-\paragraph{Statut et justification.} Le critère conditionnel résulte d’une division par $P(A)>0$. Pour des événements incompatibles de probabilités positives, le membre de gauche vaut 0 et le produit de droite est strictement positif.
+\begin{definition}[Indépendance, incompatibilité]
+A et B sont indépendants si $P(A\cap B)=P(A)P(B)$. Ils sont incompatibles si $A\cap B=\varnothing$.
+\end{definition}
+\begin{theorem}[Propriété 5 : critère conditionnel]
+Si $P(A)>0$, A et B sont indépendants si et seulement si $P_A(B)=P(B)$.
+\end{theorem}
+\begin{proof}Comme $P(A)>0$, l’égalité $P(A\cap B)=P(A)P(B)$ équivaut, en divisant par $P(A)$, à $\dfrac{P(A\cap B)}{P(A)}=P(B)$, c’est-à-dire $P_A(B)=P(B)$.\end{proof}
+\begin{theorem}[Propriété 6 : indépendance et contraire]
+Si A et B sont indépendants, alors A et $\overline B$ sont indépendants.
+\end{theorem}
+\begin{proof}A est la réunion disjointe de $A\cap B$ et $A\cap\overline B$, donc $P\left(A\cap\overline B\right)=P(A)-P(A\cap B)=P(A)-P(A)P(B)=P(A)\left(1-P(B)\right)=P(A)P\left(\overline B\right)$.\end{proof}
+\begin{theorem}[Propriété 7 : incompatibles et non indépendants]
+Si $P(A)>0$, $P(B)>0$ et A, B incompatibles, alors A et B ne sont pas indépendants.
+\end{theorem}
+\begin{proof}$P(A\cap B)=P(\varnothing)=0$, alors que $P(A)P(B)>0$. L’égalité de définition de l’indépendance est fausse.\end{proof}
 \begin{example}Sur un dé équilibré, A : résultat pair, B : résultat au moins 5. $P(A)=\dfrac{1}{2}$, $P(B)=\dfrac{1}{3}$, $P(A\cap B)=\dfrac{1}{6}$ : indépendants. A et « résultat impair » sont incompatibles mais non indépendants.\end{example}\label{C05-EX3}
+\begin{example}Le test inutile : $P_M(+)=P_{\overline M}(+)=s$. Par la propriété 3, $P(+)=P(M)s+P\left(\overline M\right)s=s$, donc $P_M(+)=P(+)$ : M et « positif » sont indépendants (propriété 5). Réciproquement, un test utile a $P_M(+)\ne P_{\overline M}(+)$.\end{example}\label{C05-EX3b}
 \begin{pitfall}Une indépendance dans un modèle doit être justifiée ou posée explicitement ; « deux événements différents » ne suffit pas.\end{pitfall}
-\begin{application}On donne $P(A)=\num{0,4}$, $P(B)=\num{0,5}$, $P(A\cap B)=\num{0,18}$. Sont-ils indépendants ?\end{application}\label{C05-AP3}
+\begin{application}[Niveau 1]On donne $P(A)=\num{0,4}$, $P(B)=\num{0,5}$, $P(A\cap B)=\num{0,18}$. Sont-ils indépendants ?\end{application}\label{C05-AP3}
+\begin{application}[Niveau 2]A et B sont indépendants, avec $P(A)=\num{0,3}$ et $P(B)=\num{0,6}$. Calculer $P\left(A\cap\overline B\right)$ et $P(A\cup B)$.\end{application}\label{C05-AP3-N2}
+\begin{application}[Niveau 3]Démontrer que si A et B sont indépendants, alors $\overline A$ et $\overline B$ le sont aussi. En déduire, avec les données du niveau 2, la probabilité que ni A ni B ne se réalise, de deux façons.\end{application}\label{C05-AP3-N3}
 \section{Épreuves successives et Bernoulli}\label{C05-U4}
-\begin{keypoint}[Définition et résultats]
-Une épreuve de Bernoulli a deux résultats : succès, de probabilité p, et échec, de probabilité $1-p$. Dans une répétition de n épreuves indépendantes et identiques, avec $n\leq4$ ici, les probabilités des branches restent p et $1-p$. Un chemin de k succès a pour probabilité $p^k(1-p)^{n-k}$ ; on compte les chemins qui réalisent l’événement.
+\begin{keypoint}[Une question pour commencer]
+Une joueuse réussit \pc{70} de ses lancers francs. Elle en tire trois. Quelle est la probabilité qu’elle en réussisse au moins deux ? Si chaque lancer ne dépend pas des précédents, un arbre à trois niveaux répond, et une règle de comptage évite de le dessiner en entier.
 \end{keypoint}
-\paragraph{Statut et justification.} La probabilité d’un chemin est un produit, par indépendance. Les chemins correspondant à un événement sont disjoints : leurs probabilités s’additionnent.
+\begin{definition}[Épreuve de Bernoulli]
+Une épreuve de Bernoulli a deux résultats : succès, de probabilité p, et échec, de probabilité $1-p$. On répète n fois la même épreuve de façon indépendante ; avec $n\leq4$, on dessine l’arbre, dont toutes les branches portent p ou $1-p$.
+\end{definition}
+\begin{theorem}[Propriété 8 : probabilité d’un chemin]
+Dans une répétition de n épreuves de Bernoulli indépendantes de paramètre p, un chemin comportant k succès et $n-k$ échecs a pour probabilité $p^k(1-p)^{n-k}$. La probabilité d’un événement est la somme des probabilités des chemins qui le réalisent.
+\end{theorem}
+\begin{proof}Par indépendance des épreuves, la probabilité d’un chemin est le produit des probabilités de ses branches : k facteurs p et $n-k$ facteurs $1-p$. Deux chemins différents correspondent à des issues différentes, donc à des événements disjoints : leurs probabilités s’additionnent.\end{proof}
+\begin{theorem}[Propriété 9 : au moins un succès]
+La probabilité d’obtenir au moins un succès en n épreuves vaut $1-(1-p)^n$.
+\end{theorem}
+\begin{proof}L’événement contraire « aucun succès » est réalisé par un seul chemin, celui des n échecs, de probabilité $(1-p)^n$ par la propriété 8. On conclut par $P\left(\overline E\right)=1-P(E)$.\end{proof}
 \begin{example}Pour trois essais avec $p=\dfrac{1}{2}$, exactement deux succès correspondent à SSE, SES, ESS. Chaque chemin a probabilité $\dfrac{1}{8}$, donc total $\dfrac{3}{8}$. Au moins un succès a pour probabilité $1-(\dfrac{1}{2})^3=\dfrac{7}{8}$.\end{example}\label{C05-EX4}
+\begin{example}Les lancers francs : « au moins deux réussites » est réalisé par SSE, SES, ESS (probabilité $\num{0,7}^2\times\num{0,3}=\num{0,147}$ chacun) et par SSS (probabilité $\num{0,343}$). Total : $3\times\num{0,147}+\num{0,343}=\num{0,784}$.\end{example}\label{C05-EX4b}
 \begin{pitfall}Sans remise dans une urne, les probabilités changent généralement après le premier tirage : le modèle indépendant peut être faux.\end{pitfall}
-\begin{application}Quatre essais indépendants de probabilité $p=\dfrac{1}{3}$. Calculer la probabilité de quatre échecs puis d’au moins un succès.\end{application}\label{C05-AP4}
+\begin{application}[Niveau 1]Quatre essais indépendants de probabilité $p=\dfrac{1}{3}$. Calculer la probabilité de quatre échecs puis d’au moins un succès.\end{application}\label{C05-AP4}
+\begin{application}[Niveau 2]On lance quatre fois une pièce équilibrée. Combien de chemins de l’arbre comportent exactement deux piles ? En déduire la probabilité d’obtenir exactement deux piles.\end{application}\label{C05-AP4-N2}
+\begin{application}[Niveau 3]Un tir réussit avec probabilité \num{0,2}, les tirs étant indépendants. Sans dessiner d’arbre, déterminer le plus petit nombre n de tirs pour lequel la probabilité d’au moins une réussite dépasse \num{0,95}. On pourra programmer le calcul de $\num{0,8}^n$.\end{application}\label{C05-AP4-N3}
 \section{Simuler et discuter le modèle}\label{C05-U5}
+\begin{keypoint}[Une question pour commencer]
+Certaines probabilités se calculent difficilement, d’autres dépendent d’hypothèses discutables. Une simulation fait jouer le modèle des milliers de fois. Elle ne démontre rien, mais elle confronte un calcul à des fréquences et révèle une hypothèse oubliée.
+\end{keypoint}
 \begin{keypoint}[Définition et résultats]
 Une simulation pseudo-aléatoire produit des fréquences qui fluctuent autour d’une probabilité du modèle. Pour un point uniforme dans le carré $\intff{0}{1}^2$, la proportion vérifiant $y\leq x^2$ estime l’aire sous la parabole ; la proportion vérifiant $x^2+y^2\leq1$, multipliée par 4, estime $\pi$. Les répétitions doivent utiliser de nouveaux tirages.
 \end{keypoint}
 \paragraph{Statut et justification.} Principe de simulation admis et expérimenté. L’égalité probabilité-aire est une interprétation du tirage uniforme ; l’intégration n’est pas un prérequis. Une simulation ne démontre pas une valeur exacte.
 \begin{example}Parmi 10000 points, si 7840 sont dans le quart de disque, l’estimation de $\pi$ vaut $\dfrac{4\times 7840}{10000}=\num{3,136}$. Deux essais de même taille donnent en général des valeurs différentes.\end{example}\label{C05-EX5}
+\begin{example}Simuler le test de la section 1 sur \num{1000} personnes ne donne qu’une trentaine de positifs en moyenne ($\num{1000}\times\num{0,0297}\approx30$). La fréquence des malades parmi eux fluctue donc beaucoup autour de $\dfrac13$ : pour estimer une probabilité conditionnelle, c’est l’effectif de la condition qui compte, pas la taille totale.\end{example}\label{C05-EX5b}
 \begin{pitfall}Fixer une graine permet de reproduire un essai, pas de supprimer l’aléa du modèle ni de garantir une précision.\end{pitfall}
-\begin{application}Une simulation de 2000 points donne 675 points sous $y=x^2$. Quelle aire estime-t-elle ?\end{application}\label{C05-AP5}
+\begin{application}[Niveau 1]Une simulation de 2000 points donne 675 points sous $y=x^2$. Quelle aire estime-t-elle ?\end{application}\label{C05-AP5}
+\begin{application}[Niveau 2]Une simulation de \num{4000} points uniformes du carré $\intff{0}{1}^2$ en place 3120 dans le quart de disque. Quelle estimation de $\pi$ en déduit-on ? Est-ce une erreur de calcul si elle diffère de \num{3,14} ?\end{application}\label{C05-AP5-N2}
+\begin{application}[Niveau 3]Une simulation du test sur \num{1000} personnes donne 31 positifs, dont 9 malades. Quelle estimation de $P_+(M)$ obtient-on ? La comparer à la valeur exacte et expliquer l’écart. Combien de personnes faudrait-il simuler pour avoir environ \num{3000} positifs ?\end{application}\label{C05-AP5-N3}
 \mxnewpage
 \section*{Parcours d’exercices}\label{C05-PARC}
 Commencer par les exercices 1 et 2. Choisir ensuite un exercice 3 ou 4 sans aide. Les exercices 5 à 7 sont une réserve de transfert, de recherche ou de programmation : le professeur en désigne un. L’exercice 8 se reprend à distance.
@@ -223,4 +286,22 @@ Ces exercices se traitent dans votre manuel. La progression indique la séance ;
 
 Pour chaque objectif, indiquer : acquis sans aide ; réussi avec aide ; à retravailler. Écrire un exemple et une erreur à éviter.\end{keypoint}
 \endgroup
+\mxnewpage
+\section*{Solutions des exercices gradués}\label{C05-SOL}
+Chercher chaque exercice avant de lire sa solution. Les niveaux 1, 2 et 3 suivent les sections du cours.
+\paragraph{Section 1, niveau 1.}\label{C05-AP1-S} $P(R\cap D)=\dfrac{5}{60}=\dfrac{1}{12}$ (5 objets parmi les 60) et $P_R(D)=\dfrac{5}{20}=\dfrac14$ (5 parmi les 20 rouges). Contrôle : $P(R)P_R(D)=\dfrac13\times\dfrac14=\dfrac{1}{12}$.
+\paragraph{Section 1, niveau 2.}\label{C05-AP1-N2-S} $P(A\cap B)=P(A)+P(B)-P(A\cup B)=\num{0,5}+\num{0,4}-\num{0,7}=\num{0,2}$. Puis $P_A(B)=\dfrac{\num{0,2}}{\num{0,5}}=\num{0,4}$ et $P_B(A)=\dfrac{\num{0,2}}{\num{0,4}}=\num{0,5}$.
+\paragraph{Section 1, niveau 3.}\label{C05-AP1-N3-S} $P(A)\geq P(A\cap B)>0$ et de même $P(B)>0$, donc les deux probabilités conditionnelles existent. $P_A(B)=P_B(A)$ s’écrit $\dfrac{P(A\cap B)}{P(A)}=\dfrac{P(A\cap B)}{P(B)}$. Comme $P(A\cap B)\ne0$, cela équivaut à $\dfrac{1}{P(A)}=\dfrac{1}{P(B)}$, soit $P(A)=P(B)$.
+\paragraph{Section 2, niveau 1.}\label{C05-AP2-S} Par la propriété 3 avec la partition $A$, $\overline A$ : $P(B)=\dfrac13\times\dfrac34+\dfrac23\times\dfrac14=\dfrac14+\dfrac16=\dfrac{5}{12}$.
+\paragraph{Section 2, niveau 2.}\label{C05-AP2-N2-S} $P(+)=\num{0,05}\times\num{0,9}+\num{0,95}\times\num{0,1}=\num{0,045}+\num{0,095}=\num{0,14}$. Puis $P_+(M)=\dfrac{\num{0,045}}{\num{0,14}}=\dfrac{9}{28}\approx\num{0,321}$ : moins d’un positif sur trois est malade.
+\paragraph{Section 2, niveau 3.}\label{C05-AP2-N3-S} Sachant M, deux positifs ont pour probabilité $\num{0,99}^2=\num{0,9801}$ ; sachant $\overline M$, $\num{0,02}^2=\num{0,0004}$. Donc $P(\text{deux positifs})=\num{0,01}\times\num{0,9801}+\num{0,99}\times\num{0,0004}=\num{0,009801}+\num{0,000396}=\num{0,010197}$. La probabilité cherchée vaut $\dfrac{\num{0,009801}}{\num{0,010197}}=\dfrac{9801}{10197}\approx\num{0,961}$ : le second test change beaucoup la conclusion.
+\paragraph{Section 3, niveau 1.}\label{C05-AP3-S} $P(A)P(B)=\num{0,4}\times\num{0,5}=\num{0,2}\ne\num{0,18}=P(A\cap B)$ : A et B ne sont pas indépendants.
+\paragraph{Section 3, niveau 2.}\label{C05-AP3-N2-S} Par la propriété 6, $P\left(A\cap\overline B\right)=\num{0,3}\times\num{0,4}=\num{0,12}$. Puis $P(A\cap B)=\num{0,3}\times\num{0,6}=\num{0,18}$ et $P(A\cup B)=\num{0,3}+\num{0,6}-\num{0,18}=\num{0,72}$.
+\paragraph{Section 3, niveau 3.}\label{C05-AP3-N3-S} Par la propriété 6, A et $\overline B$ sont indépendants. On applique encore la propriété 6 au couple $\left(\overline B, A\right)$ : $\overline B$ et $\overline A$ sont indépendants. Ni A ni B : $P\left(\overline A\cap\overline B\right)=\num{0,7}\times\num{0,4}=\num{0,28}$. Autre façon : $\overline A\cap\overline B$ est le contraire de $A\cup B$, donc sa probabilité vaut $1-\num{0,72}=\num{0,28}$.
+\paragraph{Section 4, niveau 1.}\label{C05-AP4-S} Quatre échecs : un seul chemin, $\left(\dfrac23\right)^4=\dfrac{16}{81}$. Au moins un succès : $1-\dfrac{16}{81}=\dfrac{65}{81}$ (propriété 9).
+\paragraph{Section 4, niveau 2.}\label{C05-AP4-N2-S} Un chemin à deux piles est déterminé par les deux lancers qui donnent pile : PPFF, PFPF, PFFP, FPPF, FPFP, FFPP, soit 6 chemins. Chacun a pour probabilité $\left(\dfrac12\right)^4=\dfrac{1}{16}$, d’où $\dfrac{6}{16}=\dfrac38$.
+\paragraph{Section 4, niveau 3.}\label{C05-AP4-N3-S} On cherche le plus petit n tel que $1-\num{0,8}^n>\num{0,95}$, soit $\num{0,8}^n<\num{0,05}$. La suite $\num{0,8}^n$ est décroissante ; on calcule $\num{0,8}^{13}\approx\num{0,0550}$ et $\num{0,8}^{14}\approx\num{0,0440}$. Il faut donc 14 tirs.
+\paragraph{Section 5, niveau 1.}\label{C05-AP5-S} La fréquence $\dfrac{675}{2000}=\num{0,3375}$ estime l’aire sous la parabole. C’est une estimation, pas la valeur exacte ; on verra en terminale que cette aire vaut $\dfrac13$.
+\paragraph{Section 5, niveau 2.}\label{C05-AP5-N2-S} La fréquence $\dfrac{3120}{4000}=\num{0,78}$ estime $\dfrac{\pi}{4}$, donc $\pi\approx4\times\num{0,78}=\num{3,12}$. L’écart avec \num{3,14} vient de la fluctuation d’échantillonnage, pas d’une erreur : un autre essai donnerait une autre valeur.
+\paragraph{Section 5, niveau 3.}\label{C05-AP5-N3-S} L’estimation vaut $\dfrac{9}{31}\approx\num{0,29}$, contre $\dfrac13\approx\num{0,33}$ exactement. L’écart s’explique par le petit nombre de positifs : la fréquence porte sur 31 personnes seulement. Pour environ \num{3000} positifs, il faut environ $\dfrac{3000}{\num{0,0297}}\approx\num{101000}$ personnes, soit une centaine de milliers.
 \ifmxteacher\mxinclude{corriges/C05}\fi

@@ -2,6 +2,8 @@
 
 Gotcha: most Node tests import the `dist/js/` copies, so run `make site` before `npm test` or they test the old code. Without `pdflatex` `make site` stops at the slides job when `scripts/build-slides.py`, `content/slides/` or a course source changed: see `build/mxbuild/CLAUDE.md`.
 
+Local setup that CI does for you: `pip install pymupdf==1.26.6 fonttools lxml` (`make site`), `npm ci` (jsdom tests), the TeX Live packages of `docs/ARCHITECTURE.md` including `texlive-xetex` (slides and course PDFs), `pip install playwright` with `PLAYWRIGHT_CHROMIUM_PATH` set to the preinstalled Chromium (browser suites).
+
 Fast loop for a site change: `make site && npm run check && npm test` (then `npm run test:dom`).
 Full pre-push suite: `make check FAST=1` (list in `build/mxbuild/pipeline.py` `CHECKS`); browser suites need Playwright.
 Run only the test of the module you changed: `node --test tests/<name>.test.mjs`.
