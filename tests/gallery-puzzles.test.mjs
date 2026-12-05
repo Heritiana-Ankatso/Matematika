@@ -50,6 +50,15 @@ test("moving sofa: Gerver's sofa from Romik's equations; every sofa can be taken
     for (let i = 0; i < 120; i++) pose = S.resolve(poly, pose, { ...pose, y: pose.y - 0.05 }, { guide, push });
     assert.ok(S.fits(poly, pose, 1e-5) && S.through(poly, pose) && Math.abs(pose.a + Math.PI / 2) < 1e-6, name);
   }
+  // the round handle asks for turns that do not add up to exactly 90° (steps of 0.03 rad, past 90°): the turn must still
+  // end at 90° with the page's guides (it used to stop at about 89.4° because the guide gave nothing past the quarter turn)
+  for (const [name, poly, guide] of [["Hammersley", S.hammersley(r), (a) => S.hammersleyTurn(r, a)], ["Gerver", GERVER.outline, (a) => S.gerverTurn(GERVER.path, a)]]) {
+    let pose = guide(0); const cen = S.centroid(poly);
+    for (let i = 0; i < 80; i++) pose = S.resolve(poly, pose, S.turnAbout(pose, cen, pose.a - 0.03), { guide, push });
+    assert.ok(Math.abs(pose.a + Math.PI / 2) < 1e-9, `${name} handle turn ends at ${(-pose.a * 180) / Math.PI}°`);
+    for (let i = 0; i < 120; i++) pose = S.resolve(poly, pose, { ...pose, y: pose.y - 0.05 }, { guide, push });
+    assert.ok(S.fits(poly, pose, 1e-5) && S.through(poly, pose), `${name} through after a handle turn`);
+  }
   // a 1 × 1.8 rectangle cannot turn: it stays in the horizontal arm, and never in a wall
   let pose = { x: -2, y: 0.5, a: 0 }; const rect = S.rectangle(1, 1.8), cen = S.centroid(rect);
   for (let i = 0; i < 60; i++) pose = S.resolve(rect, pose, { ...pose, x: pose.x + 0.05 });

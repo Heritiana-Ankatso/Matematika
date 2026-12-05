@@ -262,6 +262,19 @@ def inline_includes(src, base, lang):
                   if (base / f'{m.group(1)}.{lang}.tex').exists() else m.group(0), src)
 
 
+SOLUTION = re.compile(r'\\paragraph\{[^{}]*\}\\label\{([^{}]+)-S\}(.*?)(?=\\paragraph\{|\\section|\\ifmxteacher|\\mxnewpage|\Z)', re.S)
+
+
+def attach_solutions(src):
+    """Première units whose solutions are printed for students (section « Solutions des exercices gradués »): the solution
+    labelled <X>-S becomes the revealed answer of the application labelled <X> (an \\mxanswerspace after it), so the
+    chapter page folds it under the exercise. The solutions section itself gives no slides (skip_sections)."""
+    sols = {m.group(1): m.group(2).strip() for m in SOLUTION.finditer(src)}
+    if not sols: return src
+    return re.sub(r'(\\end\{application\}\s*\\label\{([^{}]+)\})',
+                  lambda m: m.group(1) + ('\\mxanswerspace{' + sols[m.group(2)] + '}' if m.group(2) in sols else ''), src)
+
+
 def extract_figs(src):
     """Replace every figure (TikZ/pgfplots picture or \\input of a figure file) by \\figtok{n}; return (source, [code])."""
     figs = []
@@ -420,7 +433,7 @@ def canonical(src, number, attach_figures=False, extra=None, skip_sections=None,
         elif kind == 'code' and attach_figures: out.append(slide('code', 'Python', esc(a.strip('\n'))))
         elif kind == 'env' and name in kinds:
             boxes = box_slides(kinds[name], unit, a, clean_title(o) if o else None); out.extend(boxes)
-            pending = boxes[-1] if name == 'example' else None
+            pending = boxes[-1] if name in ('example', 'application') else None
         elif name == 'mxanswerspace':
             if pending is not None and pending['a'] is None: pending['a'] = text2html(a[0])
             pending = None
@@ -545,9 +558,15 @@ def lab_title(ref):
 # (deck id) -> [(regex on the unit title, widget spec)]: the widget slide is inserted after that unit
 WIDGETS = {
     'premiere-01': [(r'Geometric sequences', lab('sequences/signs')), (r'Arithmetic sequences', lab('sequences/difference')), (r'Conjecturing a limit', lab('cobweb/steps'))], 'premiere-02': [(r'Three forms', lab('quadratic/vertex')), (r'Discriminant and solving', lab('quadratic/roots')), (r'Sign, inequalities', lab('quadratic/sign'))],
-    'premiere-03': [(r'Coordinates, norm', {'type': 'vec'})], 'premiere-04': [(r'Tangent and affine', lab('derivative/approach')), (r'When differentiability fails', lab('derivative/sides'))],
-    'premiere-05': [(r'Trees, partitions', {'type': 'tree'}), (r'Simulating and discussing', lab('probability/few'))], 'premiere-07': [(r'Normal vector', {'type': 'vec'})],
-    'premiere-08': [(r'Variable, event', {'type': 'rv'}), (r'Samples and observed mean', lab('probability/mean'))], 'premiere-09': [(r'Defining a new function', {'type': 'fn', 'mode': 'exp', 'modes': ['exp']}), (r'From discrete to continuous', lab('exponential/sequence'))],
+    'premiere-03': [(r'Coordinates, norm', {'type': 'vec'})], 'premiere-04': [(r'Rate of change and secants|Taux de variation et sécantes', lab('derivative/open')), (r'Derivative at a point|Nombre dérivé', lab('derivative/approach')),
+                    (r'Tangent and affine|Tangente et approximation', lab('derivative/where')), (r'When differentiability fails|Quand la dérivabilité échoue', lab('derivative/sides'))],
+    'premiere-05': [(r'Conditioning: changing|Conditionner : changer', lab('screening/open')), (r'Trees, partitions|Arbres, partitions', {'type': 'tree'}),
+                    (r'Trees, partitions|Arbres, partitions', lab('screening/total')), (r'Independence and disjointness|Indépendance et incompatibilité', lab('screening/useless')),
+                    (r'Successive trials|Épreuves successives', lab('probability/run')), (r'Simulating and discussing|Simuler et discuter', lab('probability/few'))], 'premiere-07': [(r'Normal vector', {'type': 'vec'})],
+    'premiere-08': [(r'Variable, event', {'type': 'rv'}), (r'Samples and observed mean', lab('probability/mean'))], 'premiere-09': [(r'Defining a new function|Définir une fonction nouvelle', {'type': 'fn', 'mode': 'exp', 'modes': ['exp']}),
+                    (r'Defining a new function|Définir une fonction nouvelle', lab('euler-exp/open')), (r'Algebraic properties|Propriétés algébriques', lab('exponential/base')),
+                    (r'Differentiating and studying|Dériver et étudier', lab('euler-exp/close')), (r'From discrete to continuous|Du discret au continu', lab('exponential/scale')),
+                    (r'From discrete to continuous|Du discret au continu', lab('exponential/sequence')), (r'Proving an inequality|Démontrer une inégalité', lab('euler-exp/ten'))],
     'premiere-10': [(r'Wrapping', lab('trig/quadrants')), (r'Sine, cosine and standard values', lab('trig/exact')), (r'Related angles', lab('trig/associated'))],
     'seconde-02': [(r'Collinearity and determinant', lab('vectors/collinear'))], 'seconde-03': [(r'Slope-intercept', lab('line/slope')), (r'Relative positions of two lines', lab('line/direction'))],
     'seconde-04': [(r'Intervals of the real line', {'type': 'interval'})], 'seconde-06': [(r'Square and inverse', {'type': 'ref'}), (r'Affine functions and absolute', lab('line/intercept'))],
@@ -608,7 +627,9 @@ def add_widgets(cid, slides, problems=None):
                 (problems.append(msg) if problems is not None else sys.exit(msg)); continue
             j = runs[0][1]
         else:
-            idx = [len(slides) - 1] if rx == END else [i for i, s in enumerate(slides) if re.search(rx, s['t'][1] or '')]
+            # an edition whose French units have no English twin (a deepened French unit, its English edition retained) is
+            # matched on its French title: the patterns of such decks name both titles
+            idx = [len(slides) - 1] if rx == END else [i for i, s in enumerate(slides) if re.search(rx, s['t'][1] or s['t'][0] or '')]
             # A French-only source has no English heading to match. The existing shared
             # exploration then follows its notes rather than inventing a translation.
             if not idx and slides and not any(s['t'][1] for s in slides): idx = [len(slides) - 1]
@@ -639,7 +660,7 @@ def mada_text(cid, course, n, source):
 
 def files():
     parsers = {
-        'premiere': ('chapitres/C{n:02d}', lambda src,n: canonical(src,n,attach_figures=True,extra={'application':'try','proof':'proof'},skip_sections=r'(MCQ|QCM|Diagnostic)',goals_first=True)),
+        'premiere': ('chapitres/C{n:02d}', lambda src,n: canonical(attach_solutions(src),n,attach_figures=True,extra={'application':'try','proof':'proof'},skip_sections=r'(MCQ|QCM|Diagnostic|Solutions)',goals_first=True)),
         'seconde': ('s{n:02d}', lambda src,n: canonical(src,n,attach_figures=True)),
         'stmg': ('c{n:02d}', canonical),
         'terminale': ('chapitres/C{n:02d}', lesson_slides),

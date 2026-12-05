@@ -168,8 +168,12 @@ export function resolve(poly, pose, target, { eps = 1e-5, reach = 0.25, guide = 
 
 // Gerver's motion, from the rotation path p(α) of gallery/gallery-sofa-gerver.js (one sample every quarter degree, read
 // linearly between samples): slide in, turn (at angle α the sofa point q is at R(−α) q − p(α)), slide out. s ∈ [0, 3].
-export const gerverTurn = (path, a) => (a <= 1e-9 && a >= -Math.PI / 2 - 1e-9 ? gerverPose(path, 1 + -a / (Math.PI / 2)) : null);
-export const hammersleyTurn = (r, a) => (a <= 1e-9 && a >= -Math.PI / 2 - 1e-9 ? hammersleyPose(r, 1 + -a / (Math.PI / 2)) : null);
+// A turn asked a little past either end of the quarter turn (a drag of the handle or a key step overshoots 90°) stops at
+// that end: without this the guide gave nothing past 90° and the sofa stuck at about 89°.
+export const TURN_SLACK = 0.5;
+const turnStage = (a) => (a <= TURN_SLACK && a >= -Math.PI / 2 - TURN_SLACK ? 1 + Math.max(0, Math.min(1, -a / (Math.PI / 2))) : null);
+export const gerverTurn = (path, a) => { const s = turnStage(a); return s === null ? null : gerverPose(path, s); };
+export const hammersleyTurn = (r, a) => { const s = turnStage(a); return s === null ? null : hammersleyPose(r, s); };
 export function gerverPose(path, s, run = 1.5) {
   const at = (alpha) => { const f = Math.max(0, Math.min(path.length - 1, (alpha / (Math.PI / 2)) * (path.length - 1))), i = Math.min(path.length - 2, Math.floor(f)), u = f - i, [, x1, y1] = path[i], [, x2, y2] = path[i + 1]; return [x1 + u * (x2 - x1), y1 + u * (y2 - y1)]; };
   if (s <= 1) { const [px, py] = at(0); return { x: -px - run * (1 - s), y: -py, a: 0 }; }
