@@ -300,7 +300,7 @@ Topology: `js/topology-content.js` holds tangent fields, surfaces and Banach-Tar
 
 ## Mathematical history portrait timeline
 
-| `resources/history/mathematicians-timeline.html` | Standalone mathematicians' timeline, opened from `#history/people`: 236 profiles, bilingual, on a linear time axis (zoom 1.2 to 9 px/year, drag, ctrl+wheel); each life is a portrait at the birth year and a rule to the death (dashed when the dates are approximate), packed into rows so nobody is omitted or overlaps; era bays along a sticky axis; search; a cartel with previous/next; no invented faces (a monogram plate when no licensed picture exists); shared site navigation and tokens from `styles/explorer.css`, `styles/pages.css` and `styles/timeline-standalone.css`; biography links. |
+| `resources/history/mathematicians-timeline.html` | Standalone mathematicians' timeline, opened from `#history/people`: 236 profiles, bilingual, on a linear time axis (zoom 1.2 to 9 px/year, drag, ctrl+wheel); each life is a chip as long as the life (small portrait, name, dates when they fit, an arrow tip while living; a chip too short for its name carries the name just after it), packed into rows so nobody is omitted or overlaps; one bar only (the Musée strip of `js/v8/museum-nav.js`, search, zoom, theme, FR/EN); the twelve eras and the years on a fixed axis at the foot; a cartel (`<dialog>`) with previous/next; no invented faces (a monogram when no licensed picture exists); styles `styles/timeline-standalone.css` and `styles/museum-nav.css`; biography links. |
 
 `js/exercises/authored-exams.js`: 24 original multi-part problems; target skills (`skills`) remain internal metadata. Do not render competency lists or exam-type labels in the bank, printed sheets or LaTeX exports for now.
 
