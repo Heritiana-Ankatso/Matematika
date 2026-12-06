@@ -43,6 +43,9 @@ function roomArt(kind) {
   return `<svg class="v8-art" viewBox="0 0 120 92" aria-hidden="true" focusable="false">${s}</svg>`;
 }
 
+// The curiosities that have a live drawing of their own (home-art.js ART), hung in the great gallery's scroll.
+export const WALL = ['galton', 'reuleaux', 'platonic', 'chaos', 'fourier', 'mandelbrot', 'self-similar', 'polyhedra', 'viviani', 'dandelin', 'cavalieri', 'rupert', 'star-polyhedra', 'wythoff', 'basins', 'apollonian', 'escape-3d', 'collisions', 'napkin-ring', 'hundred-boxes', 'morley', 'gomboc'];
+
 export function museePage({ t, lang, siteName, date = new Date() }) {
   const say = sayer(lang);
   const day = exhibitOfTheDay(COLLECTIONS.curiosities, date);
@@ -51,11 +54,14 @@ export function museePage({ t, lang, siteName, date = new Date() }) {
     const count = E(roomCount(room, lang));
     return `<details class="v8-room" name="v8-rooms" data-room="${room.id}"><summary>${roomArt(room.art)}<span class="v8-room-t"><span class="v8-placard">${say(P('Salle', 'Room'))} ${ROMAN[i]}</span><span class="v8-room-name">${say(room.name)}</span><span class="v8-room-count">${count}</span><span class="v8-room-promise">${say(room.promise)}</span></span></summary><div class="v8-room-body"><ul class="v8-list">${items}</ul><p><a class="v8-btn" href="${room.hash}">${say(P('Toute la salle', 'The whole room'))} · ${count}</a></p></div></details>`;
   }).join('');
+  const works = WALL.map((id, i) => { const x = find('curiosities', id); return x && `<li class="v8-work"><a href="${E(HREF.curiosities(x))}"><span class="v8-work-frame"><canvas data-wall="${E(id)}" role="img" aria-label="${say(x.title)}"></canvas></span><span class="v8-work-n">N° ${String(i + 1).padStart(2, '0')}</span><b>${say(x.title)}</b></a></li>`; }).filter(Boolean).join('');
+  const wall = `<section class="v8-wall" aria-labelledby="v8-wall-h"><div class="v8-wall-head"><div><span class="v8-placard">${say(P('À faire défiler', 'Scroll the wall'))}</span><h2 id="v8-wall-h">${say(P('La grande galerie', 'The great gallery'))}</h2></div><div class="v8-rail-ctl"><button type="button" class="v8-rail-btn" data-rail="-1" aria-label="${say(P('Pièces précédentes', 'Previous exhibits'))}">←</button><button type="button" class="v8-rail-btn" data-rail="1" aria-label="${say(P('Pièces suivantes', 'Next exhibits'))}">→</button></div></div><ul class="v8-rail" tabindex="0" role="list" aria-label="${say(P('La grande galerie', 'The great gallery'))}">${works}<li class="v8-work v8-work-end"><a href="#gallery"><span class="v8-work-all">${say(P('Toute la galerie', 'The whole gallery'))}</span><span class="v8-open">${say(P('Entrer', 'Enter'))}</span></a></li></ul><div class="v8-rail-bar" aria-hidden="true"><i></i></div></section>`;
   const unexpected = UNEXPECTED.map(({ id, where }) => { const x = find('curiosities', id); return x && `<a class="v8-uq" href="${E(HREF.curiosities(x))}"><span class="v8-where">${say(where)}</span><span class="v8-q">${say(x.title)}</span><span class="v8-open">${say(P('Entrer', 'Enter'))}</span></a>`; }).filter(Boolean).join('');
   return `<div class="v8">${topBar({ t, world: 'musee', siteName, lang })}<main id="main" tabindex="-1">`
     + `<section class="v8-hall-hero"><div class="v8-wrap v8-hall-grid"><div><span class="v8-placard">${say(P('Le musée', 'The museum'))}</span><h1>${say(P('Contempler les merveilles des mathématiques.', 'Contemplate the marvels of mathematics.'))}</h1><p class="v8-lede">${say(P('Des objets à manipuler, cinq mille ans de grands esprits, des histoires vraies, et des idées cachées là où on ne les attend pas.', 'Objects to handle, five thousand years of great minds, true stories, and ideas hidden where nobody expects them.'))}</p><p><a class="v8-btn is-accent" href="#v8-rooms" data-jump>${say(P('Parcourir les salles', 'Walk through the rooms'))}</a></p></div>`
     + (day ? `<figure class="v8-today"><a href="${E(HREF.curiosities(day))}" class="v8-today-link"><canvas data-art="${E(day.id)}" role="img" aria-label="${say(day.title)}"></canvas></a><figcaption><span class="v8-eyebrow">${say(P('Pièce du jour', 'Exhibit of the day'))}</span><b>${say(day.title)}</b>${say(day.intro)} <a href="${E(HREF.curiosities(day))}">${say(P('Entrer', 'Enter'))}</a></figcaption></figure>` : '')
     + `</div></section>`
+    + wall
     + `<section class="v8-wrap v8-band" aria-labelledby="v8-unexp"><h2 id="v8-unexp">${say(P('Là où on ne les attend pas', 'Where nobody expects them'))}</h2><p class="v8-muted">${say(P('Des questions de tous les jours, que les mathématiciens étudient très sérieusement.', 'Everyday questions that mathematicians study very seriously.'))}</p><div class="v8-unexp">${unexpected}</div></section>`
     + `<section class="v8-wrap v8-band" id="v8-rooms" aria-labelledby="v8-rooms-h"><h2 id="v8-rooms-h">${say(P('Les salles du musée', 'The rooms of the museum'))}</h2><p class="v8-muted">${say(P('Huit salles, de la curiosité d’un instant à cinq mille ans d’histoire. Ouvrez celle qui vous attire.', 'Eight rooms, from a moment’s curiosity to five thousand years of history. Open the one that draws you.'))}</p><div class="v8-rooms" data-fold-group="v8-rooms">${rooms}</div></section>`
     + `</main></div>`;
@@ -68,5 +74,23 @@ export function bindMusee(root, { lang, reduced = () => false } = {}) {
   const canvas = root.querySelector('.v8-today canvas[data-art]');
   let gone = false;
   if (canvas) import('../home-art.js').then(({ mountArt }) => { if (!gone && canvas.isConnected) stops.push(mountArt(canvas, canvas.dataset.art, { reduced, lang }) || (() => {})); }).catch(() => {});
+  // the great gallery: arrows and the thin progress line follow the scroll; each drawing starts once it nears the screen
+  const rail = root.querySelector('.v8-rail');
+  if (rail) {
+    const bar = root.querySelector('.v8-rail-bar i');
+    const step = (n) => rail.scrollBy({ left: n * Math.max(280, rail.clientWidth * .7), behavior: reduced() ? 'auto' : 'smooth' });
+    root.querySelectorAll('[data-rail]').forEach((b) => { const go = () => step(+b.dataset.rail); b.addEventListener('click', go); stops.push(() => b.removeEventListener('click', go)); });
+    const prog = () => { const max = rail.scrollWidth - rail.clientWidth; const w = rail.clientWidth / rail.scrollWidth; if (bar) { bar.style.width = (w * 100) + '%'; bar.style.transform = `translateX(${max > 0 ? (rail.scrollLeft / max) * (1 / w - 1) * 100 : 0}%)`; } };
+    rail.addEventListener('scroll', prog, { passive: true }); window.addEventListener('resize', prog); prog();
+    stops.push(() => { rail.removeEventListener('scroll', prog); window.removeEventListener('resize', prog); });
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+        if (!en.isIntersecting) return; io.unobserve(en.target); const cv = en.target;
+        import('../home-art.js').then(({ mountArt }) => { if (!gone && cv.isConnected) stops.push(mountArt(cv, cv.dataset.wall, { reduced, lang }) || (() => {})); }).catch(() => {});
+      }), { root: null, rootMargin: '0px 400px 0px 400px' });
+      rail.querySelectorAll('canvas[data-wall]').forEach((cv) => io.observe(cv));
+      stops.push(() => io.disconnect());
+    }
+  }
   return () => { gone = true; stops.forEach((stop) => stop()); };
 }
