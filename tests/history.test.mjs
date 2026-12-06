@@ -214,28 +214,32 @@ test('standalone gallery provides site navigation and a shared theme',()=>{
  assert.match(sharedStyles,/:root\[data-theme="jour"\]/);
 });
 
-test('standalone gallery hangs every mathematician in a room, with a cartel and a ribbon',()=>{
+test('standalone timeline keeps a true time axis: every life at its real length, nobody omitted',()=>{
  const root=new URL('../site/',import.meta.url);
  const html=readFileSync(new URL('resources/history/mathematicians-timeline.html',root),'utf8');
  const css=readFileSync(new URL('styles/timeline-standalone.css',root),'utf8');
  const doc=new JSDOM(html).window.document;
  const data=JSON.parse(doc.querySelector('#timeline-data').textContent);
- // nobody is left out: each person belongs to one room, and the room is the one that holds their birth year
+ // each person belongs to the era (bay) that holds their birth year, and every bay holds someone
  for(const p of data.people){
   const era=data.eras[p.era];
   assert.ok(era,p.name);
-  assert.ok(p.year>=era.start&&p.year<era.end,`${p.name} ${p.year} outside room ${p.era}`);
+  assert.ok(p.year>=era.start&&p.year<era.end,`${p.name} ${p.year} outside era ${p.era}`);
  }
- assert.equal(new Set(data.people.map(p=>p.era)).size,data.eras.length,'every room holds someone');
- // the page: one wall per room, a ribbon of rooms, a cartel dialog, a search
- for(const id of ['rooms','hl-ribbon','ribbon-list','cartel','search','hl-results'])assert.ok(doc.getElementById(id),id);
+ assert.equal(new Set(data.people.map(p=>p.era)).size,data.eras.length,'every era holds someone');
+ // the page: a scrolling stage with one linear surface, a zoom, a search, a cartel dialog
+ for(const id of ['scroller','surface','zoom-in','zoom-out','search','hl-results','cartel'])assert.ok(doc.getElementById(id),id);
  assert.equal(doc.getElementById('cartel').tagName,'DIALOG');
- assert.match(html,/IntersectionObserver/);
+ // linear scale: x(year)=LEFT+(year-BASE)*scale, a life drawn from birth to death (or today), no omission heuristics
+ assert.match(html,/const x=y=>LEFT\+\(y-BASE\)\*scale/);
+ assert.match(html,/const endOf=p=>p\.death===null\?NOW:p\.death/);
+ assert.match(html,/x\(endOf\(p\)\)-x\(p\.year\)/);
+ assert.match(html,/for\(const p of byYear\)/);
  assert.match(html,/showModal\(\)/);
- assert.doesNotMatch(html,/laneH|maxLanes|selectBest/,'the lane layout is gone: nobody is omitted or clustered');
- // portraits are never invented faces
- assert.doesNotMatch(html,/function placeholder\(/);
+ assert.doesNotMatch(html,/selectBest|openCluster|hidden\.push/,'nobody is omitted or clustered');
+ assert.doesNotMatch(html,/function placeholder\(/,'no invented faces');
  // the Musée palette and faces
  for(const token of ['#121826','#d9b25f','#ece5d3','Newsreader','Literata','Instrument Sans'])assert.ok(css.includes(token),token);
+ assert.match(css,/\.tl-rule/);
  assert.match(css,/\.hl-cartel\{/);
 });

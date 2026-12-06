@@ -45,28 +45,36 @@ with sync_playwright() as p:
  assert page.locator('.subnav a[href="../../index.html#home"]').count()==0
  assert page.locator('.topbar .brand').get_attribute('href')=='../../index.html#home'
  assert page.locator('.topbar .mainnav a').count()==4
- # The gallery hangs all 236 mathematicians in 12 rooms: nobody is omitted, clustered or overlapped.
- assert page.locator('.hl-room').count()==12
- assert page.locator('.hl-work').count()==236
+ # A true timeline: 236 lives drawn at their real length, none omitted, none overlapping, at several zooms.
+ assert page.locator('.tl-life').count()==236
+ assert page.locator('.tl-hband').count()==12
  page.locator('[data-theme-toggle]').click()
  assert page.evaluate("localStorage.getItem('maths-explorer-theme')")==page.evaluate('document.documentElement.dataset.theme')
  page.locator('[data-theme-toggle]').click()
  page.set_viewport_size({'width':390,'height':844})
  page.wait_for_timeout(100)
- assert page.locator('.hl-work').first.evaluate('e=>e.getBoundingClientRect().height')>=44
+ assert page.locator('.tl-life').first.evaluate('e=>e.getBoundingClientRect().height')>=40
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
  assert page.locator('.mainnav').is_visible()
  page.set_viewport_size({'width':1440,'height':1000})
- # the ribbon jumps to a room and follows the room being read
- page.locator('#ribbon-list button[data-room="6"]').click()
- page.wait_for_function('document.querySelector(\'#ribbon-list button[data-room="6"]\').getAttribute(\'aria-current\')===\'true\'',timeout=8000)
- # search opens the cartel; Escape closes it and returns to the portrait
+ for step in range(3):
+  overlaps=page.evaluate("""()=>{const L=[...document.querySelectorAll('.tl-life')].map(e=>[parseFloat(e.style.left),parseFloat(e.style.top),parseFloat(e.style.left)+parseFloat(e.style.width),parseFloat(e.style.top)+42]);let n=0;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],c=L[j];if(a[0]<c[2]&&c[0]<a[2]&&a[1]<c[3]&&c[1]<a[3])n++}return n}""")
+  assert overlaps==0,('lives overlap',step,overlaps)
+  if step<2: page.locator('#zoom-in').click()
+ # a life is as long as it was: Newton (1643-1727, 84 years) at the current scale
+ scale=float(page.locator('#zoom-level').inner_text().split()[0])
+ newton=page.locator('.tl-life[aria-label^="Isaac Newton"] .tl-rule').first.evaluate('e=>parseFloat(e.style.width)')
+ assert abs(newton-84*scale)<2,(newton,84*scale)
+ # the era bays jump along the axis; search opens the cartel; Escape closes it
+ before=page.evaluate('document.getElementById("scroller").scrollLeft')
+ page.locator('.tl-hband button').nth(8).click();page.wait_for_timeout(1200)
+ assert page.evaluate('document.getElementById("scroller").scrollLeft')!=before
  page.locator('#search').fill('Noether')
  page.locator('.hl-result').first.click()
  assert 'Noether' in page.locator('#c-name').inner_text()
  page.keyboard.press('Escape')
  assert page.locator('#cartel[open]').count()==0
- page.locator('.hl-work').first.click()
+ page.locator('.tl-life').nth(5).click()
  assert page.locator('#cartel[open]').count()==1
  page.locator('#c-next').click()
  page.locator('#c-close').click()

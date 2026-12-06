@@ -10,7 +10,7 @@ document.documentElement.dataset.theme=theme;})();
 <link rel="stylesheet" href="../../styles/pages.css">
 <link rel="stylesheet" href="../../styles/timeline-standalone.css"></head><body>
 <div class="app" id="top">
-<a class="mx-skip" href="#rooms" data-fr="Aller à la galerie" data-en="Skip to the gallery">Aller à la galerie</a>
+<a class="mx-skip" href="#scroller" data-fr="Aller à la frise" data-en="Skip to the timeline">Aller à la frise</a>
 <header class="topbar">
  <a class="brand" href="../../index.html#home" aria-label="Maths Explorer"><svg class="brandmark" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect width="120" height="120" class="bm-bg"/><path d="M90 60A30 30 0 1 1 30 60A30 30 0 1 1 90 60ZM30 0A30 30 0 0 1 0 30M90 0A30 30 0 0 0 120 30M0 90A30 30 0 0 1 30 120M120 90A30 30 0 0 0 90 120" class="bm-arc"/></svg><span class="brand-name">Maths Explorer</span></a>
  <nav class="mainnav" aria-label="Navigation principale">
@@ -23,22 +23,18 @@ document.documentElement.dataset.theme=theme;})();
  <div class="language" role="group" aria-label="Langue"><button type="button" data-timeline-lang="fr" lang="fr">FR</button><button type="button" data-timeline-lang="en" lang="en">EN</button></div></div>
 </header>
 <nav class="subnav" aria-label="Pages de lecture"><div class="subnav-inner">
- <a href="#rooms" aria-current="page"><span data-fr="Chronologies" data-en="Timelines">Chronologies</span></a>
+ <a href="#scroller" aria-current="page"><span data-fr="Chronologies" data-en="Timelines">Chronologies</span></a>
  <a href="../../index.html#biographies"><span data-fr="Biographies" data-en="Biographies">Biographies</span></a>
  <a href="../../index.html#stories"><span data-fr="Histoires" data-en="Stories">Histoires</span></a>
  <a href="../../index.html#gallery"><span data-fr="Curiosités" data-en="Curiosities">Curiosités</span></a>
  <a href="../../index.html#history/advances"><span data-fr="Idées" data-en="Ideas">Idées</span></a>
 </div></nav>
-<main>
-<section class="hl-intro"><div class="hl-wrap">
- <span class="hl-placard" data-fr="Galerie · Chronologie" data-en="Gallery · Timeline">Gallery · Timeline</span>
- <h1 id="hl-title"></h1><p class="hl-lede" id="hl-lede"></p>
- <div class="hl-tools"><div class="hl-search"><input id="search" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hl-results"><div id="hl-results" class="hl-results" role="listbox" hidden></div></div><span class="hl-count" id="hl-count"></span></div>
-</div></section>
-<nav class="hl-ribbon" id="hl-ribbon"><ol id="ribbon-list"></ol></nav>
-<div class="hl-wrap" id="rooms"></div>
-<p class="hl-end" id="hl-end"></p>
-</main>
+<header class="tl-bar">
+ <h1 id="hl-title"></h1><span class="hl-count" id="hl-count"></span>
+ <div class="hl-search"><input id="search" type="search" autocomplete="off"><div id="hl-results" class="hl-results" role="listbox" hidden></div></div>
+ <div class="tl-zoom"><button type="button" id="zoom-out">−</button><output id="zoom-level" aria-live="off"></output><button type="button" id="zoom-in">+</button></div>
+</header>
+<main class="tl-stage"><div class="tl-scroll" id="scroller" tabindex="0" role="region"><div class="tl-surface" id="surface"></div></div></main>
 </div>
 <dialog class="hl-cartel" id="cartel" aria-labelledby="c-name">
  <button type="button" class="hl-c-close" id="c-close">×</button>
@@ -101,7 +97,7 @@ function h(tag,cls,parent,txt){const e=document.createElement(tag);if(cls)e.clas
 function dateLine(p){return (p.lifespanApproximate?tr('vers ','c. '):'')+fmt(p.year)+' – '+(p.death===null?tr('aujourd’hui','present'):fmt(p.death))}
 function initials(s){const t=s.replace(/\([^)]*\)/g,'').replace(/[.'’]/g,' ').split(/\s+/).filter(Boolean);return(t[0]?.[0]||'')+(t.length>1?t.at(-1)[0]:'')}
 function appendRich(el,t){for(const part of t.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g)){if(!part)continue;const strong=part.startsWith('**')&&part.endsWith('**'),italic=!strong&&part.startsWith('*')&&part.endsWith('*');if(strong||italic)h(strong?'strong':'em','',el,part.slice(strong?2:1,strong?-2:-1));else el.appendChild(document.createTextNode(part))}}
-/* where a life falls inside the room's years, as a left offset and a width in percent */
+/* where a life falls on the whole timeline, as a left offset and a width in percent */
 function gauge(p,era){const span=era.end-era.start,a=Math.max(0,Math.min(1,(p.year-era.start)/span)),b=Math.max(a,Math.min(1,((p.death===null?NOW:p.death)-era.start)/span));return`left:${(a*100).toFixed(1)}%;width:${((b-a)*100).toFixed(1)}%`}
 
 /* portraits: a supplied or free-licence picture when there is one, else an engraved monogram (never an invented face) */
@@ -111,41 +107,76 @@ function imgUpdate(p,url){if(!url||!url.startsWith('https://')||p.imageUrl)retur
 function frame(p,cls){const f=h('span',cls);f.dataset.frame=p.id;const inner=h('span','hl-in',f);h('span','hl-mono',inner,initials(p.enName));const src=pics.get(p.id)||p.imageUrl;if(src)putImg(inner,src);return f}
 const byYear=[...people].sort((a,b)=>a.year-b.year||a.id-b.id);
 
-/* the entrance wall */
+/* the toolbar */
 $('hl-title').textContent=tr('Les mathématiciens à travers le temps','Mathematicians through time');
-$('hl-lede').textContent=tr('Douze salles, des premiers géomètres aux mathématiques d’aujourd’hui. Chaque portrait est accroché à sa date de naissance ; choisissez-en un pour lire sa notice.','Twelve rooms, from the first geometers to today’s mathematics. Each portrait hangs at its birth date; choose one to read its label.');
-$('hl-count').textContent=people.length+tr(' mathématiciens · ',' mathematicians · ')+eras.length+tr(' salles',' rooms');
+$('hl-count').textContent=people.length+tr(' vies, ',' lives, ')+eras.length+tr(' salles',' eras');
 $('search').placeholder=tr('Chercher un mathématicien…','Find a mathematician…');
 $('search').setAttribute('aria-label',tr('Chercher un mathématicien','Search mathematicians'));
-$('hl-ribbon').setAttribute('aria-label',tr('Les salles, par époque','The rooms, by period'));
-$('hl-end').innerHTML='';h('span','',$('hl-end'),tr('Fin de la galerie. ','End of the gallery. '));{const a=h('a','',$('hl-end'),tr('Retour en haut','Back to the top'));a.href='#top'}
+$('zoom-in').setAttribute('aria-label',tr('Agrandir la frise','Zoom in'));$('zoom-out').setAttribute('aria-label',tr('Réduire la frise','Zoom out'));
+$('scroller').setAttribute('aria-label',tr('Frise chronologique : défiler pour parcourir les siècles','Timeline: scroll to move through the centuries'));
 
-/* rooms and ribbon */
-const rooms=[];
-eras.forEach((era,i)=>{
- const list=people.filter(p=>p.era===i).sort((a,b)=>a.year-b.year||a.id-b.id);
- const sec=h('section','hl-room',$('rooms'));sec.id='room-'+i;sec.setAttribute('aria-labelledby','room-t-'+i);
- const head=h('header','hl-room-head',sec);head.dataset.no=ROMAN[i];
- h('span','hl-placard',head,tr('Salle ','Room ')+ROMAN[i]+' · '+fmt(era.start)+' – '+fmt(era.end));
- h('h2','',head,era.title).id='room-t-'+i;
- h('p','',head,era.subtitle+' · '+list.length+tr(list.length>1?' vies':' vie',list.length>1?' lives':' life'));
- const wall=h('ol','hl-wall',sec);wall.setAttribute('aria-label',era.title);
- for(const p of list){
-  const li=h('li','',wall),b=h('button','hl-work '+(p.weight==='landmark'?'landmark':p.weight==='notable'?'notable':''),li);
-  b.type='button';b.dataset.id=p.id;b.setAttribute('aria-label',p.name+', '+dateLine(p));
-  b.appendChild(frame(p,'hl-frame'));
-  const plate=h('span','hl-plate',b);h('b','',plate,p.name);h('small','',plate,dateLine(p));
-  const g=h('span','hl-gauge',plate);g.setAttribute('aria-hidden','true');h('i','',g).style.cssText=gauge(p,era);
+/* the time axis is linear, so every lifespan is drawn at its true length; lives are packed into rows, nobody is left out */
+const BASE=-700,PIC=42,LANE=60,HEAD=76,PADV=22,LEFT=40,RIGHT=140,GAP=8,MIN=1.2,MAX=9;
+let scale=innerWidth<700?2.4:3;
+const x=y=>LEFT+(y-BASE)*scale,yrOf=px=>BASE+(px-LEFT)/scale;
+const endOf=p=>p.death===null?NOW:p.death;
+const abs=Math.abs,bce=tr(' av. n. è.',' BCE');
+function short(p){const a=p.year,b=p.death,pre=p.lifespanApproximate?tr('v. ','c. '):'';
+ if(b===null)return pre+(a<0?abs(a)+bce:a)+' –';
+ if(a<0&&b<0)return pre+abs(a)+'–'+abs(b)+bce;if(a<0)return pre+abs(a)+bce+' – '+b;return pre+a+'–'+b}
+const ctx=document.createElement('canvas').getContext('2d');
+const fam=getComputedStyle(document.documentElement).getPropertyValue('--tl-head')||'Georgia,serif';
+const textW=(t,font)=>{ctx.font=font;return ctx.measureText(t).width};
+const surface=$('surface'),scroller=$('scroller');
+let tops=new Map(),lanesN=0;
+function layout(){
+ surface.replaceChildren();tops=new Map();
+ const W=Math.ceil(x(NOW)+RIGHT);surface.style.width=W+'px';
+ /* bays: the twelve eras */
+ const head=h('div','tl-head');
+ eras.forEach((era,i)=>{const l=x(Math.max(BASE,era.start)),r=x(Math.min(NOW,era.end));
+  const band=h('div','tl-band',surface);band.style.cssText=`left:${l}px;width:${r-l}px`;band.dataset.no=ROMAN[i];
+  const hb=h('div','tl-hband',head);hb.style.cssText=`left:${l}px;width:${r-l}px`;
+  const bt=h('button','',hb);bt.type='button';bt.title=era.title+' · '+fmt(era.start)+' – '+fmt(era.end);
+  h('span','no',bt,ROMAN[i]);const tt=h('span','tt',bt,era.title);if(r-l<170)tt.style.display='none';bt.onclick=()=>scroller.scrollTo({left:Math.max(0,l-LEFT-8),behavior:'smooth'})});
+ /* years */
+ const step=scale>=5?25:scale>=2.2?50:100;
+ for(let y=Math.ceil(BASE/step)*step;y<=NOW;y+=step){const line=h('div','tl-grid'+(y%500===0?' major':''),surface);line.style.left=x(y)+'px';
+  if(y%100===0||scale>=3.5){const t=h('span','tl-tick',head,y<0?abs(y)+bce:String(y));t.style.left=x(y)+'px';if(y%100!==0)t.style.opacity='.75'}}
+ const now=h('div','tl-now',surface);now.style.left=x(NOW)+'px';h('span','',now,tr('Aujourd’hui','Today'));
+ surface.appendChild(head);
+ /* pack: first row whose last life ends before this one begins */
+ const rows=[];
+ for(const p of byYear){
+  const left=x(p.year)-PIC/2,barW=Math.max(10,x(endOf(p))-x(p.year)),nameW=textW(p.name,`italic 500 15px ${fam}`),dateW=textW(short(p),'500 12px sans-serif');
+  const w=Math.ceil(Math.max(PIC/2+barW+4,PIC+10+Math.max(nameW,dateW))),row=rows.findIndex(r=>r+GAP<=left),lane=row<0?rows.length:row;rows[lane]=left+w;
+  const top=HEAD+PADV+lane*LANE;tops.set(p.id,top);
+  const b=h('button','tl-life'+(p.weight==='landmark'?' landmark':p.weight==='notable'?' notable':''),surface);b.type='button';b.dataset.id=p.id;
+  b.style.cssText=`left:${left}px;top:${top}px;width:${w}px;height:${PIC}px;--pic:${PIC}px`;
+  b.setAttribute('aria-label',p.name+', '+short(p));
+  b.appendChild(frame(p,'hl-frame tl-pic'));
+  const rule=h('span','tl-rule'+(p.lifespanApproximate?' approx':'')+(p.death===null?' living':''),b);rule.style.cssText=`left:${PIC/2}px;width:${barW}px;top:${PIC/2-1}px`;
+  const nm=h('span','tl-name',b,p.name);nm.style.cssText=`left:${PIC+10}px;top:${PIC/2-22}px`;
+  const dt=h('span','tl-dates',b,short(p));dt.style.cssText=`left:${PIC+10}px;top:${PIC/2+9}px`;
  }
- const li=h('li','',$('ribbon-list'));li.style.setProperty('--n',Math.max(list.length,6));
- const rb=h('button','',li);rb.type='button';rb.dataset.room=i;rb.title=era.title+' · '+list.length;
- h('span','no',rb,ROMAN[i]);h('span','yr',rb,era.start<0?'−'+Math.abs(era.start):String(era.start));
- rb.addEventListener('click',()=>$('room-'+i).scrollIntoView({block:'start'}));
- rooms.push({sec,btn:rb});
-});
-$('rooms').addEventListener('click',e=>{const b=e.target.closest('.hl-work');if(b)openBio(Number(b.dataset.id))});
-/* the ribbon follows the room being read */
-{const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){rooms.forEach((r,i)=>{if(r.sec===e.target){rooms.forEach(x=>x.btn.removeAttribute('aria-current'));r.btn.setAttribute('aria-current','true');{const ol=$('ribbon-list'),li=r.btn.parentElement;ol.scrollLeft=li.offsetLeft-(ol.clientWidth-li.offsetWidth)/2}}})}},{rootMargin:'-35% 0px -60% 0px'});rooms.forEach(r=>io.observe(r.sec))}
+ lanesN=rows.length;surface.style.height=HEAD+PADV*2+lanesN*LANE+'px';
+ $('zoom-level').textContent=(scale).toFixed(1)+tr(' px/an',' px/yr');
+ $('zoom-out').disabled=scale<=MIN+.01;$('zoom-in').disabled=scale>=MAX-.01;
+}
+function setZoom(next){const mid=yrOf(scroller.scrollLeft+scroller.clientWidth/2);scale=Math.min(MAX,Math.max(MIN,next));layout();scroller.scrollLeft=Math.max(0,x(mid)-scroller.clientWidth/2)}
+$('zoom-in').onclick=()=>setZoom(scale*1.3);$('zoom-out').onclick=()=>setZoom(scale/1.3);
+scroller.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(scale*(e.deltaY<0?1.12:1/1.12))}},{passive:false});
+scroller.addEventListener('keydown',e=>{if(e.target!==scroller)return;const k=e.key;
+ if(k==='ArrowRight'){scroller.scrollLeft+=200;e.preventDefault()}else if(k==='ArrowLeft'){scroller.scrollLeft-=200;e.preventDefault()}
+ else if(k==='ArrowDown'){scroller.scrollTop+=120;e.preventDefault()}else if(k==='ArrowUp'){scroller.scrollTop-=120;e.preventDefault()}
+ else if(k==='+'||k==='='){setZoom(scale*1.3)}else if(k==='-'){setZoom(scale/1.3)}});
+/* drag to pan with a mouse (touch pans natively); a drag is not a click */
+{let down=false,moved=false,sx=0,sy=0,sl=0,st=0;
+ scroller.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;sx=e.clientX;sy=e.clientY;sl=scroller.scrollLeft;st=scroller.scrollTop});
+ addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&abs(dx)+abs(dy)<6)return;moved=true;scroller.classList.add('dragging');scroller.scrollLeft=sl-dx;scroller.scrollTop=st-dy});
+ addEventListener('pointerup',()=>{down=false;scroller.classList.remove('dragging')});
+ scroller.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true)}
+surface.addEventListener('click',e=>{const b=e.target.closest('.tl-life');if(b)openBio(Number(b.dataset.id))});
 
 /* the cartel */
 const dlg=$('cartel');let current=null;
@@ -153,13 +184,13 @@ dlg.setAttribute('aria-label',tr('Notice du mathématicien','Mathematician label
 $('c-close').setAttribute('aria-label',tr('Fermer la notice','Close the label'));
 const available=new Set((new URLSearchParams(location.search).get('bios')||'').split(',').filter(Boolean));
 function openBio(id){
- const p=people.find(x=>x.id===id);if(!p)return;current=id;const era=eras[p.era];
+ const p=people.find(x=>x.id===id);if(!p)return;current=id;const era={start:-700,end:NOW};
  $('c-pic').replaceChildren(frame(p,'hl-frame'));
  $('c-kicker').textContent=tr('Mathématicien · ','Mathematician · ')+p.group;
  $('c-name').textContent=p.name;
  $('c-dates').textContent=dateLine(p)+(p.lifespanApproximate?tr(' (dates approximatives)',' (approximate dates)'):'');
  $('c-gauge').innerHTML='';h('i','',$('c-gauge')).style.cssText=gauge(p,era);
- $('c-gauge-label').textContent=tr('Sa vie dans la salle ','Their life in room ')+ROMAN[p.era]+' · '+fmt(era.start)+' – '+fmt(era.end);
+ $('c-gauge-label').textContent=tr('Sa place dans l’histoire des mathématiques','Place in the history of mathematics');
  const body=$('c-body');body.replaceChildren();p.biography.split(/\n\s*\n/).forEach(t=>appendRich(h('p','',body),t));body.scrollTop=0;
  $('c-words').textContent=p.words+tr(' mots',' words');
  const slug=p.enName.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),link=$('c-site');
@@ -171,12 +202,13 @@ function openBio(id){
 }
 $('c-close').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
-dlg.addEventListener('close',()=>{const b=document.querySelector(`.hl-work[data-id="${current}"]`);if(b)b.focus({preventScroll:false})});
+dlg.addEventListener('close',()=>{const b=document.querySelector(`.tl-life[data-id="${current}"]`);if(b)b.focus({preventScroll:true})});
 dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&!$('c-prev').disabled)$('c-prev').click();if(e.key==='ArrowRight'&&!$('c-next').disabled)$('c-next').click()});
 
 /* search */
 let matches=[];
-function pick(p){$('hl-results').hidden=true;$('search').value='';const b=document.querySelector(`.hl-work[data-id="${p.id}"]`);b?.scrollIntoView({block:'center'});openBio(p.id)}
+function goTo(p){const t=tops.get(p.id)||0;scroller.scrollTo({left:Math.max(0,x(p.year)-scroller.clientWidth/3),top:Math.max(0,t-HEAD-80),behavior:'smooth'})}
+function pick(p){$('hl-results').hidden=true;$('search').value='';goTo(p);const b=document.querySelector(`.tl-life[data-id="${p.id}"]`);if(b){b.classList.add('found');setTimeout(()=>b.classList.remove('found'),3500)}openBio(p.id)}
 function showSearch(){const q=normalize($('search').value.trim()),res=$('hl-results');res.replaceChildren();if(!q){res.hidden=true;matches=[];return}
  const score=p=>{const n=normalize(p.name);return n===q?0:n.split(/\s+/).some(w=>w.startsWith(q))?1:n.includes(q)?2:3};
  matches=people.filter(p=>normalize(p.name+' '+p.enName+' '+p.biography+' '+p.group).includes(q)).sort((a,b)=>score(a)-score(b)||normalize(a.name).localeCompare(normalize(b.name))).slice(0,12);
@@ -186,6 +218,7 @@ $('search').addEventListener('input',showSearch);
 $('search').addEventListener('keydown',e=>{if(e.key==='Enter'&&matches.length)pick(matches[0]);if(e.key==='Escape'){$('hl-results').hidden=true}});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.hl-search'))$('hl-results').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!dlg.open&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('search').focus()}});
+layout();document.fonts?.ready.then(layout);
 
 (async()=>{for(let i=0;i<people.length;i+=36){try{let batch=people.slice(i,i+36);let titles=batch.map(p=>p.wikiTitle);let qs=new URLSearchParams({action:'query',format:'json',formatversion:'2',redirects:'1',prop:'pageimages',piprop:'thumbnail',pithumbsize:'250',pilicense:'free',titles:titles.join('|'),origin:'*'});let ctrl=new AbortController();let abort=setTimeout(()=>ctrl.abort(),9000);let res;try{res=await fetch('https://en.wikipedia.org/w/api.php?'+qs.toString(),{signal:ctrl.signal,credentials:'omit'})}finally{clearTimeout(abort)}if(!res.ok)continue;let json=await res.json();let aliases=new Map([...json.query?.normalized||[],...json.query?.redirects||[]].map(z=>[z.from,z.to]));let resolve=t=>{for(let j=0;j<4&&aliases.has(t);j++)t=aliases.get(t);return t};let found=new Map((json.query?.pages||[]).filter(t=>t.thumbnail?.source).map(t=>[t.title,t.thumbnail.source]));for(let p of batch){let t=resolve(p.wikiTitle.replaceAll('_',' ')),im=found.get(t);if(im)imgUpdate(p,im)}}catch(e){/* Offline or throttled: display supplied images or clearly illustrated silhouettes. */}}})();
 })();
