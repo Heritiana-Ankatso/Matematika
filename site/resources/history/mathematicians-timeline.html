@@ -8,7 +8,7 @@ document.documentElement.dataset.theme=theme;})();
 </script>
 <link rel="stylesheet" href="../../styles/explorer.css">
 <link rel="stylesheet" href="../../styles/pages.css">
-<link rel="stylesheet" href="../../styles/timeline-standalone.css"></head><body>
+<link rel="stylesheet" href="../../styles/museum-nav.css"><link rel="stylesheet" href="../../styles/timeline-standalone.css"></head><body>
 <div class="app" id="top">
 <a class="mx-skip" href="#scroller" data-fr="Aller à la frise" data-en="Skip to the timeline">Aller à la frise</a>
 <header class="topbar">
@@ -222,4 +222,12 @@ layout();document.fonts?.ready.then(layout);
 
 (async()=>{for(let i=0;i<people.length;i+=36){try{let batch=people.slice(i,i+36);let titles=batch.map(p=>p.wikiTitle);let qs=new URLSearchParams({action:'query',format:'json',formatversion:'2',redirects:'1',prop:'pageimages',piprop:'thumbnail',pithumbsize:'250',pilicense:'free',titles:titles.join('|'),origin:'*'});let ctrl=new AbortController();let abort=setTimeout(()=>ctrl.abort(),9000);let res;try{res=await fetch('https://en.wikipedia.org/w/api.php?'+qs.toString(),{signal:ctrl.signal,credentials:'omit'})}finally{clearTimeout(abort)}if(!res.ok)continue;let json=await res.json();let aliases=new Map([...json.query?.normalized||[],...json.query?.redirects||[]].map(z=>[z.from,z.to]));let resolve=t=>{for(let j=0;j<4&&aliases.has(t);j++)t=aliases.get(t);return t};let found=new Map((json.query?.pages||[]).filter(t=>t.thumbnail?.source).map(t=>[t.title,t.thumbnail.source]));for(let p of batch){let t=resolve(p.wikiTitle.replaceAll('_',' ')),im=found.get(t);if(im)imgUpdate(p,im)}}catch(e){/* Offline or throttled: display supplied images or clearly illustrated silhouettes. */}}})();
 })();
-</script></body></html>
+</script><script type="module">
+import{museumNav,bindMuseumNav,roomOfRoute}from'../../js/v8/museum-nav.js';
+const fr=new URLSearchParams(location.search).get('lang')==='fr';
+const say=pair=>pair[fr?0:1].replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const room=roomOfRoute({page:'history'});
+document.querySelector('.subnav').insertAdjacentHTML('afterend',museumNav({say,room,base:'../../index.html'}));
+bindMuseumNav(document.querySelector('.app'),{standalone:true});
+</script>
+</body></html>

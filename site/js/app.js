@@ -38,6 +38,7 @@ let VARIANTS, hasVariants, variantDefaults, randomParams, normaliseVariant, moun
 let basicsPage, bindBasics, isBasicsRoute, assetHref, mountExperiment, resolveRef, labRef, labIndexPage, experimentPage, bindLabIndex;
 let discoveryIndex, discoveryPage, bindDiscovery, isTopicRoute, historyPage, bindHistory, isHistoryRoute, mathematiciansTimelineUrl;
 let companionCatalog = { chapters: [] };
+let museumNav, museumFoot, bindMuseumNav, roomOfRoute, isRoomPage;   // the Musée strip, loaded with the group museumnav
 let lyceePage, bindLycee, copybookPage, bindCopybook, olympPage, bindOlymp, univPage, bindUniv, samplerPage, bindSampler, thresholdPage, bindThreshold, museePage, bindMusee, exhibitPage, bindExhibit;
 const LOADERS = {
   content: async () => { ({ labs, challenges } = await import("./content.js")); pruneSaved(); },
@@ -78,6 +79,7 @@ const LOADERS = {
   v8univ: async () => { ({ univPage, bindUniv } = await import("./v8/univ.js")); },
   v8lycee: async () => { ({ lyceePage, bindLycee } = await import("./v8/lycee.js")); },
   v8chapter: async () => { ({ copybookPage, bindCopybook } = await import("./v8/copybook.js")); },
+  museumnav: async () => { ({ museumNav, museumFoot, bindMuseumNav, roomOfRoute, isRoomPage } = await import("./v8/museum-nav.js")); },
   v8exhibit: async () => { ({ exhibitPage, bindExhibit } = await import("./v8/exhibit.js")); },
   history: async () => { ({ historyPage, bindHistory, isHistoryRoute, mathematiciansTimelineUrl } = await import("./history.js")); },
 };
@@ -300,7 +302,11 @@ function drawV8() {
   lastPage = r.page;
 }
 // The top bar of a world for a page drawn in the current look under ?v8 (with the language buttons of the site).
-const v8Frame = (world) => inChosenLanguage(() => `<div class="v8 v8-frame">${v8TopBar({ t, world: world === "home" ? "" : world, siteName: SITE_NAME, lang })}</div>`);
+// Every page of the Musée also wears the museum strip (Retour, Grand hall, the room, all rooms) and ends with the walk to
+// the neighbouring rooms (js/v8/museum-nav.js); `r` is the route.
+const museumSay = (p) => esc(t(p));
+const v8Frame = (world, r) => inChosenLanguage(() => `<div class="v8 v8-frame">${v8TopBar({ t, world: world === "home" ? "" : world, siteName: SITE_NAME, lang })}${world === "musee" && museumNav ? museumNav({ say: museumSay, room: roomOfRoute(r), here: roomOfRoute(r) && !isRoomPage(r) ? true : null }) : ""}</div>`);
+const v8Foot = (world, r) => world === "musee" && museumFoot ? inChosenLanguage(() => `<div class="v8">${museumFoot({ say: museumSay, room: roomOfRoute(r) })}</div>`) : "";
 // Stops everything the page on screen runs (figures, observers, experiments).
 function teardown() {
   stopViews.forEach(stop=>stop()); stopViews=[];
@@ -359,7 +365,7 @@ function draw(serial) {
   if(page==='chapter')rememberCourse(shellChapters.find(c=>c.id===r.id)?.course);
   document.body.dataset.page=page;
   $("#app").innerHTML =
-    (V8_ACTIVE ? v8Frame(worldOf(page)) : inChosenLanguage(() => header(page))) +
+    (V8_ACTIVE ? v8Frame(worldOf(page), r) : inChosenLanguage(() => header(page))) +
     (page === "search" ? searchLoading() : page === "teacher" ? teacherLoading() : page === "prepare" ? modeLoading(pair("Préparer", "Prepare")) : page === "quick" ? modeLoading(pair("Séance rapide", "Quick lesson")) : page === "relax" ? modeLoading(pair("Détente", "Relax")) : page === "review" ? modeLoading(pair("Réviser", "Review")) : page === "basics" ? basicsPage(r.id, { t, pair, lang, assetHref }) : page === "home" ? homePage({ pair, t, link, index:homeIndex, last, audience: effectiveEntry(teacherState.getEntry()) }) : page === "workshop" ? workshopMarkup(t) : page === "pack" ? packPage(t, r.id) : page === "bank" ? bankPage(t, r.id, r.tab) : page === "sources" ? sourcesPage(t) : page === "slides" ? slidesPage(t) : page === "automatismes" ? automatismesPage(t, pair) : page === "sheets" ? sheetsPage(t) : page === "resources" ? libraryPage(t, { challenges, completed, seen, last, labs })
       : page === "university" ? universityPage(lang)
       : page === "topics" ? discoveryPage(discovery,r.id,r.tab,t)
@@ -383,7 +389,7 @@ function draw(serial) {
         : page === "pathways"
           ? pathwayPage()
           : `<main id="main" tabindex="-1" class="page"><h1>${pair("Page introuvable", "Page not found")}</h1><a href="#lab">${pair("Ouvrir le laboratoire", "Open the laboratory")}</a></main>`) +
-    (V8_ACTIVE ? "" : inChosenLanguage(footer));
+    (V8_ACTIVE ? v8Foot(worldOf(page), r) : inChosenLanguage(footer));
   if(r.id && page!=='topics') stopViews.push(mountContext($('#main'),`#${page}/${r.id}${page==='history'&&r.tab?'/'+r.tab:''}`));
   if (experiment) {
     // The mission is part of the address (#lab/<experiment>/<mission>); replaceState keeps the history clean.
@@ -402,7 +408,7 @@ function draw(serial) {
   if (page === "gallery" && $("#object-stage")) stopObject = mountObject($("#object-stage").dataset.object, $("#object-stage"), { lang, reduced: reducedMotion, initialValues: state(labs.find(x=>x.id===currentLab)).values, onChange: values => { state(labs.find(x=>x.id===currentLab)).values = values; } });
   $(".skip").textContent = pair("Aller au contenu", "Skip to content");
   document.querySelectorAll('#app a[href^="#"]').forEach(a => {
-    if (!isLiveHash(a.getAttribute('href'))) a.remove();
+    if (!(V8_ACTIVE && a.getAttribute('href') === '#musee') && !isLiveHash(a.getAttribute('href'))) a.remove();   // the Musée hall is a page of design v8 only
   });
   bindCommon();
   // The device remembers what was opened (Espace professeur recents) and names the class chapter on lessons and exercises.
@@ -588,7 +594,7 @@ function bindCommon() {
  const navButton=$(".nav-toggle"), nav=$("#primary-nav");
  stopViews.push(installNavFlyout(), installHoverDetails());
  const closeMenu=()=>{navButton.setAttribute("aria-expanded","false");nav.classList.remove("is-open");};
- if(V8_ACTIVE)stopViews.push(v8BindMenu($("#app")));
+ if(V8_ACTIVE)stopViews.push(v8BindMenu($("#app")), (bindMuseumNav || (() => () => {}))($("#app")));
  if(navButton&&nav){navButton.addEventListener("click",()=>{const open=navButton.getAttribute("aria-expanded")!=="true";navButton.setAttribute("aria-expanded",String(open));nav.classList.toggle("is-open",open);});
  $(".topbar").addEventListener("keydown",e=>{if(e.key==="Escape"&&navButton.getAttribute("aria-expanded")==="true"){closeMenu();navButton.focus();}});}
 
