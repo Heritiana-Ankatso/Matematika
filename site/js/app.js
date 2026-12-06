@@ -407,7 +407,7 @@ function draw(serial) {
   if (page === "gallery" && $("#object-stage")) stopObject = mountObject($("#object-stage").dataset.object, $("#object-stage"), { lang, reduced: reducedMotion, initialValues: state(labs.find(x=>x.id===currentLab)).values, onChange: values => { state(labs.find(x=>x.id===currentLab)).values = values; } });
   $(".skip").textContent = pair("Aller au contenu", "Skip to content");
   document.querySelectorAll('#app a[href^="#"]').forEach(a => {
-    if (!isLiveHash(a.getAttribute('href'))) a.remove();
+    if (!(V8_ACTIVE && a.getAttribute('href') === '#musee') && !isLiveHash(a.getAttribute('href'))) a.remove();   // the Musée hall is a page of design v8 only
   });
   bindCommon();
   // The device remembers what was opened (Espace professeur recents) and names the class chapter on lessons and exercises.
