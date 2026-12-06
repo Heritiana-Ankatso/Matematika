@@ -192,7 +192,7 @@ test('people with a full biography and their biographies link both ways',async()
  }
 });
 
-test('standalone timeline provides site navigation and a shared theme',()=>{
+test('standalone gallery provides site navigation and a shared theme',()=>{
  const html=readFileSync(new URL('../site/resources/history/mathematicians-timeline.html',import.meta.url),'utf8');
  const doc=new JSDOM(html).window.document;
  const links=[...doc.querySelectorAll('.topbar a, .subnav a')].map(x=>x.getAttribute('href'));
@@ -206,9 +206,6 @@ test('standalone timeline provides site navigation and a shared theme',()=>{
  assert.equal(doc.querySelectorAll('[data-timeline-lang]').length,2);
  assert.equal(doc.querySelector('.topbar .brand')?.getAttribute('href'),'../../index.html#home');
  assert.equal(doc.querySelectorAll('.subnav a[href="../../index.html#home"]').length,0);
- assert.match(html,/laneH=mobile\?\(short\?48:52\):\(short\?50:56\)/);
- assert.match(html,/surface\.style\.height=Math\.max/);
- assert.doesNotMatch(html,/laneH=mobile\?\(short\?23:/);
  assert.ok(doc.querySelector('#timeline-theme'));
  assert.match(html,/localStorage\.getItem\('maths-explorer-theme'\)/);
  assert.match(html,/localStorage\.setItem\('maths-explorer-theme',theme\)/);
@@ -217,13 +214,28 @@ test('standalone timeline provides site navigation and a shared theme',()=>{
  assert.match(sharedStyles,/:root\[data-theme="jour"\]/);
 });
 
-test('standalone timeline shows each year only on the single time axis',()=>{
+test('standalone gallery hangs every mathematician in a room, with a cartel and a ribbon',()=>{
  const root=new URL('../site/',import.meta.url);
  const html=readFileSync(new URL('resources/history/mathematicians-timeline.html',root),'utf8');
  const css=readFileSync(new URL('styles/timeline-standalone.css',root),'utf8');
- assert.doesNotMatch(html,/node\('small','',g,fmt\(e\.start\)\)/);
- assert.match(html,/node\('span','axis-label',axis,fmt\(year\)\)/);
- assert.match(css,/\.century::after,\.century\.quiet::after\{content:none!important\}/);
- assert.match(css,/\.era-marker\{[^}]*border:0/);
- assert.match(css,/\.era-marker small\{display:none!important\}/);
+ const doc=new JSDOM(html).window.document;
+ const data=JSON.parse(doc.querySelector('#timeline-data').textContent);
+ // nobody is left out: each person belongs to one room, and the room is the one that holds their birth year
+ for(const p of data.people){
+  const era=data.eras[p.era];
+  assert.ok(era,p.name);
+  assert.ok(p.year>=era.start&&p.year<era.end,`${p.name} ${p.year} outside room ${p.era}`);
+ }
+ assert.equal(new Set(data.people.map(p=>p.era)).size,data.eras.length,'every room holds someone');
+ // the page: one wall per room, a ribbon of rooms, a cartel dialog, a search
+ for(const id of ['rooms','hl-ribbon','ribbon-list','cartel','search','hl-results'])assert.ok(doc.getElementById(id),id);
+ assert.equal(doc.getElementById('cartel').tagName,'DIALOG');
+ assert.match(html,/IntersectionObserver/);
+ assert.match(html,/showModal\(\)/);
+ assert.doesNotMatch(html,/laneH|maxLanes|selectBest/,'the lane layout is gone: nobody is omitted or clustered');
+ // portraits are never invented faces
+ assert.doesNotMatch(html,/function placeholder\(/);
+ // the Musée palette and faces
+ for(const token of ['#121826','#d9b25f','#ece5d3','Newsreader','Literata','Instrument Sans'])assert.ok(css.includes(token),token);
+ assert.match(css,/\.hl-cartel\{/);
 });

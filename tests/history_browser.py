@@ -45,31 +45,32 @@ with sync_playwright() as p:
  assert page.locator('.subnav a[href="../../index.html#home"]').count()==0
  assert page.locator('.topbar .brand').get_attribute('href')=='../../index.html#home'
  assert page.locator('.topbar .mainnav a').count()==4
- # The whole chronology fits the stage height (no vertical scroll): rows shrink to fit, labelled rows stay legible.
- for vw,vh in [(1366,768),(1920,1080),(1440,1000)]:
-  page.set_viewport_size({'width':vw,'height':vh});page.wait_for_timeout(250)
-  fit=page.evaluate('''()=>{const s=document.getElementById('scroller'),r=s.getBoundingClientRect(),lives=[...document.querySelectorAll('.life')].map(e=>e.getBoundingClientRect());return {sh:s.scrollHeight,ch:s.clientHeight,vh:innerHeight,bottom:Math.max(...lives.map(l=>l.bottom)),axis:document.querySelector('.axis').getBoundingClientRect().bottom,rowH:Math.min(...lives.map(l=>l.height))}}''')
-  assert fit['sh']<=fit['ch']+1,(vw,vh,'timeline scrolls vertically',fit)
-  assert fit['bottom']<=fit['vh'] and fit['axis']<=fit['vh']+1,(vw,vh,'timeline bottom outside viewport',fit)
-  assert fit['rowH']>=22,(vw,vh,'rows too small',fit)
- page.set_viewport_size({'width':1440,'height':1000});page.wait_for_timeout(250)
+ # The gallery hangs all 236 mathematicians in 12 rooms: nobody is omitted, clustered or overlapped.
+ assert page.locator('.hl-room').count()==12
+ assert page.locator('.hl-work').count()==236
  page.locator('[data-theme-toggle]').click()
  assert page.evaluate("localStorage.getItem('maths-explorer-theme')")==page.evaluate('document.documentElement.dataset.theme')
  page.locator('[data-theme-toggle]').click()
  page.set_viewport_size({'width':390,'height':844})
  page.wait_for_timeout(100)
- assert page.locator('.life').first.evaluate('e=>e.getBoundingClientRect().height')>=44
+ assert page.locator('.hl-work').first.evaluate('e=>e.getBoundingClientRect().height')>=44
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
  assert page.locator('.mainnav').is_visible()
  page.set_viewport_size({'width':1440,'height':1000})
- page.locator('#scroller').focus()
- page.keyboard.press('ArrowRight')
- assert page.locator('#scroller').evaluate('e=>e.scrollLeft')>0
+ # the ribbon jumps to a room and follows the room being read
+ page.locator('#ribbon-list button[data-room="6"]').click()
+ page.wait_for_function('document.querySelector(\'#ribbon-list button[data-room="6"]\').getAttribute(\'aria-current\')===\'true\'',timeout=8000)
+ # search opens the cartel; Escape closes it and returns to the portrait
  page.locator('#search').fill('Noether')
- page.locator('.result').first.click()
- assert 'Noether' in page.locator('#detail-name').inner_text()
- page.locator('#total').click()
- assert page.locator('.overlay.show').count()==0
+ page.locator('.hl-result').first.click()
+ assert 'Noether' in page.locator('#c-name').inner_text()
+ page.keyboard.press('Escape')
+ assert page.locator('#cartel[open]').count()==0
+ page.locator('.hl-work').first.click()
+ assert page.locator('#cartel[open]').count()==1
+ page.locator('#c-next').click()
+ page.locator('#c-close').click()
+ assert page.locator('#cartel[open]').count()==0
  # Filtering in Reading and loading on a phone must both remeasure translated card heights when the atlas returns.
  page.goto(BASE+'/#history/advances',wait_until='networkidle')
  page.locator('button[data-history-view="list"]').click();page.locator('input[name=query]').fill('animateur')
