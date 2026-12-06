@@ -192,21 +192,20 @@ test('people with a full biography and their biographies link both ways',async()
  }
 });
 
-test('standalone gallery provides site navigation and a shared theme',()=>{
+test('standalone timeline has one bar: the Musée strip, search, zoom, theme and language',()=>{
  const html=readFileSync(new URL('../site/resources/history/mathematicians-timeline.html',import.meta.url),'utf8');
  const doc=new JSDOM(html).window.document;
- const links=[...doc.querySelectorAll('.topbar a, .subnav a')].map(x=>x.getAttribute('href'));
- for(const destination of ['../../index.html#home','../../index.html#resources','../../index.html#topics','../../index.html#biographies','../../index.html#history/advances'])
-  assert.ok(links.includes(destination),destination);
+ // no leftover site header: the Musée strip (inserted by museum-nav.js) is the only navigation
+ assert.equal(doc.querySelectorAll('.topbar, .subnav, .mainnav, .tl-bar').length,0);
+ assert.equal(doc.querySelectorAll('header').length,1);
+ const bar=doc.querySelector('header.tl-top');
+ for(const id of ['search','zoom-in','zoom-out','timeline-theme'])assert.ok(bar.querySelector('#'+id),id);
+ assert.equal(bar.querySelectorAll('[data-timeline-lang]').length,2);
+ assert.match(html,/import\{museumNav,bindMuseumNav,roomOfRoute\}from'\.\.\/\.\.\/js\/v8\/museum-nav\.js'/);
+ assert.match(html,/base:'\.\.\/\.\.\/index\.html'/);
  assert.equal(doc.querySelector('link[href="../../styles/explorer.css"]')?.getAttribute('rel'),'stylesheet');
- assert.equal(doc.querySelector('link[href="../../styles/pages.css"]')?.getAttribute('rel'),'stylesheet');
+ assert.equal(doc.querySelector('link[href="../../styles/museum-nav.css"]')?.getAttribute('rel'),'stylesheet');
  assert.equal(doc.querySelector('link[href="../../styles/timeline-standalone.css"]')?.getAttribute('rel'),'stylesheet');
- assert.equal(doc.querySelectorAll('.topbar .mainnav a').length,4);   // Apprendre, Explorer, Résoudre, Lire, as in app.js SECTIONS
- assert.equal(doc.querySelectorAll('.subnav a[aria-current="page"]').length,1);
- assert.equal(doc.querySelectorAll('[data-timeline-lang]').length,2);
- assert.equal(doc.querySelector('.topbar .brand')?.getAttribute('href'),'../../index.html#home');
- assert.equal(doc.querySelectorAll('.subnav a[href="../../index.html#home"]').length,0);
- assert.ok(doc.querySelector('#timeline-theme'));
  assert.match(html,/localStorage\.getItem\('maths-explorer-theme'\)/);
  assert.match(html,/localStorage\.setItem\('maths-explorer-theme',theme\)/);
  const sharedStyles=readFileSync(new URL('../site/styles/tokens.css',import.meta.url),'utf8');
@@ -228,7 +227,7 @@ test('standalone timeline keeps a true time axis: every life at its real length,
  }
  assert.equal(new Set(data.people.map(p=>p.era)).size,data.eras.length,'every era holds someone');
  // the page: a scrolling stage with one linear surface, a zoom, a search, a cartel dialog
- for(const id of ['scroller','surface','zoom-in','zoom-out','search','hl-results','cartel'])assert.ok(doc.getElementById(id),id);
+ for(const id of ['scroller','surface','axis','zoom-in','zoom-out','search','hl-results','cartel'])assert.ok(doc.getElementById(id),id);
  assert.equal(doc.getElementById('cartel').tagName,'DIALOG');
  // linear scale: x(year)=LEFT+(year-BASE)*scale, a life drawn from birth to death (or today), no omission heuristics
  assert.match(html,/const x=y=>LEFT\+\(y-BASE\)\*scale/);
@@ -240,6 +239,6 @@ test('standalone timeline keeps a true time axis: every life at its real length,
  assert.doesNotMatch(html,/function placeholder\(/,'no invented faces');
  // the Musée palette and faces
  for(const token of ['#121826','#d9b25f','#ece5d3','Newsreader','Literata','Instrument Sans'])assert.ok(css.includes(token),token);
- assert.match(css,/\.tl-rule/);
+ assert.match(css,/\.tl-chip/);
  assert.match(css,/\.hl-cartel\{/);
 });

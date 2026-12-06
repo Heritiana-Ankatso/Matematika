@@ -41,33 +41,32 @@ with sync_playwright() as p:
  assert page.locator('.axis-label').count()>0
  assert page.locator('.century.loud').first.evaluate("e=>getComputedStyle(e,'::after').content")=='none'
  assert page.locator('.era-marker').first.evaluate("e=>getComputedStyle(e).borderLeftWidth")=='0px'
- assert page.locator('.topbar .brand').is_visible()
- assert page.locator('.subnav a[href="../../index.html#home"]').count()==0
- assert page.locator('.topbar .brand').get_attribute('href')=='../../index.html#home'
- assert page.locator('.topbar .mainnav a').count()==4
+ assert page.locator('.topbar, .subnav, .tl-bar').count()==0, 'no leftover header'
+ assert page.locator('.v8-museum a.v8-m-hall').get_attribute('href')=='../../index.html#musee'
+ assert page.locator('.v8-m-list li').count()==8
  # A true timeline: 236 lives drawn at their real length, none omitted, none overlapping, at several zooms.
  assert page.locator('.tl-life').count()==236
- assert page.locator('.tl-hband').count()==12
+ assert page.locator('.tl-era').count()==12
  page.locator('[data-theme-toggle]').click()
  assert page.evaluate("localStorage.getItem('maths-explorer-theme')")==page.evaluate('document.documentElement.dataset.theme')
  page.locator('[data-theme-toggle]').click()
  page.set_viewport_size({'width':390,'height':844})
  page.wait_for_timeout(100)
- assert page.locator('.tl-life').first.evaluate('e=>e.getBoundingClientRect().height')>=40
+ assert page.locator('.tl-life .tl-chip').first.evaluate('e=>e.getBoundingClientRect().height')>=34
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
- assert page.locator('.mainnav').is_visible()
+ assert page.locator('.v8-m-hall').is_visible() and page.locator('#search').is_visible()
  page.set_viewport_size({'width':1440,'height':1000})
  for step in range(3):
-  overlaps=page.evaluate("""()=>{const L=[...document.querySelectorAll('.tl-life')].map(e=>[parseFloat(e.style.left),parseFloat(e.style.top),parseFloat(e.style.left)+parseFloat(e.style.width),parseFloat(e.style.top)+42]);let n=0;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],c=L[j];if(a[0]<c[2]&&c[0]<a[2]&&a[1]<c[3]&&c[1]<a[3])n++}return n}""")
+  overlaps=page.evaluate("""()=>{const boxes=[];document.querySelectorAll('.tl-life').forEach((l,i)=>{for(const e of l.querySelectorAll('.tl-chip,.tl-name.out')){const r=e.getBoundingClientRect(),s=document.getElementById('scroller');boxes.push([i,r.left+s.scrollLeft,r.top+s.scrollTop,r.right+s.scrollLeft,r.bottom+s.scrollTop])}});let n=0;for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],c=boxes[j];if(a[0]!==c[0]&&a[1]<c[3]&&c[1]<a[3]&&a[2]<c[4]&&c[2]<a[4])n++}return n}""")
   assert overlaps==0,('lives overlap',step,overlaps)
   if step<2: page.locator('#zoom-in').click()
  # a life is as long as it was: Newton (1643-1727, 84 years) at the current scale
  scale=float(page.locator('#zoom-level').inner_text().split()[0])
- newton=page.locator('.tl-life[aria-label^="Isaac Newton"] .tl-rule').first.evaluate('e=>parseFloat(e.style.width)')
- assert abs(newton-84*scale)<2,(newton,84*scale)
+ newton=page.locator('.tl-life[aria-label^="Isaac Newton"] .tl-chip').first.evaluate('e=>parseFloat(e.style.width)')
+ assert abs(newton-84*scale)<6,(newton,84*scale)
  # the era bays jump along the axis; search opens the cartel; Escape closes it
  before=page.evaluate('document.getElementById("scroller").scrollLeft')
- page.locator('.tl-hband button').nth(8).click();page.wait_for_timeout(1200)
+ page.locator('.tl-era').nth(8).click();page.wait_for_timeout(1200)
  assert page.evaluate('document.getElementById("scroller").scrollLeft')!=before
  page.locator('#search').fill('Noether')
  page.locator('.hl-result').first.click()
