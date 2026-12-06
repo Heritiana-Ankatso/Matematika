@@ -56,6 +56,7 @@ export function isLiveRoute({ page, id, tab }) {
   if (page === 'errors') return true;
   if (page === 'intuition') return !id;
   if (page === 'fractals') return !id;
+  if (page === 'musee') return !id;   // the Musée hall (design v8), the main hall of the museum strip
   return false;
 }
 

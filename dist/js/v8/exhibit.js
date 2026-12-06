@@ -9,15 +9,16 @@ import { liftMission } from '../lift-mission.js';
 import { chaptersForLab } from '../related-chapters.js';
 import { relatedTo, describe } from '../reading.js';
 import { COLLECTIONS } from '../world-lines.js';
-import { ROOMS, UNEXPECTED, HREF, ROMAN, roomOfExhibit } from '../museum-data.js';
+import { ROOMS, UNEXPECTED, HREF, roomOfExhibit } from '../museum-data.js';
 import { topBar, bindMenu, sayer, E } from './kit.js';
+import { museumNav, museumFoot, bindMuseumNav } from './museum-nav.js';
 
 const P = (fr, en) => [fr, en];
 
 export function exhibitPage(lab, { t, lang, siteName }) {
   const say = sayer(lang);
   const art = articleOf(lab.id);
-  const room = roomOfExhibit(lab.id), roomNumber = ROMAN[ROOMS.indexOf(room)];
+  const room = roomOfExhibit(lab.id);
   const hook = art?.lead?.[0] || lab.intro;
   const more = art?.lead?.slice(1) || [];
   const where = UNEXPECTED.find((u) => u.id === lab.id)?.where;
@@ -28,8 +29,7 @@ export function exhibitPage(lab, { t, lang, siteName }) {
   const reading = [...new Set([...(lab.links || []), ...relatedTo(hash)])].map((h) => [h, describe(h)]).filter(([h, d]) => d && h !== hash);
   const sameRoom = room.picks.filter(([c, id]) => !(c === 'curiosities' && id === lab.id)).map(([c, id]) => { const x = COLLECTIONS[c].find((y) => y.id === id); return x && `<li><a href="${E(HREF[c](x))}">${say(x.title)}</a></li>`; }).filter(Boolean).join('');
   const source = lab.source ? `<p class="v8-source"><a href="${E(lab.source)}" target="_blank" rel="noopener noreferrer">${say(lab.sourceLabel || P('Source et explications', 'Source and explanation'))} <span class="sr-only">${say(P('(nouvel onglet)', '(new tab)'))}</span></a></p>` : '';
-  return `<div class="v8">${topBar({ t, world: 'musee', siteName, lang })}<main id="main" tabindex="-1" class="v8-exhibit"><div class="v8-wrap v8-ex-w">`
-    + `<nav class="v8-crumbs" aria-label="${say(P('Fil d’Ariane', 'Breadcrumb'))}"><a href="#musee">${say(P('Musée', 'Museum'))}</a> › <a href="${room.hash}">${say(P('Salle', 'Room'))} ${roomNumber} · ${say(room.name)}</a></nav>`
+  return `<div class="v8">${topBar({ t, world: 'musee', siteName, lang })}${museumNav({ say, room, here: true })}<main id="main" tabindex="-1" class="v8-exhibit"><div class="v8-wrap v8-ex-w">`
     + `<div class="v8-ex-grid"><header class="v8-ex-head">${where ? `<p class="v8-where">${say(where)}</p>` : ''}<h1>${say(lab.title)}</h1><p class="v8-lede">${say(hook)}</p></header>`
     + `<figure class="v8-stage"><div id="object-stage" class="object-stage" data-object="${E(lab.id)}"></div></figure>`
     + `<div class="v8-ex-text"><div class="v8-ex-mission" data-mission-slot hidden></div>${more.map((p) => `<p>${say(p)}</p>`).join('')}`
@@ -38,11 +38,11 @@ export function exhibitPage(lab, { t, lang, siteName }) {
     + (chapters.length ? `<h2>${say(P('Dans les cours', 'In the courses'))}</h2><ul class="v8-chips">${chapters.map((c) => `<li><a href="#chapter/${E(c.id)}">${say(c.course)} › ${say(c.title)}</a></li>`).join('')}</ul>` : '')
     + (reading.length ? `<h2>${say(P('À lire aussi', 'Read also'))}</h2><ul class="v8-chips">${reading.map(([h, d]) => `<li><a href="${E(h)}">${say(d.kind)} · ${say(d.title)}</a></li>`).join('')}</ul>` : '')
     + `<h2>${say(P('Dans la même salle', 'In the same room'))}</h2><ul class="v8-chips">${sameRoom}</ul><p><a class="v8-btn" href="${room.hash}">${say(P('Toute la salle', 'The whole room'))}</a></p>`
-    + `${source}</div></div></div></main></div>`;
+    + `${source}</div></div></div></main>${museumFoot({ say, room })}</div>`;
 }
 
 export function bindExhibit(root, lab, { lang, reduced = () => false, state }) {
-  const stops = [bindMenu(root)];
+  const stops = [bindMenu(root), bindMuseumNav(root)];
   const stage = root.querySelector('#object-stage');
   if (stage) stops.push(liftMission(stage, root.querySelector('[data-mission-slot]')));
   if (stage) stops.push(mountObject(lab.id, stage, { lang, reduced, initialValues: state?.values, onChange: (values) => { if (state) state.values = values; } }));
