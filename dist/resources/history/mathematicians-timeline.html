@@ -8,62 +8,9 @@ document.documentElement.dataset.theme=theme;})();
 </script>
 <link rel="stylesheet" href="../../styles/explorer.css">
 <link rel="stylesheet" href="../../styles/pages.css">
-<style>
-
-:root{--navy:#101d24;--sea:#172c33;--ink:#e7eee9;--mint:#afd8c4;--gold:#edc58b;--grey:#9aacaa;--rail:45px;--head:72px}
-*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0}body{font:13px/1.4 'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--navy);overflow:hidden}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}a{color:inherit}
-.app{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}.header{height:var(--head);flex:0 0 var(--head);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px;border-bottom:1px solid #43575c;background:#122129;position:relative;z-index:40}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}.logo{font:25px/1 Georgia,serif;border:1px solid #9cbeae;border-radius:9px;padding:8px;color:var(--mint)}.brand strong{display:block;font:600 16px 'Playfair Display',Georgia,serif;letter-spacing:-.02em}.brand small{display:block;font:10px 'DM Mono',monospace;letter-spacing:.09em;color:#9aacaa;margin-top:4px;text-transform:uppercase}
-.toolbar{display:flex;align-items:center;gap:9px;min-width:0}.total{font:11px 'DM Mono',monospace;color:#9eb2b0;white-space:nowrap}.searchwrap{position:relative}.searchwrap input{width:260px;max-width:29vw;background:#20343b;border:1px solid #52666d;border-radius:9px;color:var(--ink);height:37px;padding:0 13px}.searchwrap input::placeholder{color:#9aaca9}.results{position:absolute;right:0;top:44px;width:min(390px,84vw);max-height:50dvh;overflow-y:auto;border:1px solid #c7d0c4;background:#f2f1e9;color:#192a30;border-radius:10px;box-shadow:0 18px 55px #0009;z-index:100;padding:5px}.results[hidden]{display:none}.result{border:0;border-radius:6px;background:transparent;text-align:left;color:inherit;display:flex;justify-content:space-between;gap:14px;padding:10px;width:100%}.result:hover{background:#dfebdf}.result small{color:#60766e}
-.smallbtn{border:1px solid #53666d;border-radius:8px;background:#20333c;color:#d7e9df;height:37px;padding:0 10px}.smallbtn:hover{background:#2a4852}.zoom{display:flex;align-items:center;gap:4px}.zoomlabel{font:10px 'DM Mono',monospace;color:#a0b4b0;min-width:42px;text-align:center}
-.frame{flex:1;position:relative;min-height:0;isolation:isolate}.stage{height:100%;position:relative;background:radial-gradient(ellipse at 45% 38%,#24404a 0%,#192b33 55%,#111f27 100%);overflow:hidden}.stage::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#b7d9c60a 1px,transparent 1px);background-size:100% 32px;opacity:.55}.stagehead{position:absolute;top:15px;left:63px;right:20px;z-index:11;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}.headline{font:600 clamp(21px,3.1vw,34px)/1.12 'Playfair Display',Georgia,serif;letter-spacing:-.03em}.headline span{color:var(--gold)}.subline{font-size:11px;color:#a6bdb9;margin-top:5px}.stage-legend{display:none}
-.scroller{position:relative;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#779c98 #1d3036;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab}.scroller:active{cursor:grabbing}.surface{position:relative;height:100%;min-width:100%;background:linear-gradient(#16303909,#08171b10)}.century{position:absolute;top:0;bottom:31px;width:1px;background:#80a49d29;pointer-events:none}.century.loud{background:#9ac3b34e}.century::after{position:absolute;content:attr(data-year);top:102px;left:8px;font:11px 'DM Mono',monospace;color:#839e9e;white-space:nowrap}.century.quiet::after{font-size:9px;color:#607c82}.era-marker{position:absolute;top:80px;transform:translateX(8px);border-left:2px solid #dfbf8065;padding-left:12px;pointer-events:none;max-width:var(--era-w, 210px);overflow:hidden}.era-marker span{display:block;color:#dbc59d;font:10px 'DM Mono',monospace;white-space:nowrap;letter-spacing:.055em}.era-marker small{display:block;color:#96aaa7;font-size:10px;white-space:nowrap}
-.life{position:absolute;height:28px;display:flex;align-items:center;padding:0 6px 0 0;border:1px solid #8db6a968;border-radius:22px;background:linear-gradient(90deg,#43675f,#2e5b60cd);color:#f0f5ef;z-index:3;overflow:hidden;white-space:nowrap;box-shadow:0 4px 11px #0002;transition:background .16s,transform .16s,box-shadow .16s;text-align:left;touch-action:pan-x}.life.feature{background:linear-gradient(90deg,#a98955,#6c694c);border-color:#e5be7f8a}.life img{height:26px;width:26px;flex:0 0 26px;border-radius:50%;object-fit:cover;object-position:50% 22%;margin-right:6px;background:#354a4f}.life-name{overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:600;min-width:0}.life:hover,.life.selected,.life:focus-visible{transform:translateY(-2px);background:linear-gradient(90deg,#c79e60,#8d8357);box-shadow:0 6px 23px #0009;border-color:#f7d6a3;z-index:10}.life .continuing{margin-left:auto;font-size:11px;color:#e6dbb1}.life.approx{border-style:dashed}
-.axis{position:absolute;height:30px;left:0;right:0;bottom:0;background:#12272e;border-top:1px solid #738d87;pointer-events:none}.axis-label{position:absolute;top:7px;transform:translateX(-50%);color:#acc4b9;font:10px 'DM Mono',monospace;white-space:nowrap}.today{position:absolute;top:0;bottom:30px;border-left:2px dashed #e7be7d7b;pointer-events:none;z-index:2}.today-label{position:absolute;bottom:34px;color:#f3d395;font:10px 'DM Mono',monospace;transform:translateX(-100%);white-space:nowrap}
-.stream-label{position:absolute;bottom:61px;left:60px;font:10px 'DM Mono',monospace;color:#b7cbb7;pointer-events:none;z-index:5}.micro{position:absolute;height:3px;border-radius:3px;opacity:.35;background:#b9d4bb;border:0;pointer-events:none}.micro.feature{background:#f0bc7e}.cluster{position:absolute;bottom:43px;height:23px;min-width:42px;padding:0 8px;border:1px solid #a1c3b8;background:#344f52;border-radius:30px;color:#e5f0e7;font:10px 'DM Mono',monospace;white-space:nowrap;z-index:9;box-shadow:0 2px 9px #0008}.cluster:hover{background:#627d68}.cluster::before{content:'';position:absolute;bottom:-8px;left:50%;height:8px;border-left:1px solid #aac0b3}
-.sidebar{position:absolute;left:0;top:0;bottom:0;width:284px;background:#152730;border-right:1px solid #4f6c6d;z-index:55;box-shadow:10px 0 35px #0004;transform:translateX(calc(-100% + var(--rail)));transition:transform .26s ease;display:flex;flex-direction:column}.sidebar.open{transform:translateX(0)}.nav-body{width:calc(100% - var(--rail));padding:22px 17px;display:flex;flex-direction:column;min-height:0}.side-title{font:600 22px/1.16 'Playfair Display',Georgia,serif;letter-spacing:-.03em}.side-description{color:#a9bbb9;font-size:11px;line-height:1.6;margin:13px 0}.nav-list{overflow-y:auto;min-height:0;flex:1;scrollbar-color:#526c67 transparent;scrollbar-width:thin}.nav-link{padding:11px 10px;display:flex;justify-content:space-between;gap:8px;width:100%;background:transparent;border:0;color:#bfceca;border-radius:8px;text-align:left;font-size:11.5px}.nav-link small{font:10px 'DM Mono',monospace;color:#8eaaa5}.nav-link:hover,.nav-link.active{background:#2c4449;color:white}.side-help{border-top:1px solid #4e6364;color:#98acab;font-size:10px;padding-top:14px;line-height:1.65}.nav-tab{position:absolute;top:0;right:0;width:var(--rail);height:100%;border:0;border-left:1px solid #526666;color:#c3e6cf;background:#20353d;display:flex;align-items:center;flex-direction:column;gap:12px;padding:17px 0}.nav-tab .hamburger{font-size:19px}.nav-tab .vertical{writing-mode:vertical-rl;text-transform:uppercase;letter-spacing:.18em;font:10px 'DM Mono',monospace;white-space:nowrap}.nav-tab:hover{background:#2e4c51}
-.overlay{position:absolute;z-index:65;right:18px;top:79px;bottom:46px;width:min(410px,calc(100% - 82px));display:flex;flex-direction:column;background:#f0eee4;color:#26363a;border:1px solid #dbdfd3;border-radius:15px;box-shadow:0 18px 75px #000a;overflow:hidden;visibility:hidden;opacity:0;transform:translateX(12px);pointer-events:none;transition:.18s}.overlay.show{visibility:visible;opacity:1;transform:none;pointer-events:auto}.overlay-top{position:relative;padding:20px 20px 13px;background:#e7e7dc;border-bottom:1px solid #d3dacf;display:flex;align-items:flex-start;gap:14px}.overlay-portrait{height:89px;width:78px;object-fit:cover;background:#d5dcd2;border-radius:10px;border:1px solid #c1c7b8;flex-shrink:0}.overlay h2{font:600 23px/1.15 'Playfair Display',Georgia,serif;letter-spacing:-.03em;margin:1px 0 7px}.overlay-dates{font:10px/1.5 'DM Mono',monospace;color:#60736b}.overlay-kicker{font:10px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.14em;color:#698a79;margin-bottom:8px}.overlay-close{border:0;background:#d6ded3;color:#384b43;border-radius:8px;position:absolute;right:9px;top:9px;width:28px;height:28px}.overlay-close:hover{background:#c4d1bf}.overlay-content{padding:15px 20px;overflow-y:auto;min-height:0;flex:1;color:#465653;font-size:13px;line-height:1.7}.overlay-content p{margin:0 0 12px}.overlay-footer{flex:0 0 auto;border-top:1px solid #d3dacf;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;font:10px 'DM Mono',monospace;color:#6b7c74}.overlay-footer a{color:#345b54;text-decoration:underline}.overlay-footer a:hover{color:#111}.roster-btn{border:0;border-bottom:1px solid #d6ddd3;width:100%;display:flex;justify-content:space-between;gap:12px;padding:10px 0;background:transparent;color:#223638;text-align:left}.roster-btn:hover{color:#0c8072}.roster-btn small{white-space:nowrap;color:#78877a}
-.lower-controls{position:absolute;right:17px;top:16px;display:flex;gap:7px;z-index:12}.lower-controls .smallbtn{background:#1a3139dd}.help{display:none;position:absolute;bottom:44px;left:68px;font:10px/1.3 'DM Mono',monospace;color:#b3c9c0;background:#10232ac4;padding:7px 11px;border-radius:7px;z-index:10;pointer-events:none}
-@media(max-width:850px){.total{display:none}.stage-legend{display:none}.toolbar{gap:4px}.searchwrap input{width:min(32vw,210px)}.header{padding:0 12px}.brand small{font-size:8px}.logo{padding:5px}.zoomlabel{display:none}.headline{font-size:25px}.overlay{top:68px;right:8px;bottom:43px;width:min(380px,calc(100% - 65px))}.overlay-portrait{height:67px;width:59px}.overlay h2{font-size:19px}.overlay-top{padding:14px}.overlay-content{padding:13px 15px}.help{display:none}}
-@media(max-width:500px){:root{--head:64px}.brand strong{font-size:12px}.brand small{display:none}.logo{font-size:20px}.toolbar .smallbtn{height:33px;padding:0 7px}.searchwrap input{width:142px;height:33px;font-size:11px}.headline{font-size:21px}.subline{font-size:10px}.stagehead{top:10px;left:55px}.overlay{left:54px;right:7px;width:auto;top:65px;bottom:39px}.overlay-top{padding:12px}.overlay-content{font-size:12px}.cluster{font-size:9px}.life{height:25px}.life img{height:23px;width:23px;flex-basis:23px}.nav-body{padding:16px 12px}}
-@media(max-height:580px){.stagehead{top:7px}.headline{font-size:20px}.subline{display:none}.era-marker{top:57px}.century::after{top:81px}.overlay{top:49px}.overlay-top{padding:9px}.overlay-portrait{height:55px;width:45px}.overlay-content{padding:8px 15px}.overlay h2{font-size:18px}}
-@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;scroll-behavior:auto!important}}
-
-/* Portrait-first timeline: compact birth markers and lifespan reveal */
-.life{position:absolute;width:46px;height:36px;border:0;padding:0;margin:0;background:transparent;color:#f4eee1;overflow:visible;display:flex;align-items:center;cursor:pointer;touch-action:pan-x;white-space:nowrap;text-align:left;z-index:5;transition:width .24s cubic-bezier(.2,.7,.2,1);isolation:isolate}
-.life .lifeline{position:absolute;left:17px;top:7px;right:7px;height:22px;border-radius:2px;background:linear-gradient(90deg,#527c70,#315d66);box-shadow:0 2px 9px #081c2070;z-index:0;border-top:1px solid #bad8bf75;border-bottom:1px solid #1e444e}
-.life .lifeline::after{content:'';position:absolute;left:100%;top:-1px;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:9px solid #386871}
-.life.feature .lifeline{background:linear-gradient(90deg,#aa925d,#766d4b);border-top-color:#f4d6a18c}
-.life.feature .lifeline::after{border-left-color:#83734c}
-.life img{width:36px;height:36px;flex:0 0 36px;border:2px solid #98c2ac;border-radius:50%;object-fit:cover;object-position:center 25%;position:relative;z-index:2;background:#354d50;box-shadow:0 2px 7px #0c182ac0}
-.life.feature img{border-color:#d8bd8a}
-.life.approx img{border-style:dashed}
-.life-name{position:absolute;top:-28px;left:0;max-width:none;padding:4px 8px;border:1px solid #8caaa3;border-radius:7px;background:#142831f7;box-shadow:0 5px 16px #000a;color:#f1f5e9;font:600 11px 'DM Sans',sans-serif;opacity:0;visibility:hidden;transform:translateY(3px);transition:opacity .15s,transform .15s;z-index:4;pointer-events:none;white-space:nowrap}
-.life .life-dates{position:absolute;top:11px;left:46px;right:14px;font:10px 'DM Mono',monospace;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;color:#ecf2df;opacity:0;visibility:hidden;pointer-events:none}
-.life:hover,.life:focus-visible,.life.selected{width:var(--span-w)!important;z-index:35;filter:drop-shadow(0 0 10px #050e15a1)}
-.life:hover .life-name,.life:focus-visible .life-name,.life.selected .life-name{opacity:1;visibility:visible;transform:translateY(0)}
-.life:hover .life-dates,.life:focus-visible .life-dates,.life.selected .life-dates{opacity:.95;visibility:visible}
-.life:hover img,.life:focus-visible img,.life.selected img{border-color:#f1d09c;transform:scale(1.06)}
-.life img{transition:transform .16s,border-color .16s}
-/* A light, era-sensitive engraving, fading continuously between centuries. */
-.atmosphere{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;background:radial-gradient(ellipse at 66% 70%,#6d8d7a12,transparent 64%)}
-.atmosphere svg{position:absolute;right:2%;top:6%;width:88%;height:87%;opacity:0;transition:opacity .26s linear;overflow:visible;mask-image:linear-gradient(90deg,transparent 0%,#000 25%,#000 72%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 25%,#000 72%,transparent 100%)}
-.atmosphere svg *{vector-effect:non-scaling-stroke}
-.scroller{z-index:1}.stage::before{z-index:2;opacity:.24}
-.sidebar.open{transform:translateX(0)}.sidebar:hover:not(.open),.sidebar:focus-within:not(.open){transform:translateX(calc(-100% + var(--rail)))}
-.nav-tab{height:100%}.nav-tab .hamburger{font-size:23px;line-height:1}.sidebar.open .nav-tab{background:#2b4850}
-.stagehead .subline{display:none}.stagehead{z-index:12}
-@media(max-width:500px){.life{height:31px;width:41px}.life img{width:31px;height:31px;flex-basis:31px}.life .lifeline{top:5px;height:21px}.life .lifeline::after{border-top-width:11px;border-bottom-width:11px}.life .life-dates{left:42px;top:8px}.life-name{top:-27px}}
-@media(prefers-reduced-motion:reduce){.atmosphere svg{transition:none}.life{transition:none}}
-
-@media(max-width:500px){.lower-controls{top:51px;right:9px;gap:5px}.lower-controls .smallbtn{font-size:10px;height:29px;padding:0 7px}.era-marker{top:93px}.century::after{top:116px}}
-@media(max-width:500px) and (max-height:580px){.lower-controls{top:38px}.era-marker{top:78px}.century::after{top:95px}}
-@media(hover:none){.life:hover:not(.selected){width:42px!important;filter:none}.life:hover:not(.selected) .life-name,.life:hover:not(.selected) .life-dates{opacity:0;visibility:hidden}.life:hover:not(.selected) img{transform:none}}
-
-/* The visual layer is in timeline-standalone.css, after the site styles. */
-</style><link rel="stylesheet" href="../../styles/timeline-standalone.css"></head><body>
-<div class="app">
-<a class="mx-skip" href="#scroller" data-fr="Aller à la frise" data-en="Skip to timeline">Aller à la frise</a>
+<link rel="stylesheet" href="../../styles/timeline-standalone.css"></head><body>
+<div class="app" id="top">
+<a class="mx-skip" href="#scroller" data-fr="Aller à la frise" data-en="Skip to the timeline">Aller à la frise</a>
 <header class="topbar">
  <a class="brand" href="../../index.html#home" aria-label="Matematika"><svg class="brandmark" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect width="120" height="120" class="bm-bg"/><path d="M90 60A30 30 0 1 1 30 60A30 30 0 1 1 90 60ZM30 0A30 30 0 0 1 0 30M90 0A30 30 0 0 0 120 30M0 90A30 30 0 0 1 30 120M120 90A30 30 0 0 0 90 120" class="bm-arc"/></svg><span class="brand-name">Matematika</span></a>
  <nav class="mainnav" aria-label="Navigation principale">
@@ -82,10 +29,19 @@ document.documentElement.dataset.theme=theme;})();
  <a href="../../index.html#gallery"><span data-fr="Curiosités" data-en="Curiosities">Curiosités</span></a>
  <a href="../../index.html#history/advances"><span data-fr="Idées" data-en="Ideas">Idées</span></a>
 </div></nav>
-<header class="header"><div class="toolbar"><span id="total" class="total">236 mathématiciens</span><div class="searchwrap"><input id="search" type="search" placeholder="Find a mathematician…" aria-label="Search mathematicians" autocomplete="off"><div id="results" class="results" hidden></div></div><div class="zoom"><button class="smallbtn" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button><span id="zoom-label" class="zoomlabel">3 px/yr</span><button class="smallbtn" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button></div></div></header>
-<div class="frame"><aside class="sidebar" id="sidebar"><div class="nav-body"><div class="side-title">A lifetime on the timeline.</div><p class="side-description">Explore the people and ideas that transformed mathematics across cultures and centuries.</p><nav id="nav" class="nav-list" aria-label="Historical periods"></nav><p class="side-help">Choose a period, or search for a mathematician.</p></div><button id="nav-tab" class="nav-tab" type="button" aria-label="Open period menu" aria-expanded="false"><span class="hamburger">☰</span><span class="vertical">Browse periods</span></button></aside>
-<main class="stage" id="stage" aria-label="Interactive lifespan timeline"><div class="scroller" id="scroller" tabindex="0" aria-label="Chronological horizontal timeline"><div class="surface" id="surface"></div></div>
-<article class="overlay" id="overlay" role="region" aria-label="Mathematician biography or clustered profiles"><div class="overlay-top"><img class="overlay-portrait" id="portrait" alt=""><div style="min-width:0;padding-right:15px"><div class="overlay-kicker" id="kicker">Mathematician</div><h2 id="detail-name"></h2><div class="overlay-dates" id="dates"></div></div><button class="overlay-close" id="close" type="button" aria-label="Close">×</button></div><div class="overlay-content" id="content"></div><div class="overlay-footer"><span id="foot-text"></span><a id="site-bio-link" class="site-bio-link" hidden></a><a id="source" href="#" target="_blank" rel="noopener noreferrer">Wikipédia</a></div></article></main></div></div>
+<header class="tl-bar">
+ <h1 id="hl-title"></h1><span class="hl-count" id="hl-count"></span>
+ <div class="hl-search"><input id="search" type="search" autocomplete="off"><div id="hl-results" class="hl-results" role="listbox" hidden></div></div>
+ <div class="tl-zoom"><button type="button" id="zoom-out">−</button><output id="zoom-level" aria-live="off"></output><button type="button" id="zoom-in">+</button></div>
+</header>
+<main class="tl-stage"><div class="tl-scroll" id="scroller" tabindex="0" role="region"><div class="tl-surface" id="surface"></div></div></main>
+</div>
+<dialog class="hl-cartel" id="cartel" aria-labelledby="c-name">
+ <button type="button" class="hl-c-close" id="c-close">×</button>
+ <div class="hl-c-top"><div id="c-pic"></div><div><div class="hl-c-kicker" id="c-kicker"></div><h2 id="c-name"></h2><p class="hl-c-dates" id="c-dates"></p><span class="hl-c-gauge" id="c-gauge" aria-hidden="true"></span><span class="hl-c-gauge-label" id="c-gauge-label"></span></div></div>
+ <div class="hl-c-body" id="c-body"></div>
+ <div class="hl-c-foot"><span id="c-words"></span><a id="c-site" href="#" hidden></a><a id="c-wiki" href="#" target="_blank" rel="noopener"></a><span class="hl-c-nav"><button type="button" id="c-prev"></button><button type="button" id="c-next"></button></span></div>
+</dialog>
 <script type="module">
 import {icon} from '../../js/icons.js';
 for(const el of document.querySelectorAll('[data-site-icon]'))el.innerHTML=icon(el.dataset.siteIcon,20);
@@ -131,229 +87,139 @@ syncTimelineTheme();
 for(const p of people){if(isFrench){p.name=p.frName;p.biography=p.frBiography;p.group=p.frGroup;p.words=p.biography.trim().split(/\s+/).length;}}
 for(const era of eras){if(isFrench){era.title=era.frTitle;era.subtitle=era.frSubtitle;}}
 document.documentElement.lang=isFrench?'fr':'en';
-document.title=tr('Mathématiciens · Maths-explorer','Mathematicians · Maths-explorer');
+document.title=tr('Mathématiciens · Matematika','Mathematicians · Matematika');
 
-const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
-const $=id=>document.getElementById(id), stage=$('stage'),scroll=$('scroller'),surface=$('surface'),nav=$('nav'),panel=$('overlay'),side=$('sidebar');
-const BASE=-650, NOW=2026, LEFT=92, RIGHT=56, BOTTOM=30;let scale=3, maxLanes=12, laneH=31, active=null, hidden=[], groups=[], focused=null, moving=false, drX=0,drLeft=0;let matches=[];
-const pics=new Map(),picType=new Map();const tones=[['#7ca496','#324d50'],['#b39d7e','#3d5452'],['#97a9be','#344f67'],['#d4ad8e','#66554f']];
-function initials(s){let t=s.replace(/\([^)]*\)/g,'').replace(/[.'’]/g,' ').split(/\s+/).filter(Boolean);return (t[0]?.[0]||'')+(t.length>1?t.at(-1)[0]:'');}
-function placeholder(p){let [a,b]=tones[p.id%tones.length],n=p.id%3;const hair=['M56 84Q52 28 90 29Q128 28 124 84Q120 50 109 48Q95 64 63 55Z','M58 78Q52 32 91 31Q124 29 124 77L112 60Q91 40 66 63Z','M59 76Q51 28 87 31Q127 23 123 79L112 58Q89 45 66 61Z'][n];const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="180" height="180" fill="url(#g)"/><circle cx="90" cy="85" r="77" fill="none" stroke="#fff1d1" opacity=".17"/><path d="M0 180Q6 118 57 119L71 109H109L123 119Q174 118 180 180" fill="#cbd7c8" opacity=".5"/><path d="M74 100L72 122L90 139L109 121L106 101" fill="#dfd1ba" opacity=".83"/><ellipse cx="90" cy="77" rx="34" ry="45" fill="#dfd1ba" opacity=".9"/><path d="${hair}" fill="#203640" opacity=".75"/><path d="M77 77h7m15 0h7M90 83v13M80 104q10 6 20 0" stroke="#485553" stroke-width="1.8" fill="none" opacity=".62" stroke-linecap="round"/><path d="M36 158Q90 145 145 158" stroke="#e7ebdc" opacity=".4" fill="none"/></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
-function imageFor(p){return pics.get(p.id)||p.imageUrl||placeholder(p)}
-function imageError(p){pics.set(p.id,placeholder(p));picType.set(p.id,'placeholder');document.querySelectorAll(`img[data-person="${p.id}"]`).forEach(im=>{im.onerror=null;im.src=pics.get(p.id)})}
-function makeImg(p){let im=document.createElement('img');im.dataset.person=p.id;im.alt='';im.loading='lazy';im.src=imageFor(p);im.onerror=()=>imageError(p);return im}
-function imgUpdate(p,url,type){if(!url||!url.startsWith('https://'))return;pics.set(p.id,url);picType.set(p.id,type);document.querySelectorAll(`img[data-person="${p.id}"]`).forEach(im=>{im.src=url;im.onerror=()=>imageError(p)})}
-function x(y){return LEFT+(y-BASE)*scale}function yr(pos){return BASE+(pos-LEFT)/scale}function fmt(y){return y<0?Math.abs(y)+tr(' av. n. è.',' BCE'):String(y)}
-function dates(p){let suffix=p.death===null?tr(' · vivant',' · living'):` – ${fmt(p.death)}`;return fmt(p.year)+suffix+(p.lifespanApproximate?tr(' · dates approximatives',' · approximate dates'):'')}
-function clearNode(el){el.replaceChildren()}
-function node(tag,cls,parent,txt){let v=document.createElement(tag);if(cls)v.className=cls;if(txt!==undefined)v.textContent=txt;parent.appendChild(v);return v}
-function gotoYear(year,smooth=true){let at=x(Math.max(BASE,Math.min(NOW,year)))-80;scroll.scrollTo({left:at,behavior:smooth?'smooth':'instant'})}
-const recommended=new Set(`Eudoxus of Cnidus|Euclid|Archimedes|Apollonius of Perga|Liu Hui|Aryabhata|Brahmagupta|Al-Khwarizmi|Omar Khayyam|Fibonacci|Leonardo Fibonacci|Madhava of Sangamagrama|François Viète|Isaac Newton|Gottfried Wilhelm Leibniz|Leonhard Euler|Joseph-Louis Lagrange|Pierre-Simon Laplace|Joseph Fourier|Carl Friedrich Gauss|Augustin-Louis Cauchy|Niels Henrik Abel|Carl Gustav Jacob Jacobi|Peter Gustav Lejeune Dirichlet|Évariste Galois|George Boole|Karl Weierstrass|Bernhard Riemann|Richard Dedekind|Sophus Lie|Georg Cantor|Sofia Kovalevskaya|Felix Klein|Henri Poincaré|David Hilbert|Felix Hausdorff|Henri Lebesgue|Élie Cartan|Emmy Noether|Srinivasa Ramanujan|Stefan Banach|Alfred Tarski|John von Neumann|Andrey Kolmogorov|Kurt Gödel|Alan Turing|Claude Shannon|André Weil|Paul Erdős|Laurent Schwartz|Shiing-Shen Chern|Alexander Grothendieck|Jean-Pierre Serre|Michael Atiyah|Benoît Mandelbrot|John Nash|John Milnor|Stephen Smale|John Horton Conway|Vladimir Arnold|Paul Cohen|Pierre Deligne|William Thurston|Robert Langlands|Mikhail Gromov|Maxim Kontsevich|Andrew Wiles|Grigori Perelman|Terence Tao|Maryam Mirzakhani|Peter Scholze|June Huh|Maryna Viazovska`.split('|'));
-function importance(p){return (p.weight==='landmark'?70:p.weight==='notable'?55:20)+(recommended.has(p.enName)?25:0)+Math.min(12,p.words/16)}
-let displayed=new Set(),allVisible=0;
-/* Historically situated mathematical figures etched into the same moving paper surface.
-   Drawings travel with their mathematical periods, rather than switching when the viewport changes. */
-const motifs=[
- {year:-430,width:470,fig:`<circle cx="290" cy="245" r="149"/><circle cx="290" cy="245" r="107"/><path d="M147 285L290 96L433 285Z M139 245H440 M290 96V395 M185 345L387 143"/><path d="M145 310A170 170 0 0 1 425 145" stroke-dasharray="5 12"/><text x="275" y="255">α</text><text x="365" y="310">β</text>`},
- {year:-130,width:430,fig:`<circle cx="290" cy="250" r="145"/><polygon points="290,105 426,205 373,367 207,367 154,205"/><path d="M154 205L373 367M426 205L207 367M290 105L290 395"/><text x="75" y="150">π</text><text x="75" y="184">223/71</text>`},
- {year:280,width:440,fig:`<rect x="138" y="103" width="260" height="260"/><path d="M224 103V363M310 103V363M138 190H398M138 277H398"/><path d="M142 385Q270 265 397 385" stroke-dasharray="7 9"/><text x="169" y="166">1</text><text x="257" y="166">6</text><text x="343" y="166">7</text><text x="169" y="253">8</text><text x="257" y="253">5</text><text x="343" y="253">2</text><text x="169" y="340">3</text><text x="257" y="340">4</text><text x="343" y="340">9</text>`},
- {year:570,width:420,fig:`<circle cx="260" cy="235" r="153"/><path d="M107 235H413M260 82V388 M149 341L370 125M107 235L370 125L260 388Z"/><path d="M130 292A140 140 0 0 1 320 90" stroke-dasharray="7 11"/><text x="335" y="290">sin θ</text>`},
- {year:850,width:455,fig:`<rect x="125" y="90" width="240" height="240"/><path d="M225 90V330M125 197H365"/><path d="M125 197H225V330H125Z" fill="#775234" fill-opacity=".08"/><text x="152" y="174">x²</text><text x="254" y="169">bx/2</text><text x="244" y="268">c</text><text x="86" y="396">(x + b/2)²</text>`},
- {year:1130,width:440,fig:`<circle cx="278" cy="240" r="143"/><ellipse cx="278" cy="240" rx="70" ry="143"/><path d="M135 240H421M278 97V383 M185 145L375 336M185 336L375 145"/><text x="110" y="415">a² + b² = c²</text>`},
- {year:1380,width:455,fig:`<circle cx="270" cy="235" r="140"/><path d="M131 235A139 139 0 0 1 409 235 M270 95V375M130 235H410M170 338L369 138"/><path d="M270 95Q322 232 270 375" stroke-dasharray="8 9"/><text x="92" y="423">π ≈ 3.14159…</text>`},
- {year:1540,width:490,fig:`<path d="M110 375L325 93L455 375Z M110 375H455 M325 93L80 437M325 93L210 437M325 93L390 437M325 93L490 437"/><path d="M148 328H432M178 287H412M218 233H382M258 180H360"/><circle cx="325" cy="93" r="30"/><text x="105" y="120">a x² + b x + c</text>`},
- {year:1660,width:460,fig:`<path d="M95 360H475M138 435V63"/><path d="M140 330C235 330 215 142 335 215S420 175 460 95" stroke-width="2.8"/><path d="M190 323L406 157" stroke-dasharray="7 9"/><path d="M235 292V360M260 259V360M290 227V360M320 211V360"/><text x="300" y="407">∫ f(x) dx</text>`},
- {year:1765,width:480,fig:`<circle cx="285" cy="240" r="154"/><path d="M130 240H440M285 85V394"/><path d="M137 240Q165 120 190 240T250 240T312 240T374 240T432 240" stroke-width="2"/><path d="M137 277Q165 210 190 277T250 277T312 277T374 277T432 277" stroke-dasharray="5 10"/><text x="164" y="417">Σ aₙ sin(nx)</text>`},
- {year:1825,width:425,fig:`<circle cx="260" cy="240" r="149"/><circle cx="260" cy="240" r="92"/><path d="M111 240H409M260 91V389"/><path d="M130 370Q260 45 389 370Q260 245 130 370Z"/><text x="150" y="424">ds² = gᵢⱼdxⁱdxʲ</text>`},
- {year:1875,width:460,fig:`<circle cx="260" cy="230" r="155"/><path d="M130 150Q245 355 386 150M130 310Q245 108 386 310"/><path d="M260 75V385M105 230H415" stroke-dasharray="6 10"/><text x="155" y="422">ℂ · ℝ · ∞</text>`},
- {year:1915,width:460,fig:`<path d="M144 365V90M144 365H450"/><path d="M145 335Q190 335 240 300T340 220T440 115" stroke-width="3"/><path d="M150 360Q240 320 340 235L435 180" stroke-dasharray="7 12"/><circle cx="210" cy="320" r="19"/><circle cx="330" cy="235" r="19"/><text x="150" y="420">ℵ₀ · ℵ₁ · ℵ₂</text>`},
- {year:1948,width:460,fig:`<rect x="95" y="121" width="365" height="76" rx="7"/><path d="M152 121V197M211 121V197M270 121V197M329 121V197M388 121V197"/><text x="112" y="166">0</text><text x="174" y="166">1</text><text x="230" y="166">1</text><text x="292" y="166">0</text><text x="350" y="166">1</text><text x="410" y="166">0</text><circle cx="200" cy="326" r="34"/><circle cx="310" cy="270" r="34"/><circle cx="400" cy="360" r="34"/><path d="M231 309L279 287M335 287L370 338M231 338L369 360"/>`},
- {year:1975,width:450,fig:`<path d="M145 259C145 125 355 125 355 259S145 395 145 259ZM170 259C170 152 330 152 330 259S170 366 170 259Z"/><path d="M147 255Q243 65 355 255Q248 450 147 255 M155 256Q244 390 355 255Q256 113 155 256"/><text x="145" y="423">∂M = ∅</text>`},
- {year:1995,width:455,fig:`<path d="M270 95C180 95 180 190 230 195C173 190 150 230 175 270C138 273 148 330 202 330C184 372 226 391 265 354C312 404 353 357 325 323C388 337 402 285 353 265C412 230 361 177 313 198C340 154 303 125 270 157Z"/><circle cx="266" cy="255" r="111" stroke-dasharray="3 12"/><text x="120" y="428">zₙ₊₁ = zₙ² + c</text>`},
- {year:2017,width:445,fig:`<circle cx="278" cy="240" r="159"/><circle cx="278" cy="240" r="106"/><circle cx="278" cy="240" r="58"/><path d="M120 240H436M278 81V399 M165 129L390 351M165 351L390 129 M121 240L278 81L435 240L278 399Z"/><text x="132" y="430">E₈</text>`}
-];
-function drawPapyrus(){
- for(const motif of motifs){let art=node('div','paper-sketch',surface);art.style.left=(x(motif.year)-motif.width/2)+'px';art.style.width=motif.width+'px';art.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" aria-hidden="true"><g fill="none" stroke="#674a2d" stroke-width="1.45" stroke-linejoin="round" stroke-linecap="round">'+motif.fig+'</g></svg>'}
-}
+const $=id=>document.getElementById(id);
+const normalize=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLocaleLowerCase();
+const NOW=new Date().getFullYear(),ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV'];
+const fmt=y=>y<0?Math.abs(y)+tr(' av. n. è.',' BCE'):String(y);
+function h(tag,cls,parent,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;if(parent)parent.appendChild(e);return e}
+function dateLine(p){return (p.lifespanApproximate?tr('vers ','c. '):'')+fmt(p.year)+' – '+(p.death===null?tr('aujourd’hui','present'):fmt(p.death))}
+function initials(s){const t=s.replace(/\([^)]*\)/g,'').replace(/[.'’]/g,' ').split(/\s+/).filter(Boolean);return(t[0]?.[0]||'')+(t.length>1?t.at(-1)[0]:'')}
+function appendRich(el,t){for(const part of t.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g)){if(!part)continue;const strong=part.startsWith('**')&&part.endsWith('**'),italic=!strong&&part.startsWith('*')&&part.endsWith('*');if(strong||italic)h(strong?'strong':'em','',el,part.slice(strong?2:1,strong?-2:-1));else el.appendChild(document.createTextNode(part))}}
+/* where a life falls on the whole timeline, as a left offset and a width in percent */
+function gauge(p,era){const span=era.end-era.start,a=Math.max(0,Math.min(1,(p.year-era.start)/span)),b=Math.max(a,Math.min(1,((p.death===null?NOW:p.death)-era.start)/span));return`left:${(a*100).toFixed(1)}%;width:${((b-a)*100).toFixed(1)}%`}
+
+/* portraits: a supplied or free-licence picture when there is one, else an engraved monogram (never an invented face) */
+const pics=new Map();
+function putImg(f,src){let im=f.querySelector('img');if(!im){im=document.createElement('img');im.alt='';im.loading='lazy';im.decoding='async';im.onerror=()=>im.remove();f.appendChild(im)}im.src=src}
+function imgUpdate(p,url){if(!url||!url.startsWith('https://')||p.imageUrl)return;pics.set(p.id,url);document.querySelectorAll(`[data-frame="${p.id}"]`).forEach(f=>putImg(f,url))}
+function frame(p,cls){const f=h('span',cls);f.dataset.frame=p.id;const inner=h('span','hl-in',f);h('span','hl-mono',inner,initials(p.enName));const src=pics.get(p.id)||p.imageUrl;if(src)putImg(inner,src);return f}
+const byYear=[...people].sort((a,b)=>a.year-b.year||a.id-b.id);
+
+/* the toolbar */
+$('hl-title').textContent=tr('Les mathématiciens à travers le temps','Mathematicians through time');
+$('hl-count').textContent=people.length+tr(' vies, ',' lives, ')+eras.length+tr(' salles',' eras');
+$('search').placeholder=tr('Chercher un mathématicien…','Find a mathematician…');
+$('search').setAttribute('aria-label',tr('Chercher un mathématicien','Search mathematicians'));
+$('zoom-in').setAttribute('aria-label',tr('Agrandir la frise','Zoom in'));$('zoom-out').setAttribute('aria-label',tr('Réduire la frise','Zoom out'));
+$('scroller').setAttribute('aria-label',tr('Frise chronologique : défiler pour parcourir les siècles','Timeline: scroll to move through the centuries'));
+
+/* the time axis is linear, so every lifespan is drawn at its true length; lives are packed into rows, nobody is left out */
+const BASE=-700,PIC=42,LANE=60,HEAD=76,PADV=22,LEFT=40,RIGHT=140,GAP=8,MIN=1.2,MAX=9;
+let scale=innerWidth<700?2.4:3;
+const x=y=>LEFT+(y-BASE)*scale,yrOf=px=>BASE+(px-LEFT)/scale;
+const endOf=p=>p.death===null?NOW:p.death;
+const abs=Math.abs,bce=tr(' av. n. è.',' BCE');
+function short(p){const a=p.year,b=p.death,pre=p.lifespanApproximate?tr('v. ','c. '):'';
+ if(b===null)return pre+(a<0?abs(a)+bce:a)+' –';
+ if(a<0&&b<0)return pre+abs(a)+'–'+abs(b)+bce;if(a<0)return pre+abs(a)+bce+' – '+b;return pre+a+'–'+b}
+const ctx=document.createElement('canvas').getContext('2d');
+const fam=getComputedStyle(document.documentElement).getPropertyValue('--tl-head')||'Georgia,serif';
+const textW=(t,font)=>{ctx.font=font;return ctx.measureText(t).width};
+const surface=$('surface'),scroller=$('scroller');
+let tops=new Map(),lanesN=0;
 function layout(){
- const center=yr(scroll.scrollLeft+scroll.clientWidth/2), sh=stage.clientHeight, mobile=innerWidth<520;
- // Use the available vertical space before considering anyone for omission.
- const short=sh<560;
- // Keep portraits readable at every horizontal zoom; scroll vertically rather than shrink.
- laneH=mobile?(short?48:52):(short?50:56);
- const topBase=mobile?(short?82:96):(short?86:104);
- const visibleRows=Math.max(4,Math.floor((sh-topBase-65)/laneH));
- maxLanes=Math.max(mobile?14:18,Math.min(26,visibleRows));
- const markerW=mobile?(short?44:48):(short?48:52);
- let portrait=mobile?(short?40:44):(short?44:48);
- // Desktop and tablet: the whole chronology fits the stage height, rows and portraits shrink to fit (nobody is omitted).
- // Phones keep full-size rows and scroll vertically.
- let top=topBase;
- if(!mobile){top=Math.min(topBase,76);laneH=Math.max(20,Math.min(laneH,Math.floor((sh-top-BOTTOM-28)/maxLanes)));portrait=Math.min(portrait,laneH-3)}
- const gap=2;
- const fw=Math.ceil(Math.max(scroll.clientWidth,x(NOW)+RIGHT));
- surface.style.width=fw+'px';
- surface.style.height=Math.max(sh,top+maxLanes*laneH+BOTTOM+28)+'px';
- clearNode(surface);
- for(let year=-600;year<=NOW;year+=100){let g=node('div','century loud',surface);g.style.left=x(year)+'px';g.dataset.year=fmt(year)}
- for(let year=1600;year<=2025;year+=25){if(year%100===0)continue;let g=node('div','century quiet',surface);g.style.left=x(year)+'px';g.dataset.year=year%50===0?String(year):''}
- for(const e of eras){if(e.start>1900)continue;const g=node('div','era-marker',surface);g.style.left=x(Math.max(BASE,e.start))+'px';node('span','',g,e.title)}
-
- // Reserve a minimal portrait-sized interval for every candidate. This is a
- // weighted interval-capacity problem, not a birth-order stacking heuristic.
- const spans=people.map(p=>({p,l:Math.round(x(p.year)),
-   r:Math.round(Math.max(x(p.year)+markerW,x(p.endYear))),
-   c:Math.round(x(p.year)+markerW+gap),
-   major:recommended.has(p.name)||p.weight==='landmark'}));
- function selectBest(){
-   const coords=[...new Set(spans.flatMap(v=>[v.l,v.c]))].sort((a,b)=>a-b);
-   const at=new Map(coords.map((v,i)=>[v,i]));
-   let graph=Array.from({length:coords.length},()=>[]);
-   function edge(a,b,cap,cost){const f={to:b,rev:graph[b].length,cap,cost},rev={to:a,rev:graph[a].length,cap:0,cost:-cost};graph[a].push(f);graph[b].push(rev);return f}
-   for(let i=0;i<coords.length-1;i++)edge(i,i+1,maxLanes,0);
-   let chosenEdges=[];
-   for(const item of spans){
-     const p=item.p;
-     // The protected tier gets a lexicographic advantage over all secondary
-     // entries together: it cannot be sacrificed to fit a lesser profile.
-     const reward=item.major?1000000+Math.round(importance(p)*50):1000+Math.round(importance(p)*10);
-     chosenEdges.push([item,edge(at.get(item.l),at.get(item.c),1,-reward)]);
-   }
-   const sink=coords.length-1;
-   for(let flow=0;flow<maxLanes;flow++){
-     const dist=Array(coords.length).fill(Infinity),back=Array(coords.length).fill(null),inq=Array(coords.length).fill(false);
-     const q=[0];let head=0;dist[0]=0;inq[0]=true;
-     // Small residual network (~500 nodes, ~750 forward edges).
-     while(head<q.length){
-       let u=q[head++];inq[u]=false;
-       for(let k=0;k<graph[u].length;k++){
-         let e=graph[u][k];if(e.cap<=0)continue;
-         if(dist[e.to]>dist[u]+e.cost){
-           dist[e.to]=dist[u]+e.cost;back[e.to]=[u,k];
-           if(!inq[e.to]){q.push(e.to);inq[e.to]=true}
-         }
-       }
-     }
-     if(!back[sink])break;
-     let aug=Infinity;
-     for(let v=sink;v!==0;){const [u,k]=back[v];aug=Math.min(aug,graph[u][k].cap);v=u}
-     if(!Number.isFinite(aug)||aug<=0)break;
-     for(let v=sink;v!==0;){const [u,k]=back[v],e=graph[u][k];e.cap-=aug;graph[v][e.rev].cap+=aug;v=u}
-   }
-   return chosenEdges.filter(([_,e])=>e.cap===0).map(([item])=>item);
+ surface.replaceChildren();tops=new Map();
+ const W=Math.ceil(x(NOW)+RIGHT);surface.style.width=W+'px';
+ /* bays: the twelve eras */
+ const head=h('div','tl-head');
+ eras.forEach((era,i)=>{const l=x(Math.max(BASE,era.start)),r=x(Math.min(NOW,era.end));
+  const band=h('div','tl-band',surface);band.style.cssText=`left:${l}px;width:${r-l}px`;band.dataset.no=ROMAN[i];
+  const hb=h('div','tl-hband',head);hb.style.cssText=`left:${l}px;width:${r-l}px`;
+  const bt=h('button','',hb);bt.type='button';bt.title=era.title+' · '+fmt(era.start)+' – '+fmt(era.end);
+  h('span','no',bt,ROMAN[i]);const tt=h('span','tt',bt,era.title);if(r-l<170)tt.style.display='none';bt.onclick=()=>scroller.scrollTo({left:Math.max(0,l-LEFT-8),behavior:'smooth'})});
+ /* years */
+ const step=scale>=5?25:scale>=2.2?50:100;
+ for(let y=Math.ceil(BASE/step)*step;y<=NOW;y+=step){const line=h('div','tl-grid'+(y%500===0?' major':''),surface);line.style.left=x(y)+'px';
+  if(y%100===0||scale>=3.5){const t=h('span','tl-tick',head,y<0?abs(y)+bce:String(y));t.style.left=x(y)+'px';if(y%100!==0)t.style.opacity='.75'}}
+ const now=h('div','tl-now',surface);now.style.left=x(NOW)+'px';h('span','',now,tr('Aujourd’hui','Today'));
+ surface.appendChild(head);
+ /* pack: first row whose last life ends before this one begins */
+ const rows=[];
+ for(const p of byYear){
+  const left=x(p.year)-PIC/2,barW=Math.max(10,x(endOf(p))-x(p.year)),nameW=textW(p.name,`italic 500 15px ${fam}`),dateW=textW(short(p),'500 12px sans-serif');
+  const w=Math.ceil(Math.max(PIC/2+barW+4,PIC+10+Math.max(nameW,dateW))),row=rows.findIndex(r=>r+GAP<=left),lane=row<0?rows.length:row;rows[lane]=left+w;
+  const top=HEAD+PADV+lane*LANE;tops.set(p.id,top);
+  const b=h('button','tl-life'+(p.weight==='landmark'?' landmark':p.weight==='notable'?' notable':''),surface);b.type='button';b.dataset.id=p.id;
+  b.style.cssText=`left:${left}px;top:${top}px;width:${w}px;height:${PIC}px;--pic:${PIC}px`;
+  b.setAttribute('aria-label',p.name+', '+short(p));
+  b.appendChild(frame(p,'hl-frame tl-pic'));
+  const rule=h('span','tl-rule'+(p.lifespanApproximate?' approx':'')+(p.death===null?' living':''),b);rule.style.cssText=`left:${PIC/2}px;width:${barW}px;top:${PIC/2-1}px`;
+  const nm=h('span','tl-name',b,p.name);nm.style.cssText=`left:${PIC+10}px;top:${PIC/2-22}px`;
+  const dt=h('span','tl-dates',b,short(p));dt.style.cssText=`left:${PIC+10}px;top:${PIC/2+9}px`;
  }
- const selected=selectBest();
- const notShown=people.filter(p=>!selected.some(a=>a.p.id===p.id));
- displayed=new Set(selected.map(a=>a.p.id));allVisible=selected.length;
- const full=new Set();
- // Expand all entries that can be full-length without displacing another
- // portrait. Give protected figures first choice; younger cohorts next, so
- // recent figures can use the otherwise empty space to their right.
- function canExpand(candidate){
-   let events=[];
-   for(const a of selected){
-     const e=(full.has(a.p.id)||a===candidate)?a.r+gap:a.c;
-     events.push([a.l,1],[e,-1]);
-   }
-   events.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-   let current=0;
-   for(const [,d] of events){current+=d;if(current>maxLanes)return false}
-   return true;
- }
- const upgrade=[...selected].sort((a,b)=>
-   Number(b.major)-Number(a.major)||
-   b.p.year-a.p.year||
-   importance(b.p)-importance(a.p));
- for(const entry of upgrade)if(canExpand(entry))full.add(entry.p.id);
- // Color all (now fixed-size) intervals optimally into the available rows.
- // For interval graphs, start-time greedy coloring always succeeds whenever
- // the maximum number of overlapping intervals does not exceed the row count.
- const tracks=Array(maxLanes).fill(-Infinity),loads=Array(maxLanes).fill(0);
- const laneById=new Map();
- for(const a of [...selected].sort((a,b)=>a.l-b.l||a.c-b.c)){
-   const r=full.has(a.p.id)?a.r+gap:a.c;
-   let best=-1,score=Infinity;
-   for(let i=0;i<maxLanes;i++){
-     if(tracks[i]>a.l+.01)continue;
-     const metric=loads[i]+i*.04;
-     if(metric<score){best=i;score=metric}
-   }
-   if(best===-1){ // Defensive fallback; should never occur after sweep test.
-     best=tracks.indexOf(Math.min(...tracks));
-   }
-   tracks[best]=r;loads[best]+=r-a.l;laneById.set(a.p.id,best);
- }
- function makeMarker(p,lane,mode='compact',forced=false){
-   const span=Math.max(markerW,Math.round(x(p.endYear)-x(p.year)));
-   let b=node('button','life '+mode+' '+(p.weight==='landmark'?'feature ':'')+(p.lifespanApproximate?'approx ':'')+(forced?'selected':''),surface);
-   b.type='button';b.dataset.id=p.id;b.dataset.mode=mode;
-   b.style.left=x(p.year)+'px';b.style.top=(top+lane*laneH)+'px';
-   b.style.setProperty('--portrait-size',portrait+'px');
-   b.style.setProperty('--life-height',laneH-2+'px');
-   b.style.setProperty('--span-w',span+'px');
-   b.style.setProperty('--base-w',(mode==='full'?span:markerW)+'px');
-   if(span<92)b.classList.add('short-span');
-   b.setAttribute('aria-label',p.name+', '+dates(p));b.title=p.name+' · '+dates(p);
-   node('span','lifeline',b);b.appendChild(makeImg(p));
-   node('span','life-inline',b,p.name);node('span','life-name',b,p.name);
-   node('span','life-dates',b,p.death===null?fmt(p.year)+' – present':dates(p).replace(tr(' · dates approximatives',' · approximate dates'),''));
-   b.onclick=()=>openBio(p.id);
-   return b;
- }
- for(const a of [...selected].sort((a,b)=>a.p.year-b.p.year))
-   makeMarker(a.p,laneById.get(a.p.id),full.has(a.p.id)?'full':'compact');
- if(active!==null&&!displayed.has(active)){
-   const p=people.find(q=>q.id===active);if(p)makeMarker(p,0,'compact',true);
- }
- // Only genuinely missing entries appear in an accessible count/search;
- // never replace a whole crowded era with an opaque cluster.
- if(notShown.length){
-   $('total').textContent=selected.length+tr(' sur ',' of ')+people.length+tr(' visibles · rechercher',' visible · search all');
-   $('total').title=notShown.map(p=>p.name).join(', ');
- }else{$('total').textContent=people.length+tr(' mathématiciens',' mathematicians');$('total').title=tr('Tous les mathématiciens sont visibles','All mathematicians are visible')}
- const now=node('div','today',surface);now.style.left=x(NOW)+'px';const nl=node('div','today-label',surface,'2026 AD');nl.style.left=x(NOW)+'px';
- const axis=node('div','axis',surface);
- for(let year=-600;year<=NOW;year+=100){let tick=node('span','axis-label',axis,fmt(year));tick.style.left=x(year)+'px'}
- if(Number.isFinite(center))scroll.scrollLeft=Math.max(0,x(center)-scroll.clientWidth/2);
- $('zoom-label').textContent=scale.toFixed(1)+' px/yr';
+ lanesN=rows.length;surface.style.height=HEAD+PADV*2+lanesN*LANE+'px';
+ $('zoom-level').textContent=(scale).toFixed(1)+tr(' px/an',' px/yr');
+ $('zoom-out').disabled=scale<=MIN+.01;$('zoom-in').disabled=scale>=MAX-.01;
 }
-function appendRich(el,t){let parts=t.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);for(const part of parts){if(!part)continue;const strong=part.startsWith('**')&&part.endsWith('**');const italic=!strong&&part.startsWith('*')&&part.endsWith('*');if(strong||italic){node(strong?'strong':'em','',el,part.slice(strong?2:1,strong?-2:-1));}else{el.appendChild(document.createTextNode(part))}}}
-function showOverlay(){panel.classList.add('show')}
-function openBio(id){let p=people.find(p=>p.id===id);if(!p)return;active=p.id;showOverlay();$('kicker').textContent=tr('Mathématicien · ','Mathematician · ')+p.group;$('detail-name').textContent=p.name;$('dates').textContent=dates(p);let pic=$('portrait');pic.dataset.person=p.id;pic.src=imageFor(p);pic.onerror=()=>imageError(p);pic.style.visibility='visible';pic.alt=(pics.has(p.id)?tr('Portrait ou illustration de ','Portrait or illustration of '):tr('Illustration non vérifiée de ','Illustrative portrait, not a verified likeness of '))+p.name;$('content').replaceChildren();p.biography.split(/\n\s*\n/).forEach(t=>{let para=node('p','',$('content'));appendRich(para,t)});$('content').scrollTop=0;
-const link=$('site-bio-link');const available=new Set((new URLSearchParams(location.search).get('bios')||'').split(',').filter(Boolean));
-const slug=p.enName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-link.hidden=!available.has(slug);if(!link.hidden){link.href='../../index.html#biographies/'+slug;link.target='_parent';link.textContent=tr('Biographie complète','Full biography');}
-$('foot-text').textContent=p.words+tr(' mots · ',' words · ')+(p.death===null?tr('vie en cours','lifetime continues'):tr('durée de vie','lifespan'));$('source').style.visibility='visible';$('source').href='https://en.wikipedia.org/wiki/'+encodeURIComponent(p.wikiTitle.replaceAll(' ','_'));document.querySelectorAll('.life').forEach(b=>b.classList.toggle('selected',Number(b.dataset.id)===id));}
-function openCluster(group){active=null;showOverlay();$('kicker').textContent=tr('Vies regroupées','Clustered lifetimes');$('detail-name').textContent=group.items.length+tr(' mathématiciens',' mathematicians');$('dates').textContent=tr('Naissances : ','Born ')+fmt(group.start)+' - '+fmt(group.start+group.bin-1);$('portrait').style.visibility='hidden';$('content').replaceChildren();node('p','',$('content'),tr('D’autres mathématiciens occupent cette zone chargée. Choisissez un nom pour lire sa biographie.','Additional lives overlapping in this crowded part of the timeline. Choose anyone to read their biography.'));for(const p of group.items.sort((a,b)=>a.year-b.year)){let b=node('button','roster-btn',$('content'));node('span','',b,p.name);node('small','',b,fmt(p.year));b.onclick=()=>openBio(p.id)}$('foot-text').textContent=tr('Toutes les biographies sont accessibles','All biographies remain available');$('source').style.visibility='hidden'}
-function closeBio(){panel.classList.remove('show');active=null;document.querySelectorAll('.life.selected').forEach(b=>b.classList.remove('selected'))}
-$('close').onclick=closeBio;
-function showSearch(){let q=normalize($('search').value.trim());let res=$('results');res.replaceChildren();if(!q){res.hidden=true;return}matches=people.filter(p=>normalize(p.name+' '+p.enName+' '+p.biography+' '+p.group).includes(q)).sort((a,b)=>{let n=p=>normalize(p.name),score=p=>{let name=n(p);return name===q?0:name.split(/\s+/).some(w=>w.startsWith(q))?1:name.includes(q)?2:3};return score(a)-score(b)||n(a).localeCompare(n(b))}).slice(0,15);for(let p of matches){let b=node('button','result',res);b.type='button';node('span','',b,p.name);node('small','',b,fmt(p.year));b.onclick=()=>{res.hidden=true;$('search').value=p.name;gotoYear(p.year,false);openBio(p.id)}}if(!matches.length)node('div','result',res,tr('Aucun résultat','No matches'));res.hidden=false}
-$('search').addEventListener('input',showSearch);$('search').addEventListener('keydown',e=>{if(e.key==='Enter'&&matches.length){let p=matches[0];$('search').value=p.name;$('results').hidden=true;gotoYear(p.year,false);openBio(p.id)}});
-for(const [i,era] of eras.entries()){let b=node('button','nav-link',nav);node('span','',b,era.title);let n=people.filter(p=>p.year>=era.start&&p.year<era.end).length;node('small','',b,String(n));b.onclick=()=>{gotoYear(era.start);side.classList.remove('open');$('nav-tab').setAttribute('aria-expanded','false')}}
-$('nav-tab').onclick=()=>{let open=side.classList.toggle('open');$('nav-tab').setAttribute('aria-expanded',String(open));$('nav-tab').setAttribute('aria-label',open?'Close period menu':'Open period menu')};
+function setZoom(next){const mid=yrOf(scroller.scrollLeft+scroller.clientWidth/2);scale=Math.min(MAX,Math.max(MIN,next));layout();scroller.scrollLeft=Math.max(0,x(mid)-scroller.clientWidth/2)}
+$('zoom-in').onclick=()=>setZoom(scale*1.3);$('zoom-out').onclick=()=>setZoom(scale/1.3);
+scroller.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(scale*(e.deltaY<0?1.12:1/1.12))}},{passive:false});
+scroller.addEventListener('keydown',e=>{if(e.target!==scroller)return;const k=e.key;
+ if(k==='ArrowRight'){scroller.scrollLeft+=200;e.preventDefault()}else if(k==='ArrowLeft'){scroller.scrollLeft-=200;e.preventDefault()}
+ else if(k==='ArrowDown'){scroller.scrollTop+=120;e.preventDefault()}else if(k==='ArrowUp'){scroller.scrollTop-=120;e.preventDefault()}
+ else if(k==='+'||k==='='){setZoom(scale*1.3)}else if(k==='-'){setZoom(scale/1.3)}});
+/* drag to pan with a mouse (touch pans natively); a drag is not a click */
+{let down=false,moved=false,sx=0,sy=0,sl=0,st=0;
+ scroller.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;sx=e.clientX;sy=e.clientY;sl=scroller.scrollLeft;st=scroller.scrollTop});
+ addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&abs(dx)+abs(dy)<6)return;moved=true;scroller.classList.add('dragging');scroller.scrollLeft=sl-dx;scroller.scrollTop=st-dy});
+ addEventListener('pointerup',()=>{down=false;scroller.classList.remove('dragging')});
+ scroller.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true)}
+surface.addEventListener('click',e=>{const b=e.target.closest('.tl-life');if(b)openBio(Number(b.dataset.id))});
 
-function setZoom(next){let centerYear=yr(scroll.scrollLeft+scroll.clientWidth/2);scale=Math.min(6,Math.max(1.7,next));layout();scroll.scrollLeft=Math.max(0,x(centerYear)-scroll.clientWidth/2)}
-$('zoom-in').onclick=()=>setZoom(scale+.6);$('zoom-out').onclick=()=>setZoom(scale-.6);
-let dragging=false, startX=0, startScroll=0;scroll.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.target.closest('button,a'))return;dragging=true;startX=e.clientX;startScroll=scroll.scrollLeft});window.addEventListener('pointermove',e=>{if(dragging)scroll.scrollLeft=startScroll-(e.clientX-startX)});window.addEventListener('pointerup',()=>dragging=false);
-scroll.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){scroll.scrollLeft+=180;e.preventDefault()}else if(e.key==='ArrowLeft'){scroll.scrollLeft-=180;e.preventDefault()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeBio();$('results').hidden=true;side.classList.remove('open')}if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('search').focus()}});
-document.addEventListener('pointerdown',e=>{
- if(!e.target.closest('.overlay') && panel.classList.contains('show'))closeBio();
- if(!e.target.closest('.searchwrap'))$('results').hidden=true;
- if(!e.target.closest('.sidebar')){side.classList.remove('open');$('nav-tab').setAttribute('aria-expanded','false')}
-});
-let resizeTimer;new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(layout,55)}).observe(stage);
+/* the cartel */
+const dlg=$('cartel');let current=null;
+dlg.setAttribute('aria-label',tr('Notice du mathématicien','Mathematician label'));
+$('c-close').setAttribute('aria-label',tr('Fermer la notice','Close the label'));
+const available=new Set((new URLSearchParams(location.search).get('bios')||'').split(',').filter(Boolean));
+function openBio(id){
+ const p=people.find(x=>x.id===id);if(!p)return;current=id;const era={start:-700,end:NOW};
+ $('c-pic').replaceChildren(frame(p,'hl-frame'));
+ $('c-kicker').textContent=tr('Mathématicien · ','Mathematician · ')+p.group;
+ $('c-name').textContent=p.name;
+ $('c-dates').textContent=dateLine(p)+(p.lifespanApproximate?tr(' (dates approximatives)',' (approximate dates)'):'');
+ $('c-gauge').innerHTML='';h('i','',$('c-gauge')).style.cssText=gauge(p,era);
+ $('c-gauge-label').textContent=tr('Sa place dans l’histoire des mathématiques','Place in the history of mathematics');
+ const body=$('c-body');body.replaceChildren();p.biography.split(/\n\s*\n/).forEach(t=>appendRich(h('p','',body),t));body.scrollTop=0;
+ $('c-words').textContent=p.words+tr(' mots',' words');
+ const slug=p.enName.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),link=$('c-site');
+ link.hidden=!available.has(slug);if(!link.hidden){link.href='../../index.html#biographies/'+slug;link.target='_parent';link.textContent=tr('Biographie complète','Full biography')}
+ $('c-wiki').href='https://en.wikipedia.org/wiki/'+encodeURIComponent(p.wikiTitle.replaceAll(' ','_'));$('c-wiki').textContent=tr('Wikipédia (anglais)','Wikipedia');
+ const i=byYear.findIndex(x=>x.id===id),prev=byYear[i-1],next=byYear[i+1];
+ for(const [btn,q,sym,lab] of [[$('c-prev'),prev,'←',tr('Précédent','Previous')],[$('c-next'),next,'→',tr('Suivant','Next')]]){btn.disabled=!q;btn.textContent=sym;btn.setAttribute('aria-label',q?lab+' : '+q.name:lab);btn.title=q?q.name:lab;btn.onclick=()=>q&&openBio(q.id)}
+ if(!dlg.open)dlg.showModal();
+}
+$('c-close').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>{const b=document.querySelector(`.tl-life[data-id="${current}"]`);if(b)b.focus({preventScroll:true})});
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&!$('c-prev').disabled)$('c-prev').click();if(e.key==='ArrowRight'&&!$('c-next').disabled)$('c-next').click()});
 
-$('search').placeholder=tr('Rechercher un mathématicien…','Find a mathematician…');
-$('search').setAttribute('aria-label',tr('Rechercher un mathématicien','Search mathematicians'));
-$('zoom-in').title=tr('Agrandir la frise','Zoom in');
-$('zoom-out').title=tr('Réduire la frise','Zoom out');
-$('close').setAttribute('aria-label',tr('Fermer la biographie','Close biography'));
-$('stage').setAttribute('aria-label',tr('Frise chronologique interactive','Interactive lifespan timeline'));
-$('scroller').setAttribute('aria-label',tr('Parcourir la frise horizontalement','Scroll the timeline horizontally'));
-$('overlay').setAttribute('aria-label',tr('Biographie du mathématicien','Mathematician biography'));
-$('source').textContent=tr('Wikipédia (anglais)','Wikipedia');
-layout();gotoYear(-635,false);
-// Small free-license Wikipedia images load when available; locally defined illustrated portraits remain without network.
-(async()=>{for(let i=0;i<people.length;i+=36){try{let batch=people.slice(i,i+36);let titles=batch.map(p=>p.wikiTitle);let qs=new URLSearchParams({action:'query',format:'json',formatversion:'2',redirects:'1',prop:'pageimages',piprop:'thumbnail',pithumbsize:'250',pilicense:'free',titles:titles.join('|'),origin:'*'});let ctrl=new AbortController();let abort=setTimeout(()=>ctrl.abort(),9000);let res;try{res=await fetch('https://en.wikipedia.org/w/api.php?'+qs.toString(),{signal:ctrl.signal,credentials:'omit'})}finally{clearTimeout(abort)}if(!res.ok)continue;let json=await res.json();let aliases=new Map([...json.query?.normalized||[],...json.query?.redirects||[]].map(z=>[z.from,z.to]));let resolve=t=>{for(let j=0;j<4&&aliases.has(t);j++)t=aliases.get(t);return t};let found=new Map((json.query?.pages||[]).filter(t=>t.thumbnail?.source).map(t=>[t.title,t.thumbnail.source]));for(let p of batch){let t=resolve(p.wikiTitle.replaceAll('_',' ')),im=found.get(t);if(im)imgUpdate(p,im,'wiki')}}catch(e){/* Offline or throttled: display supplied images or clearly illustrated silhouettes. */}}})();
-})();</script></body></html>
+/* search */
+let matches=[];
+function goTo(p){const t=tops.get(p.id)||0;scroller.scrollTo({left:Math.max(0,x(p.year)-scroller.clientWidth/3),top:Math.max(0,t-HEAD-80),behavior:'smooth'})}
+function pick(p){$('hl-results').hidden=true;$('search').value='';goTo(p);const b=document.querySelector(`.tl-life[data-id="${p.id}"]`);if(b){b.classList.add('found');setTimeout(()=>b.classList.remove('found'),3500)}openBio(p.id)}
+function showSearch(){const q=normalize($('search').value.trim()),res=$('hl-results');res.replaceChildren();if(!q){res.hidden=true;matches=[];return}
+ const score=p=>{const n=normalize(p.name);return n===q?0:n.split(/\s+/).some(w=>w.startsWith(q))?1:n.includes(q)?2:3};
+ matches=people.filter(p=>normalize(p.name+' '+p.enName+' '+p.biography+' '+p.group).includes(q)).sort((a,b)=>score(a)-score(b)||normalize(a.name).localeCompare(normalize(b.name))).slice(0,12);
+ for(const p of matches){const b=h('button','hl-result',res);b.type='button';h('span','',b,p.name);h('small','',b,fmt(p.year));b.onclick=()=>pick(p)}
+ if(!matches.length)h('div','hl-result',res,tr('Aucun résultat','No matches'));res.hidden=false}
+$('search').addEventListener('input',showSearch);
+$('search').addEventListener('keydown',e=>{if(e.key==='Enter'&&matches.length)pick(matches[0]);if(e.key==='Escape'){$('hl-results').hidden=true}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.hl-search'))$('hl-results').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!dlg.open&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('search').focus()}});
+layout();document.fonts?.ready.then(layout);
+
+(async()=>{for(let i=0;i<people.length;i+=36){try{let batch=people.slice(i,i+36);let titles=batch.map(p=>p.wikiTitle);let qs=new URLSearchParams({action:'query',format:'json',formatversion:'2',redirects:'1',prop:'pageimages',piprop:'thumbnail',pithumbsize:'250',pilicense:'free',titles:titles.join('|'),origin:'*'});let ctrl=new AbortController();let abort=setTimeout(()=>ctrl.abort(),9000);let res;try{res=await fetch('https://en.wikipedia.org/w/api.php?'+qs.toString(),{signal:ctrl.signal,credentials:'omit'})}finally{clearTimeout(abort)}if(!res.ok)continue;let json=await res.json();let aliases=new Map([...json.query?.normalized||[],...json.query?.redirects||[]].map(z=>[z.from,z.to]));let resolve=t=>{for(let j=0;j<4&&aliases.has(t);j++)t=aliases.get(t);return t};let found=new Map((json.query?.pages||[]).filter(t=>t.thumbnail?.source).map(t=>[t.title,t.thumbnail.source]));for(let p of batch){let t=resolve(p.wikiTitle.replaceAll('_',' ')),im=found.get(t);if(im)imgUpdate(p,im)}}catch(e){/* Offline or throttled: display supplied images or clearly illustrated silhouettes. */}}})();
+})();
+</script></body></html>

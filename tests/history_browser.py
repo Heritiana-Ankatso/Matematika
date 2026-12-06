@@ -45,31 +45,40 @@ with sync_playwright() as p:
  assert page.locator('.subnav a[href="../../index.html#home"]').count()==0
  assert page.locator('.topbar .brand').get_attribute('href')=='../../index.html#home'
  assert page.locator('.topbar .mainnav a').count()==4
- # The whole chronology fits the stage height (no vertical scroll): rows shrink to fit, labelled rows stay legible.
- for vw,vh in [(1366,768),(1920,1080),(1440,1000)]:
-  page.set_viewport_size({'width':vw,'height':vh});page.wait_for_timeout(250)
-  fit=page.evaluate('''()=>{const s=document.getElementById('scroller'),r=s.getBoundingClientRect(),lives=[...document.querySelectorAll('.life')].map(e=>e.getBoundingClientRect());return {sh:s.scrollHeight,ch:s.clientHeight,vh:innerHeight,bottom:Math.max(...lives.map(l=>l.bottom)),axis:document.querySelector('.axis').getBoundingClientRect().bottom,rowH:Math.min(...lives.map(l=>l.height))}}''')
-  assert fit['sh']<=fit['ch']+1,(vw,vh,'timeline scrolls vertically',fit)
-  assert fit['bottom']<=fit['vh'] and fit['axis']<=fit['vh']+1,(vw,vh,'timeline bottom outside viewport',fit)
-  assert fit['rowH']>=22,(vw,vh,'rows too small',fit)
- page.set_viewport_size({'width':1440,'height':1000});page.wait_for_timeout(250)
+ # A true timeline: 236 lives drawn at their real length, none omitted, none overlapping, at several zooms.
+ assert page.locator('.tl-life').count()==236
+ assert page.locator('.tl-hband').count()==12
  page.locator('[data-theme-toggle]').click()
  assert page.evaluate("localStorage.getItem('maths-explorer-theme')")==page.evaluate('document.documentElement.dataset.theme')
  page.locator('[data-theme-toggle]').click()
  page.set_viewport_size({'width':390,'height':844})
  page.wait_for_timeout(100)
- assert page.locator('.life').first.evaluate('e=>e.getBoundingClientRect().height')>=44
+ assert page.locator('.tl-life').first.evaluate('e=>e.getBoundingClientRect().height')>=40
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
  assert page.locator('.mainnav').is_visible()
  page.set_viewport_size({'width':1440,'height':1000})
- page.locator('#scroller').focus()
- page.keyboard.press('ArrowRight')
- assert page.locator('#scroller').evaluate('e=>e.scrollLeft')>0
+ for step in range(3):
+  overlaps=page.evaluate("""()=>{const L=[...document.querySelectorAll('.tl-life')].map(e=>[parseFloat(e.style.left),parseFloat(e.style.top),parseFloat(e.style.left)+parseFloat(e.style.width),parseFloat(e.style.top)+42]);let n=0;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],c=L[j];if(a[0]<c[2]&&c[0]<a[2]&&a[1]<c[3]&&c[1]<a[3])n++}return n}""")
+  assert overlaps==0,('lives overlap',step,overlaps)
+  if step<2: page.locator('#zoom-in').click()
+ # a life is as long as it was: Newton (1643-1727, 84 years) at the current scale
+ scale=float(page.locator('#zoom-level').inner_text().split()[0])
+ newton=page.locator('.tl-life[aria-label^="Isaac Newton"] .tl-rule').first.evaluate('e=>parseFloat(e.style.width)')
+ assert abs(newton-84*scale)<2,(newton,84*scale)
+ # the era bays jump along the axis; search opens the cartel; Escape closes it
+ before=page.evaluate('document.getElementById("scroller").scrollLeft')
+ page.locator('.tl-hband button').nth(8).click();page.wait_for_timeout(1200)
+ assert page.evaluate('document.getElementById("scroller").scrollLeft')!=before
  page.locator('#search').fill('Noether')
- page.locator('.result').first.click()
- assert 'Noether' in page.locator('#detail-name').inner_text()
- page.locator('#total').click()
- assert page.locator('.overlay.show').count()==0
+ page.locator('.hl-result').first.click()
+ assert 'Noether' in page.locator('#c-name').inner_text()
+ page.keyboard.press('Escape')
+ assert page.locator('#cartel[open]').count()==0
+ page.locator('.tl-life').nth(5).click()
+ assert page.locator('#cartel[open]').count()==1
+ page.locator('#c-next').click()
+ page.locator('#c-close').click()
+ assert page.locator('#cartel[open]').count()==0
  # Filtering in Reading and loading on a phone must both remeasure translated card heights when the atlas returns.
  page.goto(BASE+'/#history/advances',wait_until='networkidle')
  page.locator('button[data-history-view="list"]').click();page.locator('input[name=query]').fill('animateur')
