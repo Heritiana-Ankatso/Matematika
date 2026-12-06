@@ -14,7 +14,6 @@ import { discoveryChapters, companionChapters } from "./catalogue-data.js";
 import { needsOf, v8RouteOf, worldOf } from "./routes.js";
 import { V8_ACTIVE, WORLDS, enterWorld, leaveWorld } from "./v8.js";
 import { topBar as v8TopBar, bindMenu as v8BindMenu } from "./v8/kit.js";
-import { museumNav, museumFoot, bindMuseumNav, roomOfRoute, isRoomPage } from "./v8/museum-nav.js";
 // The name of this edition (Maths Explorer or Matematika), written into index.html by the build (build/mxbuild/site.py).
 const SITE_NAME = document.querySelector('meta[name="application-name"]')?.content || "Maths Explorer";
 import { icon } from "./icons.js";
@@ -39,6 +38,7 @@ let VARIANTS, hasVariants, variantDefaults, randomParams, normaliseVariant, moun
 let basicsPage, bindBasics, isBasicsRoute, assetHref, mountExperiment, resolveRef, labRef, labIndexPage, experimentPage, bindLabIndex;
 let discoveryIndex, discoveryPage, bindDiscovery, isTopicRoute, historyPage, bindHistory, isHistoryRoute, mathematiciansTimelineUrl;
 let companionCatalog = { chapters: [] };
+let museumNav, museumFoot, bindMuseumNav, roomOfRoute, isRoomPage;   // the Musée strip, loaded with the group museumnav
 let lyceePage, bindLycee, copybookPage, bindCopybook, olympPage, bindOlymp, univPage, bindUniv, samplerPage, bindSampler, thresholdPage, bindThreshold, museePage, bindMusee, exhibitPage, bindExhibit;
 const LOADERS = {
   content: async () => { ({ labs, challenges } = await import("./content.js")); pruneSaved(); },
@@ -79,6 +79,7 @@ const LOADERS = {
   v8univ: async () => { ({ univPage, bindUniv } = await import("./v8/univ.js")); },
   v8lycee: async () => { ({ lyceePage, bindLycee } = await import("./v8/lycee.js")); },
   v8chapter: async () => { ({ copybookPage, bindCopybook } = await import("./v8/copybook.js")); },
+  museumnav: async () => { ({ museumNav, museumFoot, bindMuseumNav, roomOfRoute, isRoomPage } = await import("./v8/museum-nav.js")); },
   v8exhibit: async () => { ({ exhibitPage, bindExhibit } = await import("./v8/exhibit.js")); },
   history: async () => { ({ historyPage, bindHistory, isHistoryRoute, mathematiciansTimelineUrl } = await import("./history.js")); },
 };
@@ -304,8 +305,8 @@ function drawV8() {
 // Every page of the Musée also wears the museum strip (Retour, Grand hall, the room, all rooms) and ends with the walk to
 // the neighbouring rooms (js/v8/museum-nav.js); `r` is the route.
 const museumSay = (p) => esc(t(p));
-const v8Frame = (world, r) => inChosenLanguage(() => `<div class="v8 v8-frame">${v8TopBar({ t, world: world === "home" ? "" : world, siteName: SITE_NAME, lang })}${world === "musee" ? museumNav({ say: museumSay, room: roomOfRoute(r), here: roomOfRoute(r) && !isRoomPage(r) ? true : null }) : ""}</div>`);
-const v8Foot = (world, r) => world === "musee" ? inChosenLanguage(() => `<div class="v8">${museumFoot({ say: museumSay, room: roomOfRoute(r) })}</div>`) : "";
+const v8Frame = (world, r) => inChosenLanguage(() => `<div class="v8 v8-frame">${v8TopBar({ t, world: world === "home" ? "" : world, siteName: SITE_NAME, lang })}${world === "musee" && museumNav ? museumNav({ say: museumSay, room: roomOfRoute(r), here: roomOfRoute(r) && !isRoomPage(r) ? true : null }) : ""}</div>`);
+const v8Foot = (world, r) => world === "musee" && museumFoot ? inChosenLanguage(() => `<div class="v8">${museumFoot({ say: museumSay, room: roomOfRoute(r) })}</div>`) : "";
 // Stops everything the page on screen runs (figures, observers, experiments).
 function teardown() {
   stopViews.forEach(stop=>stop()); stopViews=[];
@@ -593,7 +594,7 @@ function bindCommon() {
  const navButton=$(".nav-toggle"), nav=$("#primary-nav");
  stopViews.push(installNavFlyout(), installHoverDetails());
  const closeMenu=()=>{navButton.setAttribute("aria-expanded","false");nav.classList.remove("is-open");};
- if(V8_ACTIVE)stopViews.push(v8BindMenu($("#app")), bindMuseumNav($("#app")));
+ if(V8_ACTIVE)stopViews.push(v8BindMenu($("#app")), (bindMuseumNav || (() => () => {}))($("#app")));
  if(navButton&&nav){navButton.addEventListener("click",()=>{const open=navButton.getAttribute("aria-expanded")!=="true";navButton.setAttribute("aria-expanded",String(open));nav.classList.toggle("is-open",open);});
  $(".topbar").addEventListener("keydown",e=>{if(e.key==="Escape"&&navButton.getAttribute("aria-expanded")==="true"){closeMenu();navButton.focus();}});}
 
