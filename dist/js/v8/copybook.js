@@ -151,7 +151,8 @@ export function exercisesText(model, c, L, s) {
     + `</ol>` + bank;
 }
 
-// The self-check series or the book's exercises, in the Exercices sheet; loaded on demand. Returns what destroys it.
+// The self-check series, or the book's exercises with their written questions (practice/item-check.js), in the
+// Exercices sheet; loaded on demand. Returns what destroys it.
 async function fillPractice(slot, c, lang, gone) {
   if (!slot) return null;
   const set = (el) => typeset(el).catch(() => {});
@@ -163,9 +164,16 @@ async function fillPractice(slot, c, lang, gone) {
       if (!api.count) { slot.remove(); return null; }
       return () => api.destroy();
     }
-    const m = await import('../practice/chapter-book.js');
+    // the book's exercises, with written questions above them where the chapter has some (exercises/mada-qcm.js)
+    const [m, q, ic] = await Promise.all([import('../practice/chapter-book.js'), import('../exercises/mada-qcm.js'), import('../practice/item-check.js')]);
     if (gone() || !slot.isConnected) return null;
-    if (!m.mountChapterBook(slot, c.id, { lang: lang === 'fr' ? 'fr' : 'en', typeset: set })) slot.remove();
+    const lg = lang === 'fr' ? 'fr' : 'en', quiz = slot.ownerDocument.createElement('div'), book = slot.ownerDocument.createElement('div');
+    slot.replaceChildren(quiz, book);
+    const api = ic.mountItemCheck(quiz, q.qcmOf(c.id), { lang: lg, typeset: set, seed: `${c.id}|${Date.now()}`, id: c.id });
+    if (!api.count) quiz.remove();
+    if (!m.mountChapterBook(book, c.id, { lang: lg, typeset: set })) book.remove();
+    if (!slot.childElementCount) { slot.remove(); return null; }
+    return api.count ? () => api.destroy() : null;
   } catch { slot.remove(); }
   return null;
 }
