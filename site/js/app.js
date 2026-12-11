@@ -13,8 +13,7 @@ import { observeSvgNavigation } from "./canvas-navigation.js";
 import { discoveryChapters, companionChapters } from "./catalogue-data.js";
 import { needsOf, v8RouteOf, worldOf } from "./routes.js";
 import { V8_ACTIVE, WORLDS, enterWorld, leaveWorld } from "./v8.js";
-import { topBar as v8TopBar, bindMenu as v8BindMenu } from "./v8/kit.js";
-import { lyceeTabs } from "./v8/lycee-frame.js";
+import { topBar as v8TopBar, bindMenu as v8BindMenu, lyceeTabs } from "./v8/kit.js";
 // The name of this edition (Matematika; Maths Explorer in the limited edition), written into index.html by the build (build/mxbuild/site.py).
 // Last class and chapter chosen in En classe, as a short label for the home page door (null when none).
 function homeClassroom(t) {

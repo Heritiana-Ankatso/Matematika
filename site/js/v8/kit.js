@@ -113,3 +113,26 @@ export function deckBar({ t, step, steps }) {
   const ground = projectionGround();
   return `<div class="v8-deck-bar" role="group" aria-label="${E(t(['Commandes du diaporama', 'Slide controls']))}"><button class="v8-btn" type="button" data-deck="prev"${step <= 1 ? ' disabled' : ''}>${E(t(['Précédent', 'Previous']))}</button><output data-deck-count aria-live="polite">${step} / ${steps}</output><button class="v8-btn is-accent" type="button" data-deck="next"${step >= steps ? ' disabled' : ''}>${E(t(['Suivant', 'Next']))}</button><button class="v8-btn" type="button" data-deck="all">${E(t(['Tout', 'All']))}</button><span class="v8-spacer"></span><div role="group" aria-label="${E(t(['Fond de projection', 'Projection ground']))}"><button class="v8-btn" type="button" data-ground="clair" aria-pressed="${ground === 'clair'}">${E(t(['Fond clair', 'Light ground']))}</button> <button class="v8-btn" type="button" data-ground="sombre" aria-pressed="${ground === 'sombre'}">${E(t(['Fond sombre', 'Dark ground']))}</button></div></div>`;
 }
+
+// The tab row of the Lycée world (see js/v8/lycee-frame.js): kept here so that the shell loads one module for every frame.
+const P = (fr, en) => [fr, en];
+// pages: the route names (app.js `route().page`) that light the tab; byClass: the remembered class is appended
+export const LYCEE_TABS = [
+  { id: 'teacher', label: P('En classe', 'In class'), href: '#teacher', pages: ['teacher'] },
+  { id: 'resources', label: P('Chapitres', 'Chapters'), href: '#resources', pages: ['resources', 'chapter'], byClass: true },
+  { id: 'bank', label: P('Exercices', 'Exercises'), href: '#bank', pages: ['bank'], byClass: true },
+  { id: 'slides', label: P('Diaporamas', 'Slides'), href: '#slides', pages: ['slides'], byClass: true },
+  { id: 'prepare', label: P('Préparer', 'Prepare'), href: '#prepare', pages: ['prepare', 'quick'] },
+  { id: 'review', label: P('Réviser', 'Review'), href: '#review', pages: ['review'] },
+];
+
+export const tabOfPage = (page) => LYCEE_TABS.find((x) => x.pages.includes(page))?.id || '';
+
+// `page`: the route's page; `course`: the remembered class ('' when none)
+export function lyceeTabs({ t, page, course = '' }) {
+  const here = tabOfPage(page);
+  return `<nav class="v8-tabs" aria-label="${E(t(['Le lycée', 'The lycée']))}"><div class="v8-wrap">`
+    + LYCEE_TABS.map((x) => `<a href="${E(x.byClass && course ? `${x.href}/${course}` : x.href)}"${x.id === here ? ' aria-current="page"' : ''}>${E(t(x.label))}</a>`).join('')
+    + '</div></nav>';
+}
+

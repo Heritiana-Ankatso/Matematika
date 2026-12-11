@@ -51,3 +51,11 @@ test('chapter bar: back to En classe and the launch pad addresses', () => {
     if (href) assert.ok(html.includes(`href="${href}"`), id);
   }
 });
+
+test('bank-index.js (generated, small) equals the bank it summarises', async () => {
+  const { CLASSES, chaptersOf } = await import('../dist/js/exercises/bank.js');
+  const { BANK_CLASSES, BANK_CHAPTERS } = await import('../dist/js/exercises/bank-index.js');
+  assert.deepEqual(BANK_CLASSES, CLASSES);
+  const { MADA_CHAPTERS } = await import('../dist/js/exercises/bank-mada-index.js');
+  for (const id of new Set([...CLASSES.map((c) => c.id), ...Object.keys(MADA_CHAPTERS)])) assert.deepEqual(BANK_CHAPTERS[id], chaptersOf(id), id);
+});

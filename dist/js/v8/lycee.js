@@ -6,8 +6,8 @@
 import { liveCourses, livePathways } from '../live-curriculum.js';
 import { LYCEE_CHAPTERS } from '../world-lines.js';
 import { keepOnRuling } from '../seyes-rhythm.js';
-import { topBar, bindMenu, foldGroup, sayer, E } from './kit.js';
-import { lyceeTabs, resumeOf } from './lycee-frame.js';
+import { topBar, bindMenu, foldGroup, sayer, E, lyceeTabs } from './kit.js';
+import { resumeOf } from './lycee-frame.js';
 import { getClassroom } from '../teacher-state.js';
 
 const P = (fr, en) => [fr, en];
