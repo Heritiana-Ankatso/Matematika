@@ -26,7 +26,7 @@ const chaptersOf = (course) => resourceCatalog.chapters.filter((c) => c.course =
 const generatorsOf = (chapter) => TEMPLATES.filter((t) => t.chapter === chapter);
 export const bankCount = (chapter) => exercisesOf(chapter).length;
 // #bank[/<course>[/<chapter>[/<exercise id>]]]; #bank/annales[/<paper id>]. An exercise id must be one the chapter page shows.
-export const isBankRoute = (course, chapter, exercise) => course==='annales'?(!chapter||ANNALS.some(r=>r.id===chapter)): (!course || courses.some((c) => c.id === course)) && (!chapter || chaptersOf(course).some((c) => c.id === chapter)) && (!exercise || (!!chapter && exercisesOf(chapter).some((e) => e.id === exercise)));
+export const isBankRoute = (course, chapter, exercise) => course==='annales'?(!chapter||ANNALS.some(r=>r.id===chapter)): (!course || courses.some((c) => c.id === course)) && (!chapter || chaptersOf(course).some((c) => c.id === chapter)) && (!exercise || exercise === 'solutions' || (!!chapter && exercisesOf(chapter).some((e) => e.id === exercise)));
 
 const stars = (n) => `<span class="bank-level" data-level="${n}">${'●'.repeat(n)}${'○'.repeat(3 - n)}</span>`;
 // One exercise: statement, then each part with its hint and its correction folded.
@@ -99,7 +99,8 @@ export function bindBank(root, t, course, chapter, exercise) {
   // A direct link to one exercise (#bank/<course>/<chapter>/<id>): bring it into view and focus its heading once the page has
   // settled (app.js resets the scroll and focus after rendering; MathJax changes the heights). No level filter hides it on arrival.
   let stopJump = () => {};
-  if (exercise) {
+  if (exercise === 'solutions') panel.querySelectorAll('.bank-list details').forEach((d) => { d.open = true; });
+  else if (exercise) {
     let gone = false, timer = 0;
     const jump = () => {
       if (gone) return;

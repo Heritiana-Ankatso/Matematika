@@ -58,16 +58,16 @@ export function launchpad({course='',chapter='',decks=null,view='projecteur'}={}
   ?{href:known?'#automatismes/list':'',detail:course?[`Liste des questions, réglée pour ${T.name}`,`List of questions, set for ${T.name}`]:['Liste des questions de la série','List of the series questions'],why:known?null:noClass}
   :{href:known?'#automatismes/go':'',
   detail:course?[`Série chronométrée, réglée pour ${T.name}`,`Timed series for ${T.name}`]:['Série chronométrée à projeter','Timed series to project'],why:known?null:noClass};
- const bank=T.bank,generic=(fr,en)=>[fr,en];
+ const bank=T.bank,solutions=T.here&&bank.href?bank.href+'/solutions':bank.href,sheet=T.here&&bank.href?'#sheets':bank.href,generic=(fr,en)=>[fr,en];
  const cours=T.hasDeck&&!board?{href:T.slides.href,detail:pre(['Diaporama','Slides'],T.slides.detail)}:{href:T.lesson.href,detail:T.lesson.detail};
  const by={
   automatismes:auto,
-  correction:{href:bank.href,detail:pre(['Corrigés','Answer keys'],bank.detail)||generic('Exercices donnés, avec corrigés','Set exercises, with answer keys'),why:bank.why},
+  correction:{href:solutions,detail:pre(['Corrigés','Answer keys'],bank.detail)||generic('Exercices donnés, avec corrigés','Set exercises, with answer keys'),why:bank.why},
   activite:{href:T.lab.href,detail:T.lab.detail,why:null},
   cours:{...cours,why:null},
   exercices:{href:bank.href,detail:pre(['Par niveau','By level'],bank.detail)||generic('Exercices du chapitre, par niveau','Chapter exercises, by level'),why:bank.why},
   outils:{href:'#lab',detail:['Laboratoire, curiosités, erreurs à corriger','Laboratory, curiosities, errors to correct'],why:null},
-  bilan:{href:bank.href,detail:pre(['Travail à donner','Homework to pick'],bank.detail)||generic('Choisir le travail à donner','Pick the homework'),why:bank.why},
+  bilan:{href:sheet,detail:pre(['Fiche ou devoir à imprimer','Worksheet or test to print'],bank.detail)||generic('Choisir le travail à donner','Pick the homework'),why:bank.why},
  };
  return PHASES.map(p=>{
   const x=by[p.id];
