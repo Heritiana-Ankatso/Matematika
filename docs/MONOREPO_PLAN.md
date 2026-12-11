@@ -43,6 +43,12 @@ resource index and gallery/lab ids of both editions and fails if Matematika lack
    proved by a CI experiment before it merges: (a) CI builds the `site/` copies and the slide exports (no TeX needed:
    `scripts/export-slides.py`), so `dist/slides/export` leaves git; (b) TeX-bound products (annals, lectures) stay
    committed under `content/built/<edition>/` or move to Git LFS (owner choice if it comes to that).
+   **Status (11 December 2026, owner go-ahead the same day): (a) done for the slide exports.** `dist/slides/export/`
+   (108 decks, 95 MB) left git: `mxbuild.refresh` rebuilds any export the receipt lists and the disk lacks
+   (`restore_exports`, about a second, byte-equal to the committed decks and figures), `refresh --check` then compares
+   every hash with `content/data/build-state.json`; the Pages workflow runs that check before it publishes, the browser
+   job of `checks.yml` runs `scripts/export-slides.py`, and `tests/banned.py` also scans the exports. History keeps the
+   old copies; new rebuilds no longer add to it. Still to do in (a): the plain `site/` copies (12 MB).
 2. **Edition seam.** Introduce `editions/<name>/` and `scope.json`; replace `FULL_EDITION` and the Python edition
    reads with the scope file; both editions still build from their own repository, byte-equal to today.
 3. **Merge the explorer edition.** Port Maths-explorer's theme (v8 comic look, fonts, `mx-brand.sty`) and its newer
