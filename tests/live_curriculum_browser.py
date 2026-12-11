@@ -69,9 +69,9 @@ with sync_playwright() as p:
             page.locator('.curriculum-chooser').wait_for()
             assert page.locator('.chapter-tile, .bank-chapters, .deck-card').count() == 0, route
             levels = set(page.locator('.curriculum-chooser .pw-pick').evaluate_all('(nodes) => nodes.map(n => n.dataset.course || n.getAttribute("href").split("/")[1])'))
-            if route == '#bank':   # T11 S has its worked exercises (bank-mada.js); T10 has none yet: said on its card, not listed with 0
-                assert set(COURSES + ['t11s']) <= levels and 't10' not in levels, levels
-                assert page.locator('.curriculum-chooser a[href="#bank/t11s"]').count() == 1   # the Malagasy card lists T11 S; the note for a curriculum without exercises is gone
+            if route == '#bank':   # T10 and T11 S have their worked exercises (bank-mada.js)
+                assert set(COURSES + ['t10', 't11s']) <= levels, levels
+                assert page.locator('.curriculum-chooser a[href="#bank/t11s"]').count() == 1 and page.locator('.curriculum-chooser a[href="#bank/t10"]').count() == 1   # the Malagasy card lists T10 and T11 S
             else:
                 assert set(COURSES + ['t10', 't11s']) <= levels, (route, levels)
             assert page.locator('.curriculum-chooser a[href="#university"]').count() == 1, route
