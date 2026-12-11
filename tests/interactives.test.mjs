@@ -13,6 +13,8 @@ import * as A from '../dist/js/interactives/affine-model.js';
 import * as I from '../dist/js/interactives/isometries.js';
 import * as BM from '../dist/js/interactives/bary-model.js';
 import * as BW from '../dist/js/interactives/barycentres.js';
+import * as EM from '../dist/js/interactives/exp-model.js';
+import * as EW from '../dist/js/interactives/exp-log.js';
 import { WORKSHOPS, workshopHosts } from '../dist/js/interactives/registry.js';
 
 const close = (p, q, eps = 1e-9) => Math.hypot(p[0] - q[0], p[1] - q[1]) < eps;
@@ -249,7 +251,7 @@ test('registry: the chapters with a workshop exist and both chapter views mount 
   assert.match(copybook, /lazyWorkshop/); assert.match(sequence, /lazyWorkshop/);
   assert.match(a1, /interactives\/dihedral\.js/);
   // no dashes in the visible text of the workshops (house rule); the minus sign − is fine
-  for (const f of ['kit.js', 'similitudes.js', 'dihedral.js', 'registry.js', 'affine-model.js', 'isometries.js', 'bary-model.js', 'barycentres.js']) assert.doesNotMatch(readFileSync(new URL(`../dist/js/interactives/${f}`, import.meta.url), 'utf8'), /[—–]/, f);
+  for (const f of ['kit.js', 'similitudes.js', 'dihedral.js', 'registry.js', 'affine-model.js', 'isometries.js', 'bary-model.js', 'barycentres.js', 'exp-model.js', 'exp-log.js']) assert.doesNotMatch(readFileSync(new URL(`../dist/js/interactives/${f}`, import.meta.url), 'utf8'), /[—–]/, f);
 });
 
 test('affine maps: three points and their images, Δ, invariant points, the course\'s classification', () => {
@@ -398,4 +400,67 @@ test('barycentres: every self-check answer is right', () => {
   L = BM.levelLine([[0, 0], [4, 1]], [1, -1], 3); assert.equal(L.kind, 'line'); assert.ok(Math.abs(L.dir[0] * 4 + L.dir[1] * 1) < 1e-9); assert.equal(ans('difference'), 'une droite perpendiculaire à (AB)');
   let D = BM.dotLocus([0, 0], [4, 0], 0); assert.equal(D.kind, 'circle'); assert.ok(close(D.centre, [2, 0])); assert.equal(D.radius, 2); assert.equal(ans('right-angle'), 'le cercle de diamètre [AB]');
   D = BM.dotLocus([0, 0], [6, 0], -10); assert.equal(D.kind, 'empty'); assert.equal(BM.dotLocus([0, 0], [6, 0], -9).kind, 'point'); assert.equal(ans('dot-empty'), 'l’ensemble vide');
+});
+
+test('exp and ln: Euler, tangents, mirror, bases a^x and log_a', () => {
+  // Euler with h = 1/n reaches (1 + 1/n)^n at 1, and the points follow y(x + h) = (1 + h) y(x)
+  for (const h of [1, 0.5, 0.25, 0.1, 0.01]) {
+    const E = EM.euler(h, -2, 2), at1 = E.find((p) => Math.abs(p[0] - 1) < 1e-9);
+    assert.ok(at1, `point at 1 for h = ${h}`); assert.ok(Math.abs(at1[1] - (1 + h) ** Math.round(1 / h)) < 1e-9);
+    assert.ok(Math.abs(EM.eulerAtOne(h) - at1[1]) < 1e-9);
+    for (let i = 1; i < E.length; i++) assert.ok(E[i][0] > E[i - 1][0], 'increasing x');
+  }
+  assert.ok(Math.abs(EM.eulerAtOne(0.1) - 2.5937424601) < 1e-9); assert.ok(Math.abs(EM.eulerAtOne(0.01) - 2.704813829) < 1e-8);
+  assert.ok(EM.eulerAtOne(0.01) < Math.E && Math.E - EM.eulerAtOne(0.01) < 0.014);
+  // the tangent to exp at a goes through (a, e^a) with slope e^a and vanishes at a − 1
+  for (const a of [-2, -0.5, 0, 1, 1.7]) {
+    const t = EM.expTangent(a);
+    assert.ok(Math.abs(t.slope * a + t.intercept - Math.exp(a)) < 1e-12); assert.ok(Math.abs(t.slope - (Math.exp(a + 1e-6) - Math.exp(a - 1e-6)) / 2e-6) < 1e-5);
+    assert.ok(Math.abs(t.slope * t.root + t.intercept) < 1e-12); assert.ok(Math.abs(a - t.root - 1) < 1e-12);
+  }
+  // at 1 the tangent is y = ex, through O; at 0 it is y = x + 1
+  assert.ok(Math.abs(EM.expTangent(1).intercept) < 1e-12); assert.equal(EM.expTangent(0).slope, 1); assert.equal(EM.expTangent(0).intercept, 1);
+  // ln: the tangent at b has slope 1/b, the mirrored point is on exp with slope b
+  for (const b of [0.25, 1, 2, 4, 6.5]) {
+    const t = EM.lnTangent(b), A = EM.mirror([b, Math.log(b)]);
+    assert.ok(Math.abs(t.slope * b + t.intercept - Math.log(b)) < 1e-12);
+    assert.ok(Math.abs(Math.exp(A[0]) - A[1]) < 1e-12); assert.ok(Math.abs(EM.expTangent(A[0]).slope * t.slope - 1) < 1e-12);
+  }
+  // bases
+  assert.ok(Math.abs(EM.powBase(2, 3) - 8) < 1e-12); assert.ok(Math.abs(EM.logBase(2, 8) - 3) < 1e-12); assert.ok(Math.abs(EM.logBase(10, 1000) - Math.log10(1000)) < 1e-12);
+  for (const a of [0.5, 2, Math.E, 10]) for (const x of [-1.5, 0.3, 2]) {
+    assert.ok(Math.abs(EM.powBase(a, x) - a ** x) < 1e-9);
+    assert.ok(Math.abs(EM.powSlope(a, x) - (a ** (x + 1e-6) - a ** (x - 1e-6)) / 2e-6) < 1e-4);
+    if (x > 0) { assert.ok(Math.abs(EM.powBase(a, EM.logBase(a, x)) - x) < 1e-9); assert.ok(Math.abs(EM.logSlope(a, x) - (EM.logBase(a, x + 1e-6) - EM.logBase(a, x - 1e-6)) / 2e-6) < 1e-4); }
+  }
+  assert.ok(Math.abs(EM.powBase(0.5, 1.3) - EM.powBase(2, -1.3)) < 1e-12, '(1/2)^x = 2^(−x)');
+  // sampling: ln is cut where it is undefined, every point lies in the view band
+  const L = EM.sample(Math.log, -4, 7, -3, 7);
+  assert.equal(L.length, 1); assert.ok(L[0].every(([x, y]) => x > 0 && y >= -4 && y <= 8));
+});
+
+test('exp and ln: every self-check answer is right', () => {
+  const Q = Object.fromEntries(EW.QUESTIONS.map((q) => [q.id, q]));
+  assert.equal(EW.QUESTIONS.length, Object.keys(Q).length, 'unique ids');
+  for (const q of EW.QUESTIONS) { assert.ok(q.answer >= 0 && q.answer < q.choices.length, q.id); assert.equal(new Set(q.choices).size, q.choices.length, q.id); assert.ok(q.why.length > 20, q.id); }
+  const ans = (id) => Q[id].choices[Q[id].answer];
+  assert.equal(ans('def'), 'f′ = f et f(0) = 1');
+  const t0 = EM.expTangent(0); assert.equal(t0.slope, 1); assert.equal(t0.intercept, 1); assert.equal(ans('tangent0'), 'y = x + 1');
+  assert.ok(Math.abs(EM.expTangent(0.7).root - (0.7 - 1)) < 1e-12); assert.equal(ans('subtangent'), 'a − 1');
+  for (const n of [1, 2, 10]) assert.ok(Math.abs(EM.eulerAtOne(1 / n) - (1 + 1 / n) ** n) < 1e-12); assert.equal(ans('euler'), '(1 + 1/n)ⁿ');
+  assert.ok(Math.abs((Math.exp(2) * Math.exp(-3)) / Math.exp(-1) - 1) < 1e-12); assert.equal(ans('algebra'), '1');
+  assert.ok(Math.abs(Math.log(Math.exp(2)) - Math.log(1) - 2) < 1e-12); assert.equal(ans('ln-values'), '2');
+  assert.ok(Math.abs(Math.exp(2 * (Math.log(5) / 2)) - 5) < 1e-12); assert.equal(ans('solve'), 'x = (ln 5)/2');
+  assert.ok(Math.log(0.5) < 0 && Math.log(1.5) > 0); assert.equal(ans('sign'), '0 < x < 1');
+  const d = (f, x) => (f(x + 1e-6) - f(x - 1e-6)) / 2e-6;
+  for (const x of [-1, 0, 0.8]) assert.ok(Math.abs(d((u) => Math.exp(3 * u - 1), x) - 3 * Math.exp(3 * x - 1)) < 1e-4);
+  assert.equal(ans('exp-deriv'), 'x ↦ 3e³ˣ⁻¹');
+  for (const x of [-2, 0.5, 3]) assert.ok(Math.abs(d((u) => Math.log(u * u + 1), x) - (2 * x) / (x * x + 1)) < 1e-6);
+  assert.equal(ans('ln-deriv'), 'x ↦ 2x/(x² + 1)');
+  assert.ok(Math.abs(Math.log(EM.mirror([0.4, Math.exp(0.4)])[0]) - 0.4) < 1e-12); assert.equal(ans('mirror'), 'la droite d’équation y = x');
+  assert.ok(50 ** 3 * Math.exp(-50) < 1e-15); assert.equal(ans('limit'), '0');
+  assert.ok(Math.abs(EM.powBase(2, 1.7) - Math.exp(1.7 * Math.log(2))) < 1e-12); assert.equal(ans('base'), 'e^(x ln 2)');
+  assert.ok(Math.abs(EM.logBase(2, 8) - 3) < 1e-12); assert.equal(ans('log2'), '3');
+  assert.ok(EM.logBase(0.5, 2) < EM.logBase(0.5, 1)); assert.equal(ans('decreasing'), 'strictement décroissante');
+  assert.match(workshopHosts('t12c-10'), /data-ix="exp-log"/); assert.match(workshopHosts('t12d-07'), /data-ix="exp-log"/);
 });
