@@ -19,7 +19,7 @@ import { terminale5 } from './templates-terminale-5.js';
 import { expertes } from './templates-expertes.js';
 import { stmg } from './templates-stmg.js';
 import { authored } from './authored.js';
-import { MADA } from './bank-mada.js';
+import { MADA_CHAPTERS } from './bank-mada-index.js';
 import { authoredExams } from './authored-exams.js';
 import { problems } from './problems.js';
 import { authoredSeconde } from './authored-seconde.js';
@@ -70,7 +70,7 @@ export const templatesFor = (cls) => TEMPLATES.filter((t) => t.cls === cls);
 export const authoredFor = (cls) => AUTHORED.filter((e) => e.cls === cls);
 // MADA (bank-mada.js, generated from the Malagasy TeX books) adds worked exercises to a class without joining AUTHORED: sheets and
 // starters keep drawing from generators; the online bank and the launch pad read them through chaptersOf and exercisesOf.
-export const chaptersOf = (cls) => [...new Set([...templatesFor(cls).map((t) => t.chapter), ...authoredFor(cls).flatMap((e) => e.chapters), ...MADA.filter((e) => e.cls === cls).flatMap((e) => e.chapters)])].sort();
+export const chaptersOf = (cls) => [...new Set([...templatesFor(cls).map((t) => t.chapter), ...authoredFor(cls).flatMap((e) => e.chapters), ...(MADA_CHAPTERS[cls] || [])])].sort();
 export const domainsOf = (cls) => [...new Set([...templatesFor(cls).map((t) => t.domain), ...authoredFor(cls).map((e) => e.domain)])];
 const supports = (t) => t.levels || [1, 2, 3];
 const nearest = (t, level) => supports(t).reduce((best, l) => (Math.abs(l - level) < Math.abs(best - level) ? l : best), supports(t)[0]);
