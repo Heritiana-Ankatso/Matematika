@@ -165,9 +165,23 @@ def output_hashes():
     return outputs
 
 
+EXPORTS = 'dist/slides/export/'
+
+
+def restore_exports(saved):
+    """The slide exports (dist/slides/export, about 95 MB) are not committed: they are rebuilt from the committed decks
+    and figures by scripts/export-slides.py, byte for byte, in about a second. A fresh clone or a CI runner rebuilds the
+    missing ones here; the receipt's output hashes then prove they equal what was built and reviewed."""
+    wanted = [p for p in saved.get('outputs', {}) if p.startswith(EXPORTS)]
+    if wanted and any(not (ROOT / p).is_file() for p in wanted):
+        print('Rebuilding the slide exports (not committed).', flush=True)
+        run_job('slide-exports')
+
+
 def prepare(check=False, adopt=False):
     previous = json.loads(content_index.UNIVERSITY.read_text())
     saved = json.loads(STATE.read_text()) if STATE.exists() else {}
+    restore_exports(saved)
     now = inputs()
     removed=set(saved.get('inputs',{}))-set(now)
     if removed:raise ValueError('Removed build targets need an explicit asset migration: '+', '.join(sorted(removed)))

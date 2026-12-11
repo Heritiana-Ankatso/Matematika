@@ -97,6 +97,8 @@ def main(argv):
         tracked = subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True).stdout.split()
         skip = re.compile(r'^dist/vendor/|^tests/banned|\.(?:png|jpg|svg|ico|woff2?)$')
         paths = [ROOT / p for p in tracked if not skip.search(p) and (ROOT / p).exists()]   # deleted, not yet committed
+        # published but not committed: the slide exports, rebuilt by make site and by CI (mxbuild.refresh)
+        paths += sorted(p for p in (ROOT / 'dist/slides/export').glob('*') if p.is_file())
     bad = 0
     for p in paths:
         try:

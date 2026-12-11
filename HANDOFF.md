@@ -1,5 +1,15 @@
 # Handoff
 
+## Slide exports leave git (11 December 2026, step 1 (a) of `docs/MONOREPO_PLAN.md`, owner go-ahead)
+
+- `dist/slides/export/` (108 self-contained decks, 95 MB) is ignored by git. `make site` writes it as before; a fresh
+  clone or a CI runner gets it back from `mxbuild.refresh` (`restore_exports`: rebuilds the files the receipt lists and
+  the disk lacks, then the usual hash check proves them equal to what was reviewed).
+- `.github/workflows/pages.yml` now runs `refresh --check` (Python and pymupdf, as in `checks.yml`) before it uploads
+  `dist/`, so the published exports are rebuilt and checked on every deploy; `checks.yml` browser job runs
+  `scripts/export-slides.py` before the browser tests; `tests/banned.py` scans the exports though they are untracked.
+- Nothing moves in `site/`, `content/` or `build/`: other branches only need a rebase if they commit exports.
+
 ## Arithmétique: Euclid's algorithm and the extended algorithm (3 December 2026, owner request)
 
 Owner request: the arithmetic section needs more resources, above all on Euclid's algorithm and the extended algorithm.

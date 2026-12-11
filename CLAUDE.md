@@ -13,7 +13,8 @@ and chapters; never merge or relabel one as another.
 ## Source repository (since 14 November 2026, step 2 of the owner's plan)
 
 - This repository holds its own source (`site/`, `content/`, `build/`, `scripts/`, `tests/`, `docs/`) and the built
-  site `dist/`, committed because Pages has no build step. It started as Maths-explorer `da8a6bc`; the build of that
+  site `dist/`, committed because Pages has no build step, except the slide exports `dist/slides/export/`, which
+  `mxbuild.refresh` rebuilds from the committed decks (also in the Pages workflow, checked against the build receipt). It started as Maths-explorer `da8a6bc`; the build of that
   source reproduced the previously served site byte for byte.
 - `FULL_EDITION = true` in `site/js/live-curriculum.js`, for good: never set it to false here. The site name and
   description come from `content/data/edition.json` (key `full`).
