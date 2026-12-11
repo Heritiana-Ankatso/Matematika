@@ -41,7 +41,9 @@ test('resolution rules',()=>{
  const ch=chaptersFor('seconde').map(c=>c.id).find(id=>!chaptersOf('seconde').includes(id));
  if(ch)for(const id of ['correction','exercices','bilan']){const p=get({course:'seconde',chapter:ch},id);assert.equal(p.href,null);assert.ok(p.why[0]);}
  const ok=chaptersOf('seconde')[0];
- for(const id of ['correction','exercices','bilan'])assert.equal(get({course:'seconde',chapter:ok},id).href,`#bank/seconde/${ok}`);
+ assert.equal(get({course:'seconde',chapter:ok},'exercices').href,`#bank/seconde/${ok}`);
+ assert.equal(get({course:'seconde',chapter:ok},'correction').href,`#bank/seconde/${ok}/solutions`);
+ assert.equal(get({course:'seconde',chapter:ok},'bilan').href,'#sheets');
 });
 
 test('shared resolution with quickActions',()=>{
