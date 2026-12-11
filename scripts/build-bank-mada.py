@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate site/js/exercises/bank-mada.js from the TeX source of the T11 S book.
+"""Generate site/js/exercises/bank-mada.js from the TeX source of the T11 S and T10 books.
 
 Source: content/tex/mada/t11s/chapitres/chNN-*.tex (exercises `\\exo[Title]\\label{t11s-cNN-eMM|pMM}` and their
 `\\begin{corrige}...\\label{sol-<id>}` solutions), macros in content/tex/mada/t11s/preambule/bmt-macros.sty.
@@ -8,6 +8,11 @@ The text is the author's own: nothing is rewritten. Conversion only:
   - enumerate / itemize / multicols become `parts` when the solution can be split the same way, otherwise one part;
   - layout macros (\\textbf, \\emph, \\label, ~, ...) are stripped; \\ref{<exercise>} becomes the exercise number;
   - an exercise with a figure (tikz, pgfplots, tabular) that is not solvable without it is skipped and listed.
+T10: content/tex/mada/t10/chapters/NN-*.tex (`\\begin{exo}[Title \\corrige]{level}`, `\\begin{probleme}`), the teacher solutions
+(`\\solutiontitle{Title}`, `\\psolutiontitle`) exist only in content/malagasy/source/t10/solutions/. The two copies of the book differ
+in places, so a solution is attached only when the statement is word for word the one it was written for; otherwise the
+exercise is skipped and listed. Tabulars become MathJax arrays; algorithms, listings, figures and the hors programme
+challenges (`challenge`, no teaching purpose) are skipped. Ids t10-NN-eMM / t10-NN-pMM, titles `Exercice N.M`.
 Deterministic: same TeX in, same file out. Run: python3 scripts/build-bank-mada.py [--check]
 """
 import glob
@@ -15,9 +20,12 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEX = os.path.join(ROOT, 'content/tex/mada/t11s')
+TEX_T11S = TEX = os.path.join(ROOT, 'content/tex/mada/t11s')
+TEX_T10 = os.path.join(ROOT, 'content/tex/mada/t10')
+OLD_T10 = os.path.join(ROOT, 'content/malagasy/source/t10')   # the same book with the teacher solutions, which only exist there
 OUT = os.path.join(ROOT, 'site/js/exercises/bank-mada.js')
 DOMAIN = {'Analyse': 'analyse', 'Algèbre': 'algebre', 'Géométrie': 'geometrie', 'Données et probabilités': 'stats-proba'}
 LISTS = ('enumerate', 'itemize')
@@ -57,7 +65,13 @@ def load_macros():
     return macros
 
 
-MACROS = load_macros()
+MACROS_T11S = load_macros()
+# T10: the macros of content/tex/mada/t10/seconde-mada.cls that occur in maths
+MACROS_T10 = {'N': (0, '\\mathbb{N}'), 'Z': (0, '\\mathbb{Z}'), 'D': (0, '\\mathbb{D}'), 'Q': (0, '\\mathbb{Q}'), 'R': (0, '\\mathbb{R}'),
+              'vv': (1, '\\overrightarrow{#1}'), 'abs': (1, '\\left|#1\\right|'), 'norme': (1, '\\left\\|#1\\right\\|'),
+              'pgcd': (0, '\\operatorname{pgcd}'), 'vrai': (0, '\\mathbf{V}'), 'faux': (0, '\\mathbf{F}'),
+              'Vrai': (0, '\\text{Vrai}'), 'Faux': (0, '\\text{Faux}')}
+MACROS = MACROS_T11S
 
 
 def expand(math):
@@ -78,7 +92,7 @@ def expand(math):
                         a, j = math[j], j + 1
                     args.append(a)
                 for k, a in enumerate(args):
-                    body_k = body.replace('#%d' % (k + 1), a.replace('\\', '\\\\'))
+                    body_k = body.replace('#%d' % (k + 1), a.replace('\\', '\\\\') if MACROS is MACROS_T11S else a)   # (T11 S output kept as committed)
                     body = body_k
                 out.append('{%s}' % body if False else body)
                 if n == 0 and j < len(math) and math[j] == ' ':
@@ -137,10 +151,61 @@ class Skip(Exception):
     pass
 
 
+ACCENT = {"'": '\u0301', '`': '\u0300', '^': '\u0302', '"': '\u0308'}
+
+
+def accents(s):
+    """TeX accents (\\'e, \\`{a}, \\^\\i, \\"o, \\c{c}) to Unicode, anywhere in the string."""
+    def one(m):
+        letter = m.group(2) or m.group(3)
+        return unicodedata.normalize('NFC', ('i' if letter == '\\i' else letter) + ACCENT[m.group(1)])
+    s = re.sub(r'\\([`\'^"])(?:\{(\\i|[A-Za-z])\}|(\\i|[A-Za-z]))', one, s)
+    return re.sub(r'\\c(?:\s*\{([cC])\}|\s+([cC]))', lambda m: 'ç' if (m.group(1) or m.group(2)) == 'c' else 'Ç', s)
+
+
+def unwrap_format(s):
+    """\\textbf{..}, \\emph{..} ... around text that may hold maths: keep the content (the layout is lost, the words stay)."""
+    pat = re.compile(r'\\(?:textbf|emph|textit|textsc|underline|texttt|textsuperscript|textcolor\{[^{}]*\})\{')
+    while True:
+        m = pat.search(s)
+        if not m:
+            break
+        try:
+            inner, j = group(s, m.end() - 1)
+        except ValueError:
+            raise Skip('accolades déséquilibrées dans un style de texte')
+        s = s[:m.start()] + inner + s[j:]
+    return s
+
+
+def no_dash(t):
+    """The site writes no em or en dash (owner rule): ' — ' becomes ' : ', a dash inside a word or a range becomes a hyphen."""
+    t = re.sub(r'\s[—–]\s', ' : ', t)
+    return re.sub(r'[—–]', '-', t)
+
+
+def ref_of(refs, key):
+    v = refs.get(key)
+    if v is None:
+        if MACROS is MACROS_T11S:
+            return '?'
+        if re.fullmatch(r'(?:exo|prob):\d+\.\d+', key):
+            return key.split(':')[1]   # the book numbers its exercises chapter.k, as the titles of the bank do
+        raise Skip('renvoi non résolu : ' + key)
+    return v
+
+
 def text_clean(t, refs, where):
     """Layout macros of a text (non-math) segment."""
-    t = re.sub(r'\\label\{[^}]*\}|\\phantomsection', '', t)
-    t = re.sub(r'\\ref\{([^}]*)\}', lambda m: refs.get(m.group(1), '?'), t)
+    t = re.sub(r'\\label\{[^}]*\}|\\phantomsection|\\index\{[^{}]*\}', '', t)
+    t = re.sub(r'\\(?:computer|logiq|algo|logicoalgo)\b\s*(?:\\ )?', '', t)
+    if MACROS is MACROS_T10:
+        t = re.sub(r'\\(?:enspace|quad|qquad)(?![A-Za-z])\s*', ' ', t)
+        t = re.sub(r'\\(?:small|footnotesize|normalsize|large)(?![A-Za-z])\s*', '', t).replace('\\textquotesingle', "'")
+        t = t.replace('\\vrai', 'V').replace('\\faux', 'F').replace('\\Vrai', 'Vrai').replace('\\Faux', 'Faux')
+    t = t.replace('\\og', '\u00ab\u202f').replace('\\fg', '\u202f\u00bb').replace('\\checkmark', '\u2713').replace('\\euro', '\u20ac')
+    t = re.sub(r'\\(?:textsuperscript|texttt|textcolor\{[^{}]*\})\{([^{}]*)\}', r'\1', t)
+    t = re.sub(r'\\ref\{([^}]*)\}', lambda m: ref_of(refs, m.group(1)), t)
     for _ in range(4):
         t = re.sub(r'\\(?:textbf|emph|textit|textsc|underline|mbox|textrm)\{([^{}]*)\}', r'\1', t)
     t = re.sub(r'\\(?:noindent|medskip|bigskip|smallskip|par|centering|hfill|newline)\b\s*', ' ', t)
@@ -149,6 +214,8 @@ def text_clean(t, refs, where):
     t = t.replace('---', '—').replace('--', '–').replace('~', '\u00a0').replace('\\,', '\u202f').replace('\\ ', ' ').replace('\\\\', ' ')
     t = re.sub(r'``|\'\'', '"', t)
     t = t.replace('{}', '')
+    if MACROS is MACROS_T10:
+        t = no_dash(t)
     if re.search(r'\\[A-Za-z]+', t) or re.search(r'[{}]', t):
         raise Skip('commande TeX non convertie dans le texte (%s) : %s' % (where, re.findall(r'\\[A-Za-z]+|[{}]', t)[:3]))
     return t
@@ -156,6 +223,9 @@ def text_clean(t, refs, where):
 
 def render(s, refs, where='énoncé'):
     parts = []
+    s = accents(s)
+    if MACROS is MACROS_T10:
+        s = unwrap_format(re.sub(r'\{(\$[^$]*\$)\}', r'\1', s))   # {$[AB]$}: a group that only protects the brackets
     for kind, v in split_math(s):
         if kind == 't':
             parts.append(text_clean(v, refs, where))
@@ -241,7 +311,7 @@ def flatten_nested(item, refs):
     if not ls:
         return item
     intro, items, tail = ls
-    letters = 'abcdefghij'
+    letters = 'abcdefghijklmnopqrstuvwxyz'
     inner = ' '.join('%s) %s' % (letters[k], flatten_nested(x, refs)) for k, x in enumerate(items))
     return '%s %s %s' % (intro, inner, tail)
 
@@ -272,72 +342,236 @@ def statement_end(s, start):
     return m.start() if m else len(s)
 
 
-def main():
-    files = sorted(glob.glob(os.path.join(TEX, 'chapitres/ch*.tex')))
+def cell(c):
+    """One tabular cell as math: text between \\text{}, maths as is."""
+    c = re.sub(r'\\rowcolor(?:\[[^\]]*\])?\{[^{}]*\}|\\cellcolor\{[^{}]*\}', '', c)
+    out = []
+    for kind, v in split_math(accents(c)):
+        if kind == 't':
+            v = v.replace('~', ' ').replace('\\%', '%').replace('\\checkmark', '\u2713').replace('\\ldots', '…').replace('---', '—').replace('--', '–')
+            v = no_dash(v)
+            v = re.sub(r'\\(?:enspace|quad)(?![A-Za-z])|\\,', ' ', v).replace('\\vrai', 'V').replace('\\faux', 'F')
+            if re.search(r'\\[A-Za-z]|[{}\\]', v):
+                raise Skip('commande TeX dans une cellule de tableau : %s' % v.strip()[:40])
+            v = re.sub(r'\s+', ' ', v).replace('%', '\\%')
+            if v.strip():
+                out.append('\\text{%s}' % v.strip().replace('#', '\\#'))
+        else:
+            out.append(v)
+    return ' '.join(out)
+
+
+def tabulars(s):
+    """T10: each tabular becomes a display array (MathJax); rules become \\hline."""
+    s = re.sub(r'\\renewcommand\{\\arraystretch\}\{[^{}]*\}|\\begin\{center\}|\\end\{center\}', ' ', s)
+    while True:
+        m = re.search(r'\\begin\{tabular\}', s)
+        if not m:
+            return s
+        spec, j = group(s, m.end())
+        e = s.index('\\end{tabular}', j)
+        body = s[j:e]
+        if not re.fullmatch(r'[lcr|]+', spec):
+            raise Skip('tableau aux colonnes non reproductibles (%s)' % spec)
+        if re.search(r'\\multicolumn|\\multirow|\\cline|\\cmidrule', body):
+            raise Skip('tableau avec cellules fusionnées')
+        body = re.sub(r'\\(?:toprule|midrule|bottomrule)', r'\\hline', body)
+        rows = []
+        for r in re.split(r'\\\\(?![A-Za-z])', body):
+            lead = ''
+            while True:
+                mm = re.match(r'\s*\\hline', r)
+                if not mm:
+                    break
+                lead += '\\hline '
+                r = r[mm.end():]
+            if not r.strip():
+                rows.append(lead.strip())
+                continue
+            rows.append(lead + ' & '.join(cell(c) for c in r.split('&')))
+        arr = '\\[\\begin{array}{%s} %s \\end{array}\\]' % (spec, ' \\\\ '.join(x for x in rows if x).replace('\\hline \\\\', '\\hline'))
+        s = s[:m.start()] + arr + s[e + len('\\end{tabular}'):]
+
+
+FIG = r'\\begin\{(tikzpicture|axis|tabular|figure|algorithm|lstlisting)\}|\\includegraphics'
+
+
+def convert(stmt, sol, refs):
+    """(intro, parts) from the raw TeX of a statement and of its solution; Skip when it cannot be done faithfully."""
+    if MACROS is MACROS_T10:
+        stmt, sol = tabulars(stmt), tabulars(sol)
+    if re.search(FIG, stmt):
+        raise Skip('figure, tableau ou algorithme dans l\u2019énoncé')
+    if re.search(FIG, sol):
+        # a figure in the solution only illustrates it: replaced by a short note, the statement stays whole
+        sol = re.sub(r'(?:\\begin\{center\})?\s*\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}\s*(?:\\end\{center\})?', ' [Figure non reproduite ici.] ', sol, flags=re.S)
+        if re.search(FIG, sol):
+            raise Skip('figure, tableau ou algorithme dans la correction')
+    ls = list_split(stmt)
+    parts = []
+    if ls and not ls[2].strip():
+        intro, items, _ = ls
+        ls_sol = list_split(sol)
+        sub = None
+        if ls_sol and len(ls_sol[1]) == len(items) and not ls_sol[2].strip():
+            sub = ls_sol
+        if sub and len(items) > 1:
+            pre = sub[0].strip()
+            for q, a in zip(items, sub[1]):
+                parts.append({'q': render(flatten_nested(q, refs), refs), 'a': render(flatten_nested(a, refs), refs, 'correction')})
+            if pre:
+                parts[0]['a'] = render(pre, refs, 'correction') + ' ' + parts[0]['a']
+        else:
+            letters = 'abcdefghijklmnopqrstuvwxyz'
+            body = ' '.join('%s) %s' % (letters[i], flatten_nested(x, refs)) for i, x in enumerate(items)) if len(items) > 1 else flatten_nested(items[0], refs)
+            parts.append({'q': render(body, refs), 'a': render(flatten_nested(sol, refs), refs, 'correction')})
+        intro_t = render(intro, refs)
+    else:
+        intro_t = ''
+        parts.append({'q': render(flatten_nested(stmt, refs), refs), 'a': render(flatten_nested(sol, refs), refs, 'correction')})
+    if not parts or any(not p['q'] or not p['a'] for p in parts):
+        raise Skip('énoncé ou correction vide')
+    return intro_t, parts
+
+
+# ---------------------------------------------------------------- T11 S: \exo[Title]\label{..} and \begin{corrige}\label{sol-..}
+def records_t11s():
+    files = sorted(glob.glob(os.path.join(TEX_T11S, 'chapitres/ch*.tex')))
     parsed = [parse_file(f) for f in files]
-    # number of every exercise label (LaTeX counter: all \exo of a chapter, in order)
     refs = {}
-    for num, title, domain, s, exos, sols in parsed:
+    for num, title, domain, s, exos, sols in parsed:   # LaTeX counter: all \exo of a chapter, in order
         for k, (m, t, label) in enumerate(exos, 1):
             refs[label] = str(k)
-    out, skipped, counts = [], [], {}
+    recs = []
     for num, title, domain, s, exos, sols in parsed:
-        cid = 't11s-%s' % num
-        counts[cid] = 0
         for k, (m, otitle, label) in enumerate(exos, 1):
             mm = re.fullmatch(r't11s-c%s-([ep])(\d\d)' % num, label)
             if not mm:
                 continue   # automatismes / activités: not worked exercises of the bank
             kind = mm.group(1)
-            stmt = s[m.end():statement_end(s, m.end())]
-            sol = sols.get(label)
-            try:
-                if sol is None:
-                    raise Skip('pas de correction dans le source')
-                if re.search(r'\\begin\{(tikzpicture|axis|tabular|figure)\}|\\includegraphics', stmt):
-                    raise Skip('figure (tikz/pgfplots/tableau) dans l\u2019énoncé')
-                if re.search(r'\\begin\{(tikzpicture|axis|tabular|figure)\}|\\includegraphics', sol):
-                    # a figure in the solution only illustrates it: replaced by a short note, the statement stays whole
-                    sol = re.sub(r'(?:\\begin\{center\})?\s*\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}\s*(?:\\end\{center\})?', ' [Figure non reproduite ici.] ', sol, flags=re.S)
-                    if re.search(r'\\begin\{(tikzpicture|axis|tabular|figure)\}|\\includegraphics', sol):
-                        raise Skip('figure dans la correction')
-                ls = list_split(stmt)
-                parts = []
-                if ls and ls[0].strip() is not None and not ls[2].strip():
-                    intro, items, _ = ls
-                    ls_sol = list_split(sol)
-                    sub = None
-                    if ls_sol and len(ls_sol[1]) == len(items) and not ls_sol[2].strip():
-                        sub = ls_sol
-                    if sub and len(items) > 1:
-                        pre = sub[0].strip()
-                        for q, a in zip(items, sub[1]):
-                            parts.append({'q': render(flatten_nested(q, refs), refs), 'a': render(flatten_nested(a, refs), refs, 'correction')})
-                        if pre:
-                            parts[0]['a'] = render(pre, refs, 'correction') + ' ' + parts[0]['a']
-                        intro_t = render(intro, refs)
-                    else:
-                        letters = 'abcdefghij'
-                        lab = ['%s)' % letters[i] for i in range(len(items))]
-                        body = ' '.join('%s %s' % (l, flatten_nested(x, refs)) for l, x in zip(lab, items)) if len(items) > 1 else flatten_nested(items[0], refs)
-                        parts.append({'q': render(body, refs), 'a': render(flatten_nested(sol, refs), refs, 'correction')})
-                        intro_t = render(intro, refs)
+            recs.append({'cls': 't11s', 'cid': 't11s-%s' % num, 'label': label, 'domain': domain, 'level': 2 if kind == 'e' else 3,
+                         'n': refs[label], 'title': otitle.strip() if otitle else '', 'stmt': s[m.end():statement_end(s, m.end())],
+                         'sol': sols.get(label), 'kind': kind})
+    return recs, refs
+
+
+# ---------------------------------------------------------------- T10: \begin{exo}[Title \corrige]{d} ... \end{exo}, solutions \solutiontitle{Title}
+T10_DOMAIN = {'01': 'algebre', '02': 'algebre', '03': 'nombres', '04': 'algebre', '05': 'geometrie', '06': 'geometrie', '07': 'fonctions', '08': 'geometrie', '09': 'stats-proba'}
+T10_ICONS = r'\\(?:logicoalgo|logiq|algo|computer)\b\s*(?:\\ )?|\\corrige[P]?\b|\\index\{[^{}]*\}|\\needspace\{[^{}]*\}|\\addcontentsline\{[^{}]*\}\{[^{}]*\}\{[^{}]*\}'
+
+
+def t10_envs(s):
+    """[(env, title, diff, body)] for the exo / probleme environments of a T10 chapter, in order (challenges are not listed)."""
+    out = []
+    for m in re.finditer(r'\\begin\{(exo|probleme)\}\[', s):
+        d, j = 0, m.end()
+        while not (s[j] == ']' and d == 0):
+            d += {'{': 1, '}': -1}.get(s[j], 0)
+            j += 1
+        title = s[m.end():j]
+        diff, k = group(s, j + 1)
+        e = s.index('\\end{%s}' % m.group(1), k)
+        out.append((m.group(1), title, int(diff), s[k:e]))
+    return out
+
+
+def t10_solutions(s):
+    """[(kind, title, body)] in order: \\solutiontitle (exercise) and \\psolutiontitle (problem), up to the next one or the challenges."""
+    s = s.split("\\subsection*{D\\'efis}")[0]
+    marks = [(m.start(), m.end(), 'p' if m.group(1) else 'e') for m in re.finditer(r'\\(p?)solutiontitle\{', s)]
+    out = []
+    for k, (a, b, kind) in enumerate(marks):
+        title, j = group(s, b - 1)
+        end = marks[k + 1][0] if k + 1 < len(marks) else len(s)
+        body = re.sub(r'\\subsection\*\{[^{}]*\}', '', s[j:end])
+        out.append((kind, title, body.strip()))
+    return out
+
+
+def t10_norm(x):
+    return re.sub(r'\s+', ' ', re.sub(T10_ICONS, '', x)).strip()
+
+
+def t10_key(title):
+    return re.sub(r'[^a-z0-9]', '', t10_norm(title).lower().replace("\\'", '').replace('\\`', '').replace('\\^', ''))
+
+
+def take(items, ok):
+    """First item satisfying ok, removed from the list (a title that repeats is used in order)."""
+    for i, x in enumerate(items):
+        if ok(x):
+            return items.pop(i)
+    return None
+
+
+def records_t10():
+    recs = []
+    ch_no = {}
+    chapters = sorted(glob.glob(os.path.join(TEX_T10, 'chapters/*.tex')))
+    for f in chapters:
+        for m in re.finditer(r'\\label\{(chap:[^}]*)\}', open(f, encoding='utf8').read()):
+            ch_no[m.group(1)] = str(int(os.path.basename(f)[:2]))
+    for f in chapters:
+        base = os.path.basename(f)
+        num, cid = base[:2], 't10-' + base[:2]
+        raw = open(f, encoding='utf8').read()
+        env = t10_envs(strip_comments(raw))
+        old = t10_envs(strip_comments(open(os.path.join(OLD_T10, 'chapters', base), encoding='utf8').read()))
+        sols = t10_solutions(strip_comments(open(os.path.join(OLD_T10, 'solutions', base), encoding='utf8').read()))
+        for kind, name in (('e', 'exo'), ('p', 'probleme')):
+            envs = [e for e in env if e[0] == name]
+            olds = [e for e in old if e[0] == name]
+            pool = [x for x in sols if x[0] == kind]
+            olsol = [(o, take(pool, lambda x, o=o: t10_key(x[1]) == t10_key(o[1]))) for o in olds]   # each old exercise with its solution (by title)
+            for k, (_, title, diff, body) in enumerate(envs, 1):
+                rec = {'cls': 't10', 'cid': cid, 'label': '%s-%s%02d' % (cid, kind, k), 'domain': T10_DOMAIN[num], 'level': diff,
+                       'n': '%d.%d' % (int(num), k), 'kind': kind, 'title': t10_norm(title), 'stmt': t10_norm(body), 'sol': None, 'why': None}
+                # the solution belongs to the exercise whose statement is the same word for word in the older copy of the book
+                hit = next(((o, s_) for o, s_ in olsol if t10_norm(o[3]) == t10_norm(body)), None)
+                if hit is None:
+                    twin = any(t10_key(o[1]) == t10_key(title) for o, _ in olsol)
+                    rec['why'] = ('énoncé de content/tex/mada/t10 différent de celui sur lequel la correction (content/malagasy/source/t10) est écrite' if twin
+                                  else 'pas de correction dans le source (exercice absent de la version des corrigés)')
+                elif hit[1] is None:
+                    rec['why'] = 'pas de correction dans le source'
                 else:
-                    intro_t = ''
-                    parts.append({'q': render(flatten_nested(stmt, refs), refs), 'a': render(flatten_nested(sol, refs), refs, 'correction')})
-                if not parts or any(not p['q'] or not p['a'] for p in parts):
-                    raise Skip('énoncé ou correction vide')
-                if not parts[0]['q'] and not intro_t:
-                    raise Skip('énoncé vide')
+                    olsol.remove(hit)
+                    rec['sol'] = t10_norm(hit[1][2])
+                recs.append(rec)
+        for k in range(len(re.findall(r'\\begin\{challenge\}', strip_comments(raw)))):
+            recs.append({'cls': 't10', 'cid': cid, 'label': '%s-defi%02d' % (cid, k + 1), 'why': 'défi hors programme, non exigible (non repris)'})
+    return recs, ch_no
+
+
+def main():
+    out, skipped, counts = [], [], {}
+    global MACROS
+    for cls, maker in (('t11s', records_t11s), ('t10', records_t10)):
+        MACROS = MACROS_T11S if cls == 't11s' else MACROS_T10
+        recs, refs = maker()
+        for r in recs:
+            counts.setdefault(r['cid'], 0)
+            try:
+                if r.get('why'):
+                    raise Skip(r['why'])
+                if r['sol'] is None:
+                    raise Skip('pas de correction dans le source')
+                intro_t, parts = convert(r['stmt'], r['sol'], refs)
+                t10title = render(r['title'], refs, 'titre') if cls == 't10' and r['title'] else ''
             except Skip as e:
-                skipped.append((label, str(e)))
+                skipped.append((r['label'], str(e)))
                 continue
-            n = int(refs[label])
-            ex = {'id': label, 'cls': 't11s', 'chapters': [cid], 'domain': domain, 'level': 2 if kind == 'e' else 3,
-                  'minutes': (5 + 2 * (len(parts) - 1)) if kind == 'e' else 15,
-                  'title': 'Exercice %d%s' % (n, ' : ' + otitle.strip() if otitle else ''), 'intro': intro_t, 'parts': parts}
-            out.append(ex)
-            counts[cid] += 1
+            kind = r['kind']
+            if cls == 't10':
+                lead = 'Exercice' if kind == 'e' else 'Problème'
+                minutes = {1: 5, 2: 8, 3: 15}[r['level']] + 2 * (len(parts) - 1) if kind == 'e' else {1: 10, 2: 15, 3: 20}[r['level']]
+                otitle = t10title
+            else:
+                lead, otitle = 'Exercice', r['title']
+                minutes = (5 + 2 * (len(parts) - 1)) if kind == 'e' else 15
+            out.append({'id': r['label'], 'cls': cls, 'chapters': [r['cid']], 'domain': r['domain'], 'level': r['level'], 'minutes': minutes,
+                        'title': '%s %s%s' % (lead, r['n'], ' : ' + otitle if otitle else ''), 'intro': intro_t, 'parts': parts})
+            counts[r['cid']] += 1
     src = HEADER + 'export const MADA = [\n' + ''.join('  ' + json.dumps(e, ensure_ascii=False, separators=(', ', ': ')) + ',\n' for e in out) + '];\n'
     if '--check' in sys.argv:
         if open(OUT, encoding='utf8').read() != src:
@@ -349,10 +583,10 @@ def main():
         print('SKIPPED', l, why)
 
 
-HEADER = """// GENERATED by scripts/build-bank-mada.py from content/tex/mada/t11s/chapitres/*.tex (the author's own text): do not edit by hand.
-// Exercises of the Malagasy T11 S book for the online bank (js/bank-page.js): same shape as authored.js
+HEADER = """// GENERATED by scripts/build-bank-mada.py from content/tex/mada/t11s/chapitres/*.tex and content/tex/mada/t10/chapters/*.tex (the author's own text): do not edit by hand.
+// Exercises of the Malagasy T11 S and T10 books for the online bank (js/bank-page.js): same shape as authored.js
 // ({id, cls, chapters, domain, level, minutes, title, intro, parts: [{q, a}]}); every part carries its solution `a`.
-// id = TeX label; level 2 for an exercise (eMM), 3 for a problem (pMM); minutes is an estimate (not in the source).
+// id = TeX label (T11 S) or t10-NN-eMM / pMM; T11 S: level 2 for an exercise, 3 for a problem; T10: the book's own level (1 to 3); minutes is an estimate (not in the source).
 // Maths is kept as in the source between \\( \\), the book's macros expanded to plain TeX.
 """
 
