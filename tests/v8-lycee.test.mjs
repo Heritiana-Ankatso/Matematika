@@ -68,7 +68,8 @@ test('the chapter text is written séance by séance, with the split of the teac
     assert.equal(sections.filter((x) => x.seance).length, split.count, id);
     for (let i = 1; i <= model.lessons.length; i++) assert.match(html, new RegExp(`id="v8-n-${i}"`), `${id} notion ${i} keeps its address`);
     const parts = groups.flatMap((g) => g.parts);
-    assert.equal((html.match(/<section id="v8-n-\d+(-\d+)?"/g) || []).length, parts.length, id + ' one section per part');
+    // the closing workshop and lab sections (class v8-handle) are not parts of the lesson
+    assert.equal((html.match(/<section id="v8-n-\d+(-\d+)?"(?! class="v8-handle")/g) || []).length, parts.length, id + ' one section per part');
     assert.equal((html.match(/class="v8-frame-def"/g) || []).length, model.lessons.flatMap((n) => n.statements).filter((x) => x.k === 'concept').length, id + ' nothing lost');
     // with one séance chosen by the teacher, no séance line
     assert.doesNotMatch(courseText(model, c, 0, s, deck, { count: 1 }).html, /v8-seance/);

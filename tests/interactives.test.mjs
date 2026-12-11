@@ -11,6 +11,8 @@ import * as D from '../dist/js/interactives/dihedral-model.js';
 import { QUESTIONS as DQ } from '../dist/js/interactives/dihedral.js';
 import * as A from '../dist/js/interactives/affine-model.js';
 import * as I from '../dist/js/interactives/isometries.js';
+import * as BM from '../dist/js/interactives/bary-model.js';
+import * as BW from '../dist/js/interactives/barycentres.js';
 import { WORKSHOPS, workshopHosts } from '../dist/js/interactives/registry.js';
 
 const close = (p, q, eps = 1e-9) => Math.hypot(p[0] - q[0], p[1] - q[1]) < eps;
@@ -239,6 +241,7 @@ test('registry: the chapters with a workshop exist and both chapter views mount 
   assert.match(workshopHosts('t11s-15'), /data-ix="similitudes"/);
   assert.match(workshopHosts('t11s-15'), /directOnly/);
   assert.match(workshopHosts('t12c-06'), /data-ix="isometries"/);
+  assert.match(workshopHosts('t12c-05'), /data-ix="barycentres"/); assert.match(workshopHosts('t11s-14'), /data-ix="barycentres"/);
   assert.equal(workshopHosts('seconde-01'), '');
   const copybook = readFileSync(new URL('../dist/js/v8/copybook.js', import.meta.url), 'utf8');
   const sequence = readFileSync(new URL('../dist/js/chapter-sequence.js', import.meta.url), 'utf8');
@@ -246,7 +249,7 @@ test('registry: the chapters with a workshop exist and both chapter views mount 
   assert.match(copybook, /lazyWorkshop/); assert.match(sequence, /lazyWorkshop/);
   assert.match(a1, /interactives\/dihedral\.js/);
   // no dashes in the visible text of the workshops (house rule); the minus sign − is fine
-  for (const f of ['kit.js', 'similitudes.js', 'dihedral.js', 'registry.js', 'affine-model.js', 'isometries.js']) assert.doesNotMatch(readFileSync(new URL(`../dist/js/interactives/${f}`, import.meta.url), 'utf8'), /[—–]/, f);
+  for (const f of ['kit.js', 'similitudes.js', 'dihedral.js', 'registry.js', 'affine-model.js', 'isometries.js', 'bary-model.js', 'barycentres.js']) assert.doesNotMatch(readFileSync(new URL(`../dist/js/interactives/${f}`, import.meta.url), 'utf8'), /[—–]/, f);
 });
 
 test('affine maps: three points and their images, Δ, invariant points, the course\'s classification', () => {
@@ -339,4 +342,60 @@ test('isometries: every self-check answer is right', () => {
   // the text of the classification table follows the model
   assert.match(I.isometryText({ m: [[-1, 0], [0, 1]], c: [1, 1] }), /^t<sub>u<\/sub> ∘ s<sub>\(D\)<\/sub>, d’axe \(D\) : x = 0,5/);
   assert.match(I.isometryText({ m: [[1, 0], [0, 1]], c: [2, -1] }), /translation .* 2 − i/);
+});
+
+test('barycentres: definition, f(M) = m MG, φ(M) = m MG² + φ(G), level lines and MA · MB = k', () => {
+  const sq = (u) => u[0] * u[0] + u[1] * u[1], vec = (p, q) => [q[0] - p[0], q[1] - p[1]];
+  const phi = (P, w, M) => P.reduce((t, p, i) => t + w[i] * sq(vec(M, p)), 0);
+  for (let i = 0; i < 300; i++) {
+    const c = 2 + (i % 3), P = Array.from({ length: c }, pt), w = Array.from({ length: c }, () => Math.round(rnd()) / 2), m = w.reduce((a, b) => a + b, 0), M = pt();
+    const G = BM.barycentre(P, w);
+    if (Math.abs(m) < 1e-9) {
+      assert.equal(G, null);
+      assert.ok(close(BM.leibnizVector(P, w, M), BM.leibnizVector(P, w, pt()), 1e-9)); // f is constant
+    } else {
+      const s = P.reduce((t, p, j) => [t[0] + w[j] * (p[0] - G[0]), t[1] + w[j] * (p[1] - G[1])], [0, 0]);
+      assert.ok(close(s, [0, 0], 1e-7), 'Σ αᵢ GAᵢ = 0');
+      const f = BM.leibnizVector(P, w, M); assert.ok(close(f, [m * (G[0] - M[0]), m * (G[1] - M[1])], 1e-7), 'f(M) = m MG');
+      assert.ok(Math.abs(BM.leibnizScalar(P, w, M) - (m * sq(vec(M, G)) + phi(P, w, G))) < 1e-6, 'φ(M) = m MG² + φ(G)');
+      assert.ok(close(BM.chain(P, w, G).at(-1), G, 1e-7));
+      // associativity: G is the barycentre of (H, α₁ + α₂) and the others
+      if (c > 2 && Math.abs(w[0] + w[1]) > 1e-9) { const H = BM.partial(P, w, 2); assert.ok(close(BM.barycentre([H, ...P.slice(2)], [w[0] + w[1], ...w.slice(2)]), G, 1e-7)); }
+    }
+    const k = rnd() * 6, L = BM.levelLine(P, w, k);
+    if (L.kind === 'circle') for (let t = 0; t < 6; t++) { const Q = [L.centre[0] + L.radius * Math.cos(t), L.centre[1] + L.radius * Math.sin(t)]; assert.ok(Math.abs(phi(P, w, Q) - k) < 1e-6); }
+    if (L.kind === 'point') assert.ok(Math.abs(phi(P, w, L.centre) - k) < 1e-6);
+    if (L.kind === 'empty') assert.ok(m * (k - phi(P, w, G)) < 0);
+    if (L.kind === 'line') for (const t of [-3, 0, 2]) { const Q = [L.point[0] + t * L.dir[0], L.point[1] + t * L.dir[1]]; assert.ok(Math.abs(phi(P, w, Q) - k) < 1e-6); }
+    const A = P[0], Bp = P[1], D = BM.dotLocus(A, Bp, k);
+    if (D.kind === 'circle') for (let t = 0; t < 6; t++) { const Q = [D.centre[0] + D.radius * Math.cos(t), D.centre[1] + D.radius * Math.sin(t)]; assert.ok(Math.abs(BM.scalarMAMB(A, Bp, Q) - k) < 1e-6); }
+  }
+  assert.equal(BM.ratioOnLine(1, 3), 0.75); assert.equal(BM.ratioOnLine(2, -1), -1); assert.equal(BM.ratioOnLine(1, -1), null);
+  assert.equal(BW.phiText([2, 1, -3]), '2MA² + MB² − 3MC²'); assert.equal(BW.phiText([1, -1], false), 'MA − MB');
+});
+
+test('barycentres: every self-check answer is right', () => {
+  const Q = Object.fromEntries(BW.QUESTIONS.map((q) => [q.id, q]));
+  assert.equal(BW.QUESTIONS.length, Object.keys(Q).length, 'unique ids');
+  for (const q of BW.QUESTIONS) { assert.ok(q.answer >= 0 && q.answer < q.choices.length, q.id); assert.equal(new Set(q.choices).size, q.choices.length, q.id); assert.ok(q.why.length > 20, q.id); }
+  const ans = (id) => Q[id].choices[Q[id].answer];
+  assert.equal(BM.ratioOnLine(1, 3), 0.75); assert.equal(ans('ratio-13'), 'AG = 3/4 AB');
+  const A = [1, -1], Bp = [2, 1];
+  // (A, 2), (B, −1): A is the midpoint of [BG]
+  let G = BM.barycentre([A, Bp], [2, -1]); assert.ok(close([(G[0] + Bp[0]) / 2, (G[1] + Bp[1]) / 2], A)); assert.equal(ans('ratio-2m1'), 'le symétrique de B par rapport à A');
+  G = BM.barycentre([A, Bp], [1, -2]); assert.deepEqual(G, [3, 3]); assert.equal(ans('coords'), '(3 ; 3)');
+  assert.equal(BM.barycentre([A, Bp, [0, 0]], [1, 1, -2]), null); assert.match(ans('exists'), /≠ 0/);
+  const T = [[0, 0], [6, 0], [1, 5]]; G = BM.barycentre(T, [1, 1, 1]);
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], onLine = (p, q, r) => Math.abs((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])) < 1e-9;
+  assert.ok(onLine(T[0], mid(T[1], T[2]), G) && onLine(T[1], mid(T[0], T[2]), G)); assert.equal(ans('centroid'), 'le centre de gravité du triangle ABC');
+  G = BM.barycentre(T, [1, 1, 2]); assert.ok(close(G, mid(mid(T[0], T[1]), T[2]))); assert.equal(ans('assoc'), 'le milieu de [IC]');
+  assert.equal(ans('f-m'), 'f(M) = m MG'); assert.equal(ans('f-zero'), 'un vecteur constant');
+  // 2MA² + MB² = 3MG² + 2GA² + GB²
+  G = BM.barycentre([A, Bp], [2, 1]); const M = [4, -2], sq = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2;
+  assert.ok(Math.abs(BM.leibnizScalar([A, Bp], [2, 1], M) - (3 * sq(M, G) + 2 * sq(G, A) + sq(G, Bp))) < 1e-9); assert.equal(ans('phi-reduce'), '3MG² + 2GA² + GB²');
+  let L = BM.levelLine([[0, 0], [4, 0]], [1, 1], 18); assert.equal(L.kind, 'circle'); assert.ok(close(L.centre, [2, 0])); assert.ok(Math.abs(L.radius - Math.sqrt(5)) < 1e-9);
+  assert.equal(ans('median'), 'le cercle de centre I et de rayon √5');
+  L = BM.levelLine([[0, 0], [4, 1]], [1, -1], 3); assert.equal(L.kind, 'line'); assert.ok(Math.abs(L.dir[0] * 4 + L.dir[1] * 1) < 1e-9); assert.equal(ans('difference'), 'une droite perpendiculaire à (AB)');
+  let D = BM.dotLocus([0, 0], [4, 0], 0); assert.equal(D.kind, 'circle'); assert.ok(close(D.centre, [2, 0])); assert.equal(D.radius, 2); assert.equal(ans('right-angle'), 'le cercle de diamètre [AB]');
+  D = BM.dotLocus([0, 0], [6, 0], -10); assert.equal(D.kind, 'empty'); assert.equal(BM.dotLocus([0, 0], [6, 0], -9).kind, 'point'); assert.equal(ans('dot-empty'), 'l’ensemble vide');
 });

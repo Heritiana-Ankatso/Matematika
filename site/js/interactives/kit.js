@@ -240,6 +240,15 @@ const CSS = `
 .ix-link{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 5}
 .ix-arc{fill:none;stroke:var(--obj2);stroke-width:2.6}
 .ix-axisline{stroke:var(--obj2);stroke-width:2;stroke-dasharray:9 6}
+.ix-vec{stroke:var(--obj2);stroke-width:2.6;stroke-linecap:round}
+.ix-vec-head{fill:var(--obj2)}
+.ix-vec.is-c1{stroke:var(--object-ink)} .ix-vec-head.is-c1{fill:var(--object-ink)}
+.ix-vec.is-c2{stroke:var(--c6, var(--k9, var(--accent)))} .ix-vec-head.is-c2{fill:var(--c6, var(--k9, var(--accent)))}
+.ix-vec.is-c3{stroke:var(--ink-2)} .ix-vec-head.is-c3{fill:var(--ink-2)}
+.ix-vec.is-f{stroke:var(--accent);stroke-width:3} .ix-vec-head.is-f{fill:var(--accent)}
+.ix-level{stroke:var(--object-ink);stroke-width:3;fill:none}
+.ix-level-pt{fill:var(--object-ink)}
+.ix-contour{stroke:var(--muted);stroke-width:1;fill:none;stroke-opacity:.45}
 .ix-imgrid{stroke:var(--object-ink);stroke-width:1;stroke-opacity:.35;fill:none}
 .ix-circle{stroke:var(--ink-2);stroke-width:1.6;fill:none;stroke-dasharray:4 4}
 .ix-circle.is-img{stroke:var(--object-ink);stroke-width:2;stroke-dasharray:none}
