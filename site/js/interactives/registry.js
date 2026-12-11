@@ -3,15 +3,18 @@
 // this: the copybook (v8/copybook.js) and the old look (chapter-sequence.js). The dihedral workshop is mounted by the
 // Algèbre 1 course itself, at its \widget{dihedral} (algebra1-widgets.js).
 export const WORKSHOPS = {
+  't12c-05': [{ id: 'barycentres' }],
   't12c-06': [{ id: 'isometries' }],
   't12c-07': [{ id: 'similitudes' }],
   't12d-04': [{ id: 'similitudes' }],
+  't11s-14': [{ id: 'barycentres' }],
   't11s-15': [{ id: 'similitudes', opts: { directOnly: true } }],
 };
 const LOADERS = {
   similitudes: () => import('./similitudes.js'),
   dihedral: () => import('./dihedral.js'),
   isometries: () => import('./isometries.js'),
+  barycentres: () => import('./barycentres.js'),
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const workshopsFor = (chapterId) => WORKSHOPS[chapterId] || [];
