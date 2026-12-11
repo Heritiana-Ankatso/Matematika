@@ -46,6 +46,8 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium
+      - name: Rebuild the slide exports (not committed)
+        run: python scripts/export-slides.py
       - run: npm run test:browser
       # Same Playwright version as above, so the Node package reuses the browser already downloaded.
       - run: npm install --no-save --ignore-scripts playwright@1.51.0
