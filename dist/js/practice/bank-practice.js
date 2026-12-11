@@ -2,7 +2,7 @@
 // item (convert.js) and mounts it (render.js) with the page's typeset and Réviser's store. Items the converter cannot grade
 // without ambiguity are not touched: the page keeps its statement and its folded answer.
 //   practicable(inst)                      the converted item, or null
-//   mountBankPractice(host, inst, opts)    opts { lang, typeset, store, seed, now }; null when nothing is mounted
+//   mountBankPractice(host, inst, opts)    opts { lang, typeset, store, seed, now, onResult }; null when nothing is mounted
 // "Nouvelles valeurs" draws the same generator at the same level with another seed; the first item of the series alone
 // records into Réviser (objective = generator id, only when the visitor enrolled it).
 import { TEMPLATES, instance } from '../exercises/bank.js';
@@ -23,5 +23,5 @@ export function mountBankPractice(host, inst, opts = {}) {
     }
     return null;
   } : undefined;
-  return mountPractice(host, first, { lang: opts.lang, typeset: opts.typeset, store: opts.store, now: opts.now, seed: opts.seed, renew });
+  return mountPractice(host, first, { lang: opts.lang, typeset: opts.typeset, store: opts.store, now: opts.now, seed: opts.seed, onResult: opts.onResult, renew });
 }
