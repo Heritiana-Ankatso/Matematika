@@ -9,6 +9,8 @@ import * as S from '../dist/js/interactives/similitude-model.js';
 import * as W from '../dist/js/interactives/similitudes.js';
 import * as D from '../dist/js/interactives/dihedral-model.js';
 import { QUESTIONS as DQ } from '../dist/js/interactives/dihedral.js';
+import * as A from '../dist/js/interactives/affine-model.js';
+import * as I from '../dist/js/interactives/isometries.js';
 import { WORKSHOPS, workshopHosts } from '../dist/js/interactives/registry.js';
 
 const close = (p, q, eps = 1e-9) => Math.hypot(p[0] - q[0], p[1] - q[1]) < eps;
@@ -236,6 +238,7 @@ test('registry: the chapters with a workshop exist and both chapter views mount 
   for (const id of Object.keys(WORKSHOPS)) assert.ok(ids.has(id), id);
   assert.match(workshopHosts('t11s-15'), /data-ix="similitudes"/);
   assert.match(workshopHosts('t11s-15'), /directOnly/);
+  assert.match(workshopHosts('t12c-06'), /data-ix="isometries"/);
   assert.equal(workshopHosts('seconde-01'), '');
   const copybook = readFileSync(new URL('../dist/js/v8/copybook.js', import.meta.url), 'utf8');
   const sequence = readFileSync(new URL('../dist/js/chapter-sequence.js', import.meta.url), 'utf8');
@@ -243,5 +246,97 @@ test('registry: the chapters with a workshop exist and both chapter views mount 
   assert.match(copybook, /lazyWorkshop/); assert.match(sequence, /lazyWorkshop/);
   assert.match(a1, /interactives\/dihedral\.js/);
   // no dashes in the visible text of the workshops (house rule); the minus sign − is fine
-  for (const f of ['kit.js', 'similitudes.js', 'dihedral.js', 'registry.js']) assert.doesNotMatch(readFileSync(new URL(`../dist/js/interactives/${f}`, import.meta.url), 'utf8'), /[—–]/, f);
+  for (const f of ['kit.js', 'similitudes.js', 'dihedral.js', 'registry.js', 'affine-model.js', 'isometries.js']) assert.doesNotMatch(readFileSync(new URL(`../dist/js/interactives/${f}`, import.meta.url), 'utf8'), /[—–]/, f);
+});
+
+test('affine maps: three points and their images, Δ, invariant points, the course\'s classification', () => {
+  for (let i = 0; i < 200; i++) {
+    const P = [pt(), pt(), pt()], Q = [pt(), pt(), pt()], f = A.fromThree(...P, ...Q);
+    if (A.aligned(...P)) { assert.equal(f, null); continue; }
+    P.forEach((p, j) => assert.ok(close(A.apply(f, p), Q[j], 1e-7)));
+    // an affine map keeps barycentres: the image of the midpoint is the midpoint of the images
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    assert.ok(close(A.apply(f, mid(P[0], P[1])), mid(Q[0], Q[1]), 1e-7));
+    const inv = A.invariant(f);
+    if (inv.point) assert.ok(close(A.apply(f, inv.point), inv.point, 1e-6));
+    if (inv.kind === 'line') { const r = (inv.dir * Math.PI) / 180, M = [inv.point[0] + 2 * Math.cos(r), inv.point[1] + 2 * Math.sin(r)]; assert.ok(close(A.apply(f, M), M, 1e-6)); }
+  }
+  // x′ = −y + 1, y′ = x + 2: rotation of angle π/2 about (−1/2 ; 3/2)
+  let f = { m: [[0, -1], [1, 0]], c: [1, 2] }, nat = A.nature(f);
+  assert.equal(nat.kind, 'displacement'); assert.equal(nat.describe.kind, 'rotation'); assert.equal(nat.describe.angle, 90);
+  assert.ok(close(nat.inv.point, [-0.5, 1.5])); assert.deepEqual(I.analytic(f), ['x′ = −y + 1', 'y′ = x + 2']);
+  // x′ = y, y′ = x: the reflection in y = x
+  f = { m: [[0, 1], [1, 0]], c: [0, 0] }; nat = A.nature(f);
+  assert.equal(nat.kind, 'antidisplacement'); assert.equal(nat.describe.kind, 'reflection'); assert.equal(A.invariant(f).kind, 'line'); assert.equal(A.invariant(f).dir, 45);
+  assert.equal(A.det2(f.m), -1);
+  // Δ = 1 is not enough
+  f = { m: [[2, 1], [1, 1]], c: [0, 1] }; assert.equal(A.det2(f.m), 1); assert.equal(A.nature(f).kind, 'affine'); assert.equal(A.isIsometry(f), false);
+  // Δ = 0: the plane is flattened
+  assert.equal(A.nature({ m: [[1, 2], [2, 4]], c: [0, 0] }).kind, 'flat');
+  // identity, translation: the plane, then no invariant point
+  assert.equal(A.invariant({ m: [[1, 0], [0, 1]], c: [0, 0] }).kind, 'plane');
+  assert.equal(A.invariant({ m: [[1, 0], [0, 1]], c: [2, -1] }).kind, 'none');
+  // complex and analytic forms agree
+  for (let i = 0; i < 50; i++) {
+    const s = { a: pt(), b: pt(), conj: i % 2 === 1 }; if (Math.hypot(...s.a) < 1e-9) continue;
+    const g = A.fromComplex(s), M = pt();
+    assert.ok(close(A.apply(g, M), map(s, M), 1e-9)); assert.deepEqual(A.toComplex(g), s);
+    assert.equal(A.det2(g.m) > 0, !s.conj);
+  }
+});
+
+test('isometries: two reflections give a translation of vector 2 H₁H₂ or a rotation of angle 2θ', () => {
+  for (let i = 0; i < 200; i++) {
+    const P1 = pt(), Q1 = pt(), P2 = pt(); let Q2 = pt();
+    if (close(P1, Q1) || close(P2, Q2)) continue;
+    if (i % 4 === 0) Q2 = [P2[0] + Q1[0] - P1[0], P2[1] + Q1[1] - P1[1]]; // parallel axes
+    const r = A.twoReflections(P1, Q1, P2, Q2), M = pt();
+    const direct = map(r.s2, map(r.s1, M));
+    assert.ok(close(map(r.f, M), direct, 1e-7));
+    // each reflection fixes its own line and is an involution
+    assert.ok(close(map(r.s1, P1), P1, 1e-7) && close(map(r.s1, Q1), Q1, 1e-7));
+    assert.ok(close(map(r.s1, map(r.s1, M)), M, 1e-7));
+    if (r.kind === 'translation') assert.ok(close(direct, [M[0] + r.vector[0], M[1] + r.vector[1]], 1e-7));
+    else if (r.kind === 'rotation') {
+      const t = (r.angle * Math.PI) / 180, u = [M[0] - r.centre[0], M[1] - r.centre[1]];
+      assert.ok(close(direct, [r.centre[0] + u[0] * Math.cos(t) - u[1] * Math.sin(t), r.centre[1] + u[0] * Math.sin(t) + u[1] * Math.cos(t)], 1e-6));
+      assert.ok(Math.abs(S.turn(r.angle - 2 * r.theta)) < 1e-9);
+    } else assert.ok(close(direct, M, 1e-7));
+  }
+  let r = A.twoReflections([0, 0], [0, 1], [3, 0], [3, 1]);
+  assert.equal(r.kind, 'translation'); assert.ok(close(r.vector, [6, 0]));
+  r = A.twoReflections([0, 0], [1, 0], [0, 0], [1, 1]);
+  assert.equal(r.kind, 'rotation'); assert.equal(r.theta, 45); assert.equal(r.angle, 90);
+});
+
+test('isometries: every self-check answer is right', () => {
+  const Q = Object.fromEntries(I.QUESTIONS.map((q) => [q.id, q]));
+  assert.equal(I.QUESTIONS.length, Object.keys(Q).length, 'unique ids');
+  for (const q of I.QUESTIONS) { assert.ok(q.answer >= 0 && q.answer < q.choices.length, q.id); assert.equal(new Set(q.choices).size, q.choices.length, q.id); assert.ok(q.why.length > 20, q.id); }
+  const ans = (id) => Q[id].choices[Q[id].answer];
+  let nat = A.nature({ m: [[0, -1], [1, 0]], c: [1, 2] });
+  assert.ok(close(nat.describe.centre, [-0.5, 1.5])); assert.equal(K.angle(nat.describe.angle).text, 'π/2');
+  assert.match(ans('rotation-analytic'), /\(−1\/2 ; 3\/2\).*π\/2/);
+  assert.equal(A.nature({ m: [[0, 1], [1, 0]], c: [0, 0] }).describe.kind, 'reflection'); assert.equal(ans('swap'), 'la réflexion d’axe y = x');
+  assert.equal(A.isIsometry({ m: [[2, 1], [1, 0 + 1]], c: [0, 1] }), false); assert.match(ans('det-not-enough'), /^Non/);
+  assert.ok(close(A.twoReflections([0, 0], [0, 1], [3, 0], [3, 1]).vector, [6, 0])); assert.match(ans('parallel'), /longueur 6/);
+  const sec = A.twoReflections([0, 0], [1, 0], [0, 0], [Math.cos(Math.PI / 6), Math.sin(Math.PI / 6)]);
+  assert.ok(Math.abs(sec.angle - 60) < 1e-9); assert.equal(ans('secant'), 'la rotation r(Ω, π/3)');
+  let d = S.describe({ a: [0, 1], b: [0, 0], conj: true });
+  assert.equal(d.kind, 'reflection'); assert.equal(W.lineText(d.axis), 'y = x'); assert.equal(ans('iz-bar'), 'la réflexion d’axe y = x');
+  d = S.describe({ a: [1, 0], b: [0, 2], conj: true });
+  assert.equal(d.kind, 'reflection'); assert.equal(ans('zbar-2i'), `la réflexion d’axe ${W.lineText(d.axis)}`);
+  d = S.describe({ a: [-1, 0], b: [1, 1], conj: true });
+  assert.equal(d.kind, 'glide'); assert.equal(W.lineText(d.axis), 'x = 0,5'); assert.ok(close(d.vector, [0, 1]));
+  assert.equal(ans('glide'), 'la symétrie glissée d’axe x = 1/2 et de vecteur d’affixe i');
+  assert.equal(A.invariant({ m: [[1, 0], [0, 1]], c: [1, 0] }).kind, 'none'); assert.equal(ans('no-fixed'), 'une translation de vecteur non nul');
+  for (let i = 0; i < 30; i++) { const f = { a: pt(), b: pt(), conj: true }, g = { a: pt(), b: pt(), conj: true }; if (Math.hypot(...f.a) && Math.hypot(...g.a)) assert.ok(A.det2(A.fromComplex(S.compose(g, f)).m) > 0); }
+  assert.equal(ans('two-anti'), 'un déplacement');
+  const r1 = S.fromParts({ direct: true, centre: [0, 0], k: 1, angle: 60 }), r2 = S.fromParts({ direct: true, centre: [2, 1], k: 1, angle: -60 });
+  assert.equal(S.describe(S.compose(r2, r1)).kind, 'translation'); assert.equal(ans('two-rotations'), 'une translation');
+  assert.equal(ans('three-points'), 'trois points non alignés');
+  assert.equal(ans('area'), 'multipliées par 2');
+  // the text of the classification table follows the model
+  assert.match(I.isometryText({ m: [[-1, 0], [0, 1]], c: [1, 1] }), /^t<sub>u<\/sub> ∘ s<sub>\(D\)<\/sub>, d’axe \(D\) : x = 0,5/);
+  assert.match(I.isometryText({ m: [[1, 0], [0, 1]], c: [2, -1] }), /translation .* 2 − i/);
 });

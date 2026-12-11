@@ -240,6 +240,10 @@ const CSS = `
 .ix-link{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 5}
 .ix-arc{fill:none;stroke:var(--obj2);stroke-width:2.6}
 .ix-axisline{stroke:var(--obj2);stroke-width:2;stroke-dasharray:9 6}
+.ix-imgrid{stroke:var(--object-ink);stroke-width:1;stroke-opacity:.35;fill:none}
+.ix-circle{stroke:var(--ink-2);stroke-width:1.6;fill:none;stroke-dasharray:4 4}
+.ix-circle.is-img{stroke:var(--object-ink);stroke-width:2;stroke-dasharray:none}
+.ix-axisline.is-one{stroke:var(--k1, var(--accent))}
 .ix-axisline.is-second{stroke-width:1.2;stroke-dasharray:2 6;opacity:.8}
 .ix-orbit{fill:none;stroke:var(--accent);stroke-width:1.6}
 .ix-orbit-pt{fill:var(--accent)}
