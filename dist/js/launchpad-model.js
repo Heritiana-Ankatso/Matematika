@@ -57,7 +57,7 @@ export function launchpad({course='',chapter='',decks=null,view='projecteur'}={}
  const auto=board
   ?{href:known?'#automatismes/list':'',detail:course?[`Liste des questions, réglée pour ${T.name}`,`List of questions, set for ${T.name}`]:['Liste des questions de la série','List of the series questions'],why:known?null:noClass}
   :{href:known?'#automatismes/go':'',
-  detail:course?[`Série chronométrée, réglée pour ${T.name}`,`Timed series for ${T.name}`]:['Série chronométrée à projeter','Timed series to project'],why:known?null:noClass};
+  detail:T.here?[`Série chronométrée sur les prérequis de ${T.chTitle}`,`Timed series on the prerequisites of ${T.chTitle}`]:course?[`Série chronométrée, réglée pour ${T.name}`,`Timed series for ${T.name}`]:['Série chronométrée à projeter','Timed series to project'],why:known?null:noClass};
  const bank=T.bank,solutions=T.here&&bank.href?bank.href+'/solutions':bank.href,sheet=T.here&&bank.href?'#sheets':bank.href,generic=(fr,en)=>[fr,en];
  const cours=T.hasDeck&&!board?{href:T.slides.href,detail:pre(['Diaporama','Slides'],T.slides.detail)}:{href:T.lesson.href,detail:T.lesson.detail};
  const by={
