@@ -247,6 +247,12 @@ const CSS = `
 .ix-vec.is-c3{stroke:var(--ink-2)} .ix-vec-head.is-c3{fill:var(--ink-2)}
 .ix-vec.is-f{stroke:var(--accent);stroke-width:3} .ix-vec-head.is-f{fill:var(--accent)}
 .ix-level{stroke:var(--object-ink);stroke-width:3;fill:none}
+.ix-curve{stroke:var(--ink-2);stroke-width:2.6;fill:none;stroke-linejoin:round}
+.ix-curve.is-two{stroke:var(--object-ink)}
+.ix-curve.is-euler{stroke:var(--object-ink);stroke-width:2;stroke-dasharray:6 4}
+.ix-tangent{stroke:var(--obj2);stroke-width:1.6}
+.ix-tangent.is-img{stroke:var(--object-ink);stroke-dasharray:6 5}
+.ix-sub{stroke:var(--obj2);stroke-width:4;stroke-linecap:round}
 .ix-level-pt{fill:var(--object-ink)}
 .ix-contour{stroke:var(--muted);stroke-width:1;fill:none;stroke-opacity:.45}
 .ix-imgrid{stroke:var(--object-ink);stroke-width:1;stroke-opacity:.35;fill:none}

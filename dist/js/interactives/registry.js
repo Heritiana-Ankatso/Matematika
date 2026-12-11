@@ -6,7 +6,9 @@ export const WORKSHOPS = {
   't12c-05': [{ id: 'barycentres' }],
   't12c-06': [{ id: 'isometries' }],
   't12c-07': [{ id: 'similitudes' }],
+  't12c-10': [{ id: 'exp-log' }],
   't12d-04': [{ id: 'similitudes' }],
+  't12d-07': [{ id: 'exp-log' }],
   't11s-14': [{ id: 'barycentres' }],
   't11s-15': [{ id: 'similitudes', opts: { directOnly: true } }],
 };
@@ -15,6 +17,7 @@ const LOADERS = {
   dihedral: () => import('./dihedral.js'),
   isometries: () => import('./isometries.js'),
   barycentres: () => import('./barycentres.js'),
+  'exp-log': () => import('./exp-log.js'),
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const workshopsFor = (chapterId) => WORKSHOPS[chapterId] || [];
