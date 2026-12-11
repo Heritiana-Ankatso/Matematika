@@ -19,7 +19,7 @@ const KIND = {
   activity: ["Activité", "Activity"], code: ["Python", "Python"], widget: ["Explorer", "Explore"],
 };
 // The name of this edition, written into player.html by the build (build/mxbuild/site.py); exports keep the default.
-const SITE_NAME = document.querySelector('meta[name="application-name"]')?.content || "Maths Explorer";
+const SITE_NAME = document.querySelector('meta[name="application-name"]')?.content || "Matematika";
 const UI = {
   stepPrev: ["Étape précédente", "Previous step"], stepNext: ["Étape suivante", "Next step"], all: ["Tout", "All"],
   step: ["Étape", "Step"], prev: ["Diapositive précédente", "Previous slide"], next: ["Diapositive suivante", "Next slide"],

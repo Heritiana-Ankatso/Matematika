@@ -7,6 +7,8 @@ import { liveCourses, livePathways } from '../live-curriculum.js';
 import { LYCEE_CHAPTERS } from '../world-lines.js';
 import { keepOnRuling } from '../seyes-rhythm.js';
 import { topBar, bindMenu, foldGroup, sayer, E } from './kit.js';
+import { lyceeTabs, resumeOf } from './lycee-frame.js';
+import { getClassroom } from '../teacher-state.js';
 
 const P = (fr, en) => [fr, en];
 // the class notebooks (Malagasy, French) and the one without lessons yet (International), in the owner's order
@@ -34,7 +36,12 @@ export function lyceePage({ t, lang, siteName, course = '' }) {
     const small = levels.length ? `${levels.length} ${s(P('classes', 'classes'))} · ${count} ${s(P('chapitres', 'chapters'))}` : s(P('Expériences par niveau', 'Experiments by level'));
     return `<details class="v8-notebook" name="notebook" data-notebook="${nb.id}"${nb.id === openBook ? ' open' : ''}><summary><span class="v8-cover is-${nb.id}" aria-hidden="true"></span><span class="v8-notebook-name"><b>${s(p.name)}</b><small>${small}</small></span></summary><div class="v8-notebook-body"><p>${s(nb.line)}</p>${body}</div></details>`;
   };
-  return `<div class="v8">${topBar({ t, world: 'lycee', siteName, lang })}<main id="main" tabindex="-1" class="v8-wrap v8-copybook v8-lycee">`
+  let remembered = { course: '', chapter: '' };
+  try { remembered = getClassroom(); } catch { /* storage blocked: no shortcut */ }
+  const resume = resumeOf(remembered, { chapters: LYCEE_CHAPTERS, courses: liveCourses }, L);
+  const resumeLine = resume ? `<p class="v8-resume"><a class="v8-btn is-accent" href="${E(resume.href)}" data-resume>${s(P('Reprendre', 'Resume'))} : ${E(resume.label)}</a> <a class="v8-btn" href="#teacher">${s(P('En classe', 'In class'))}</a></p>` : '';
+  return `<div class="v8">${topBar({ t, world: 'lycee', siteName, lang })}${lyceeTabs({ t, page: 'resources', course: remembered.course })}<main id="main" tabindex="-1" class="v8-wrap v8-copybook v8-lycee">`
+    + resumeLine
     + `<h1>${s(P('Le lycée', 'The lycée'))}</h1><p>${s(P('Trois cahiers, un par programme. Ouvre le tien, puis ta classe : chaque chapitre a son cours, ses exercices et son diaporama.', 'Three notebooks, one per curriculum. Open yours, then your class: every chapter has its lesson, its exercises and its slides.'))}</p>`
     + `<div class="v8-notebooks" data-fold-group="notebook">${NOTEBOOKS.map(book).join('')}</div>`
     + `</main></div>`;

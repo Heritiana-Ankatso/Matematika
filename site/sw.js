@@ -1,4 +1,4 @@
-/* Maths Explorer service worker: the application shell always starts, and what was opened stays available offline.
+/* Matematika service worker: the application shell always starts, and what was opened stays available offline.
    Contract and limits: docs/OFFLINE.md. The build (build/mxbuild/offline.py) replaces the next line by the manifest of
    the shell: { version, bytes, files: [[path, sha1 of the content cut to 10 characters], ...], known: [[path, sha1], ...] }.
    `files` is precached; `known` (every other module) is cached when a page first uses it, after its content is checked. */
@@ -173,7 +173,7 @@ const OFFLINE_PAGE = back => `<!doctype html><html lang="fr"><meta charset="utf-
 <main><h1>Hors connexion</h1>
 <p>Ce document n’a pas encore été ouvert sur cet appareil : il n’est pas disponible sans connexion. Les pages et les documents déjà ouverts le restent.</p>
 <p lang="en">Offline: this document has not been opened on this device yet, so it is not available without a connection. Pages and documents you already opened remain available.</p>
-<p><a href="${back}">Retour à Maths Explorer · Back to Maths Explorer</a></p></main></html>`;
+<p><a href="${back}">Retour à Matematika · Back to Matematika</a></p></main></html>`;
 
 // Nothing in the network, nothing in the caches.
 async function miss(event, request, path) {

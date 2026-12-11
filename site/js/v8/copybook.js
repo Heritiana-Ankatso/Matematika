@@ -19,6 +19,7 @@ import { topBar, bindMenu, bindSheets, sheet, sayer, E } from './kit.js';
 import { chapterPrerequisites } from '../prerequisite-paths.js';
 import { chapterSplit, lessonBySeance, KIND_LABEL } from '../sequence-split.js';
 import { getTools } from '../teacher-state.js';
+import { launchpad } from '../launchpad-model.js';
 
 const P = (fr, en) => [fr, en];
 const catalog = liveCompanionCatalog(completeCatalog);
@@ -41,6 +42,31 @@ export function fileLink(f, L, s) {
   return `<li><a href="./${E(assetHref(edition.path.replace(/^\.\//, '')))}" target="_blank" rel="noopener">${label}</a> <small>PDF · ${edition.pages} p.${note}</small></li>`;
 }
 
+// The chapter bar: sticky under the top bar, for the teacher in class. Back to En classe, then the phases of the launch
+// pad for this chapter (launchpad-model.js keeps every address): starters, lesson (this page), slides, exercises,
+// answer keys, worksheets. A phase with no target is shown dimmed with its reason, never hidden.
+const BAR_PHASES = [
+  ['automatismes', P('Automatismes', 'Starters')],
+  ['cours', P('Diaporama', 'Slides')],
+  ['exercices', P('Exercices', 'Exercises')],
+  ['correction', P('Corrigés', 'Solutions')],
+  ['bilan', P('Fiches', 'Worksheets')],
+];
+export function chapterBar(c, { t, s }) {
+  const phases = launchpad({ course: c.course, chapter: c.id, decks: [{ id: c.id, course: c.course, editions: { fr: true } }] });
+  const item = ([id, label]) => {
+    const ph = phases.find((x) => x.id === id);
+    const external = ph?.href?.includes('player.html');
+    return ph?.href
+      ? `<a href="${E(ph.href)}"${external ? ' target="_blank" rel="noopener"' : ''}>${s(label)}</a>`
+      : `<span class="is-off" aria-disabled="true" title="${E(t(ph?.why || P('Non disponible.', 'Not available.')))}">${s(label)}</span>`;
+  };
+  return `<nav class="v8-chapterbar" aria-label="${s(P('Outils de la séance pour ce chapitre', 'Class tools for this chapter'))}"><div class="v8-wrap">`
+    + `<a class="v8-back" href="#teacher">← ${s(P('En classe', 'In class'))}</a>`
+    + `<a href="#chapter/${E(c.id)}" data-bar-top aria-current="page">${s(P('Cours', 'Lesson'))}</a>`
+    + BAR_PHASES.map(item).join('') + '</div></nav>';
+}
+
 export function copybookPage({ t, lang, siteName, id }) {
   const s = sayer(lang), c = chapterById(id);
   const course = liveCourses.find((x) => x.id === c?.course);
@@ -48,7 +74,7 @@ export function copybookPage({ t, lang, siteName, id }) {
   const L = lang === 'fr' ? 0 : 1;
   const same = catalog.chapters.filter((x) => x.course === c.course);
   const prev = same.find((x) => x.number === c.number - 1), next = same.find((x) => x.number === c.number + 1);
-  return `<div class="v8">${topBar({ t, world: 'lycee', siteName, lang })}<main id="main" tabindex="-1" class="v8-wrap v8-copybook v8-chapter" data-chapter="${E(c.id)}">`
+  return `<div class="v8">${topBar({ t, world: 'lycee', siteName, lang })}${chapterBar(c, { t, s })}<main id="main" tabindex="-1" class="v8-wrap v8-copybook v8-chapter" data-chapter="${E(c.id)}">`
     + `<p class="v8-where"><a href="#resources/${E(c.course)}">${E(pick(course?.title, 0) || c.course)}</a> · ${s(P('Chapitre', 'Chapter'))} ${c.number}</p>`
     + `<h1>${E(pick(c.title, L))}</h1>`
     + `<p class="v8-actions">${chapterPrerequisites(c.id).length ? `<button class="v8-btn" type="button" data-sheet-open="v8-before">${s(P('Avant de commencer', 'Before you start'))}</button> ` : ''}<button class="v8-btn" type="button" data-sheet-open="v8-exercises">${s(P('Exercices', 'Exercises'))}</button> <button class="v8-btn" type="button" data-sheet-open="v8-about">${s(P('Le chapitre', 'The chapter'))}</button> <a class="v8-btn" href="${E(assetHref('./slides/player.html'))}&amp;deck=${E(c.id)}" target="_blank" rel="noopener">${s(P('Projeter', 'Project'))}</a></p>`
@@ -138,6 +164,12 @@ export function bindCopybook(root, { lang }) {
   const controller = new AbortController();
   let cancelled = false;
   stops.push(() => { cancelled = true; controller.abort(); });
+  const top = root.querySelector('[data-bar-top]');
+  if (top) {
+    const toCourse = (e) => { e.preventDefault(); page.querySelector('h1')?.scrollIntoView({ block: 'start' }); };
+    top.addEventListener('click', toCourse);
+    stops.push(() => top.removeEventListener('click', toCourse));
+  }
   const courseBox = page.querySelector('[data-v8-course]');
   // « Avant de commencer »: filled on first opening; the address #chapter/<id>/demarrer opens it at once
   const before = root.querySelector('#v8-before');

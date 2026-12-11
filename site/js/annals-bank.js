@@ -71,7 +71,7 @@ export function bindAnnals(root,records=ANNALS){
    if(e.target.closest('[data-annal-retry]')){load(d);return;}
    const button=e.target.closest('[data-annal-print]');if(!button)return;
    const r=chosen.find(x=>x.id===d.dataset.annal);button.disabled=true;
-   try{const data=await read(r);if(disposed)return;await printMarkup(`<div class="gen-paper bank-print annal-print"><h1>${E(title(r))}</h1><p>${E(r.session)} · ${E(r.stream)}</p>${versioned(data.question)}${button.dataset.annalPrint==='teacher'?'<h2>Correction</h2>'+versioned(data.solution):''}<p>APMEP / CoopMaths · CC BY-SA. Présentation adaptée par Maths Explorer.</p></div>`);}finally{button.disabled=false;}
+   try{const data=await read(r);if(disposed)return;await printMarkup(`<div class="gen-paper bank-print annal-print"><h1>${E(title(r))}</h1><p>${E(r.session)} · ${E(r.stream)}</p>${versioned(data.question)}${button.dataset.annalPrint==='teacher'?'<h2>Correction</h2>'+versioned(data.solution):''}<p>APMEP / CoopMaths · CC BY-SA. Présentation adaptée par Matematika.</p></div>`);}finally{button.disabled=false;}
   };
   form?.addEventListener('input',input);form?.addEventListener('reset',reset);form?.addEventListener('submit',submit);more.addEventListener('click',next);list.addEventListener('toggle',toggle,true);list.addEventListener('click',click);syncFilters();paint();
   cleanups.push(()=>{form?.removeEventListener('input',input);form?.removeEventListener('reset',reset);form?.removeEventListener('submit',submit);more.removeEventListener('click',next);list.removeEventListener('toggle',toggle,true);list.removeEventListener('click',click);});
