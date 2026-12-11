@@ -13,15 +13,15 @@ import { observeSvgNavigation } from "./canvas-navigation.js";
 import { discoveryChapters, companionChapters } from "./catalogue-data.js";
 import { needsOf, v8RouteOf, worldOf } from "./routes.js";
 import { V8_ACTIVE, WORLDS, enterWorld, leaveWorld } from "./v8.js";
-import { topBar as v8TopBar, bindMenu as v8BindMenu } from "./v8/kit.js";
-// The name of this edition (Maths Explorer or Matematika), written into index.html by the build (build/mxbuild/site.py).
+import { topBar as v8TopBar, bindMenu as v8BindMenu, lyceeTabs } from "./v8/kit.js";
+// The name of this edition (Matematika; Maths Explorer in the limited edition), written into index.html by the build (build/mxbuild/site.py).
 // Last class and chapter chosen in En classe, as a short label for the home page door (null when none).
 function homeClassroom(t) {
   const { course, chapter } = teacherState.getClassroom(), ch = chapter && discoveryChapters.find((c) => c.id === chapter);
   const name = ch ? t(ch.title) : course ? ({ seconde: "Seconde", premiere: "Première", terminale: "Terminale", expertes: "Expertes", stmg: "STMG" }[course] || course) : "";
   return name ? { label: name } : null;
 }
-const SITE_NAME = document.querySelector('meta[name="application-name"]')?.content || "Maths Explorer";
+const SITE_NAME = document.querySelector('meta[name="application-name"]')?.content || "Matematika";
 import { icon } from "./icons.js";
 import { currentTheme, toggleTheme, installPresenting } from "./ui.js";
 import { illuminateFeedback } from "./motion.js";
@@ -311,7 +311,7 @@ function drawV8() {
 // Every page of the Musée also wears the museum strip (Retour, Grand hall, the room, all rooms) and ends with the walk to
 // the neighbouring rooms (js/v8/museum-nav.js); `r` is the route.
 const museumSay = (p) => esc(t(p));
-const v8Frame = (world, r) => inChosenLanguage(() => `<div class="v8 v8-frame">${v8TopBar({ t, world: world === "home" ? "" : world, siteName: SITE_NAME, lang })}${world === "musee" && museumNav ? museumNav({ say: museumSay, room: roomOfRoute(r), here: roomOfRoute(r) && !isRoomPage(r) ? true : null }) : ""}</div>`);
+const v8Frame = (world, r) => inChosenLanguage(() => `<div class="v8 v8-frame">${v8TopBar({ t, world: world === "home" ? "" : world, siteName: SITE_NAME, lang, classActive: r.page === "teacher" })}${world === "lycee" ? lyceeTabs({ t, page: r.page, course: teacherState.getClassroom().course }) : ""}${world === "musee" && museumNav ? museumNav({ say: museumSay, room: roomOfRoute(r), here: roomOfRoute(r) && !isRoomPage(r) ? true : null }) : ""}</div>`);
 const v8Foot = (world, r) => world === "musee" && museumFoot ? inChosenLanguage(() => `<div class="v8">${museumFoot({ say: museumSay, room: roomOfRoute(r) })}</div>`) : "";
 // Stops everything the page on screen runs (figures, observers, experiments).
 function teardown() {

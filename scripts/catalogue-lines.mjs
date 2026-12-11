@@ -5,6 +5,7 @@
 // - site/js/discovery-context-data.js: for every address of the site index (discovery.js, live in this edition), its first
 //   field and the four resources that follow the idea: the box "Cette idée dans le site" at the end of a page, without
 //   loading every collection to build the index.
+// - site/js/exercises/bank-index.js: the classes of the exercise bank and the chapters that have exercises, small.
 // - site/js/world-lines.js: what the landing pages of the v8 worlds name and count (design v8, docs/DESIGN_V8.md):
 //   every entry of the museum's collections with its title, and the levels of the Olympiad problems.
 // Run by build/mxbuild/content_index.py (`make site`, needs dist/js/resources-data.js); `--print` prints both as JSON.
@@ -25,6 +26,8 @@ const { ERRORS } = await import('../site/js/errors-data.js');
 const { PEOPLE, ADVANCES } = await import('../site/js/history-data.js');
 const { BIOGRAPHIES, STORIES } = await import('../site/js/reading-content.js');
 const { STRATEGIES } = await import('../site/js/olympiad-content.js');
+const { CLASSES, chaptersOf } = await import('../site/js/exercises/bank.js');
+const { MADA_CHAPTERS } = await import('../site/js/exercises/bank-mada-index.js');
 
 const pick = (x, keys) => Object.fromEntries(keys.filter((k) => x[k] !== undefined).map((k) => [k, x[k]]));
 const lines = {
@@ -71,6 +74,7 @@ const files = {
   'site/js/catalogue-lines.js': module('lab/registry.js, content.js and challenges/registry.js', lines),
   'site/js/discovery-context-data.js': module('the site index of discovery.js', { DISCOVERY_CONTEXT: context }),
   'site/js/world-lines.js': module('content.js, the challenges, intuition, fractals, errors, history, reading, Olympiad data and the companion catalogue', worlds),
+  'site/js/exercises/bank-index.js': module('exercises/bank.js (the launch pad and the chapter bar read it so that they do not load every generator)', { BANK_CLASSES: CLASSES, BANK_CHAPTERS: Object.fromEntries([...new Set([...CLASSES.map((c) => c.id), ...Object.keys(MADA_CHAPTERS)])].map((id) => [id, chaptersOf(id)])) }),
 };
 if (process.argv.includes('--print')) process.stdout.write(JSON.stringify(files));
 else for (const [path, text] of Object.entries(files)) writeFileSync(fileURLToPath(new URL('../' + path, import.meta.url)), text);

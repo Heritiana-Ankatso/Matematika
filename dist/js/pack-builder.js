@@ -3,7 +3,7 @@ import {courseLanguage} from "./content-language.js";
 import { liveLibraryCourses as courses, liveCatalog } from './live-curriculum.js';
 import { assetHref, fetchJSON } from './data-loader.js';
 // The name of this edition, written into index.html by the build (content/data/edition.json); printed on the pack cover.
-const SITE_NAME = globalThis.document?.querySelector('meta[name="application-name"]')?.content || 'Maths Explorer';
+const SITE_NAME = globalThis.document?.querySelector('meta[name="application-name"]')?.content || 'Matematika';
 // Custom pack builder and LaTeX sources browser.
 // PDFs are merged in the browser from the files the site already serves; nothing is uploaded.
 import { resourceCatalog as completeCatalog } from './resources-data.js';

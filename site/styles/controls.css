@@ -225,3 +225,24 @@ details > summary:hover::after { color: var(--ink); }
 .v8-chips a:hover { border-color: var(--w-accent); }
 .v8-lede { font-size: 1.1rem; color: var(--w-muted); max-width: 52ch; margin: .7em 0 1.4em; }
 .v8 main:focus:not(:focus-visible), .v8 main:focus { outline: none; }
+
+/* « En classe » in the top bar of every world; the tab row and the chapter bar of the Lycée world (js/v8/lycee-frame.js,
+   js/v8/copybook.js chapterBar). Chrome in the world's interface face; targets 44 px; both rows scroll sideways when a
+   phone is too narrow, nothing wraps under the sticky bar. */
+.v8-class { display: inline-flex; align-items: center; min-height: var(--w-target); padding: 0 .9em; border-radius: 22px; background: var(--w-accent-soft); color: var(--w-ink) !important; font: 700 .95rem var(--w-ui); text-decoration: none; white-space: nowrap; }
+.v8-class:hover, .v8-class[aria-current="page"] { background: var(--w-accent); color: var(--w-accent-ink) !important; }
+.v8-tabs, .v8-chapterbar { font-family: var(--w-ui); background: var(--w-surface); border-bottom: 1px solid var(--w-rule); }
+.v8-tabs .v8-wrap, .v8-chapterbar .v8-wrap { display: flex; gap: var(--w-s1); overflow-x: auto; scrollbar-width: thin; }
+.v8-tabs a, .v8-chapterbar a, .v8-chapterbar .is-off { flex: none; display: inline-flex; align-items: center; min-height: var(--w-target); padding: 0 var(--w-s3); border-bottom: 3px solid transparent; color: var(--w-muted); font: 700 .95rem var(--w-ui); text-decoration: none; white-space: nowrap; }
+.v8-tabs a:hover, .v8-chapterbar a:hover { color: var(--w-ink); }
+.v8-tabs a[aria-current="page"], .v8-chapterbar a[aria-current="page"] { color: var(--w-ink); border-bottom-color: var(--w-accent); }
+.v8-chapterbar { position: sticky; top: var(--w-bar); z-index: 19; }
+.v8-chapterbar .v8-back { color: var(--w-ink); border-right: 1px solid var(--w-rule); margin-right: var(--w-s1); }
+.v8-chapterbar .is-off { opacity: .6; cursor: help; text-decoration: line-through; text-decoration-thickness: 1px; }
+.v8-chapter { scroll-padding-top: calc(var(--w-bar) + var(--w-target) + var(--w-s2)); }
+.v8-chapter h1, .v8-chapter [id] { scroll-margin-top: calc(var(--w-bar) + var(--w-target) + var(--w-s2)); }
+.v8-resume { display: flex; flex-wrap: wrap; gap: var(--w-s2); }
+@media (max-width: 520px) { .v8-bar .v8-wrap { gap: var(--w-s1); } .v8-class { padding: 0 .6em; font-size: .88rem; } .v8-worlds > summary { padding: 0 .65em; } }
+.v8-worlds > summary { white-space: nowrap; }
+@media (max-width: 520px) { .v8-tabs a, .v8-chapterbar a, .v8-chapterbar .is-off { padding: 0 var(--w-s2); } .v8-lang button { min-width: 40px; padding: 0 .4em; } }
+@media (max-width: 400px) { .v8-bar .v8-brand { min-width: 32px; } .v8-bar .v8-brand svg { width: 22px; height: 22px; } .v8-bar .v8-wrap { padding-inline: 10px; gap: 4px; } }

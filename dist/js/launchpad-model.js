@@ -3,8 +3,8 @@
 // seven phases of seance-model.js both read it. Strings are [French, English] pairs.
 import {liveCourses,liveChapterCourse} from './live-curriculum.js';
 import {discoveryChapters} from './catalogue-data.js';
-import {CLASSES,chaptersOf} from './exercises/bank.js';
-import {resolveRef} from './lab/registry.js';
+import {BANK_CLASSES as CLASSES,BANK_CHAPTERS} from './exercises/bank-index.js';
+import {resolveLine as resolveRef} from './lab/lines.js';
 import {assetHref} from './data-loader.js';
 import {PHASES} from './seance-model.js';
 
@@ -13,6 +13,7 @@ export const courseName=id=>SHORT[id]||liveCourses.find(c=>c.id===id)?.title[0]|
 export const chapterOf=id=>discoveryChapters.find(c=>c.id===id);
 export const noClass=['Cette classe n’a pas de générateur.','No generator for this class.'];
 export const deckHref=id=>{const base=assetHref('./slides/player.html');return base+(base.includes('?')?'&':'?')+'deck='+encodeURIComponent(id)+'&lang=fr';};
+const chaptersOf=cls=>BANK_CHAPTERS[cls]||[];
 export const isKnownClass=course=>!course||CLASSES.some(c=>c.id===course);
 
 // The classroom targets of a class and chapter: {bank,slides,lesson,lab}, each {href|'' ,detail|null,why|null}.

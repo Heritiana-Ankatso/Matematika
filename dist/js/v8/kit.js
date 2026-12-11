@@ -21,13 +21,14 @@ export const WORLD_MENU = [
 
 const brandMark = '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path class="bm-arc" d="M90 60A30 30 0 1 1 30 60A30 30 0 1 1 90 60ZM30 0A30 30 0 0 1 0 30M90 0A30 30 0 0 0 120 30M0 90A30 30 0 0 1 30 120M120 90A30 30 0 0 0 90 120"/></svg>';
 
-// Top bar: brand, one folded world menu, search. Nothing else is unfolded by default.
-export function topBar({ t, world, siteName, home = '#home', lang = '' }) {
+// Top bar: brand, one folded world menu, « En classe » (one click from every page, for every audience), language, search.
+// Nothing else is unfolded by default. `classActive`: the page on screen is En classe itself.
+export function topBar({ t, world, siteName, home = '#home', lang = '', classActive = false }) {
   const here = WORLD_MENU.find((w) => w.id === world);
   return `<header class="v8-bar"><div class="v8-wrap"><a class="v8-brand" href="${home}" aria-label="${E(siteName)}">${brandMark}<span>${E(siteName)}</span></a>`
     + `<details class="v8-worlds" data-v8-menu><summary>${E(here ? t(here.name) : t(['Les mondes', 'The worlds']))}</summary><nav class="v8-worlds-list" aria-label="${E(t(['Les quatre mondes', 'The four worlds']))}">`
     + WORLD_MENU.map((w) => `<a href="${w.hash}"${w.id === world ? ' aria-current="page"' : ''}>${E(t(w.name))}<small>${E(t(w.line))}</small></a>`).join('')
-    + `</nav></details><span class="v8-spacer"></span>${lang ? `<div class="v8-lang" role="group" aria-label="${E(t(['Langue', 'Language']))}"><button type="button" data-lang="fr" lang="fr" aria-pressed="${lang === 'fr'}">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="${lang === 'en'}">EN</button></div>` : ''}<a class="v8-icon" href="#search" aria-label="${E(t(['Rechercher', 'Search']))}" title="${E(t(['Rechercher', 'Search']))}">${icon('magnifying-glass', 22)}</a></div></header>`;
+    + `</nav></details><a class="v8-class" href="#teacher"${classActive ? ' aria-current="page"' : ''}>${E(t(['En classe', 'In class']))}</a><span class="v8-spacer"></span>${lang ? `<div class="v8-lang" role="group" aria-label="${E(t(['Langue', 'Language']))}"><button type="button" data-lang="fr" lang="fr" aria-pressed="${lang === 'fr'}">FR</button><button type="button" data-lang="en" lang="en" aria-pressed="${lang === 'en'}">EN</button></div>` : ''}<a class="v8-icon" href="#search" aria-label="${E(t(['Rechercher', 'Search']))}" title="${E(t(['Rechercher', 'Search']))}">${icon('magnifying-glass', 22)}</a></div></header>`;
 }
 
 // A folded list: closed until clicked, one open at a time. `items`: [{ id, title, count, body }] (body is markup).
@@ -112,3 +113,26 @@ export function deckBar({ t, step, steps }) {
   const ground = projectionGround();
   return `<div class="v8-deck-bar" role="group" aria-label="${E(t(['Commandes du diaporama', 'Slide controls']))}"><button class="v8-btn" type="button" data-deck="prev"${step <= 1 ? ' disabled' : ''}>${E(t(['Précédent', 'Previous']))}</button><output data-deck-count aria-live="polite">${step} / ${steps}</output><button class="v8-btn is-accent" type="button" data-deck="next"${step >= steps ? ' disabled' : ''}>${E(t(['Suivant', 'Next']))}</button><button class="v8-btn" type="button" data-deck="all">${E(t(['Tout', 'All']))}</button><span class="v8-spacer"></span><div role="group" aria-label="${E(t(['Fond de projection', 'Projection ground']))}"><button class="v8-btn" type="button" data-ground="clair" aria-pressed="${ground === 'clair'}">${E(t(['Fond clair', 'Light ground']))}</button> <button class="v8-btn" type="button" data-ground="sombre" aria-pressed="${ground === 'sombre'}">${E(t(['Fond sombre', 'Dark ground']))}</button></div></div>`;
 }
+
+// The tab row of the Lycée world (see js/v8/lycee-frame.js): kept here so that the shell loads one module for every frame.
+const P = (fr, en) => [fr, en];
+// pages: the route names (app.js `route().page`) that light the tab; byClass: the remembered class is appended
+export const LYCEE_TABS = [
+  { id: 'teacher', label: P('En classe', 'In class'), href: '#teacher', pages: ['teacher'] },
+  { id: 'resources', label: P('Chapitres', 'Chapters'), href: '#resources', pages: ['resources', 'chapter'], byClass: true },
+  { id: 'bank', label: P('Exercices', 'Exercises'), href: '#bank', pages: ['bank'], byClass: true },
+  { id: 'slides', label: P('Diaporamas', 'Slides'), href: '#slides', pages: ['slides'], byClass: true },
+  { id: 'prepare', label: P('Préparer', 'Prepare'), href: '#prepare', pages: ['prepare', 'quick'] },
+  { id: 'review', label: P('Réviser', 'Review'), href: '#review', pages: ['review'] },
+];
+
+export const tabOfPage = (page) => LYCEE_TABS.find((x) => x.pages.includes(page))?.id || '';
+
+// `page`: the route's page; `course`: the remembered class ('' when none)
+export function lyceeTabs({ t, page, course = '' }) {
+  const here = tabOfPage(page);
+  return `<nav class="v8-tabs" aria-label="${E(t(['Le lycée', 'The lycée']))}"><div class="v8-wrap">`
+    + LYCEE_TABS.map((x) => `<a href="${E(x.byClass && course ? `${x.href}/${course}` : x.href)}"${x.id === here ? ' aria-current="page"' : ''}>${E(t(x.label))}</a>`).join('')
+    + '</div></nav>';
+}
+
