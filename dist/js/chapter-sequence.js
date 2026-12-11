@@ -10,6 +10,7 @@ import { chapterPrerequisites } from './prerequisite-paths.js';
 import { MADA_CHAPTERS } from './exercises/bank-mada-index.js';
 import { chapterSplit, lessonBySeance, KIND_LABEL } from './sequence-split.js';
 import { getTools } from './teacher-state.js';
+import { workshopsFor, workshopHosts, lazyWorkshop } from './interactives/registry.js';
 const P=(fr,en)=>[fr,en], E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Four destinations, none compulsory. The six stage names of the first design stay valid as aliases (old links, tests).
 // « Avant de commencer » (diagnostic check and reactivation of prerequisites, prerequisite-start.js) is shown only for a
@@ -94,7 +95,7 @@ export function mountChapterSequence(c,t){
    const r=await fetch(assetHref(`./slides/data/${encodeURIComponent(c.id)}.json`),{cache:"no-store",signal:controller.signal});if(!r.ok)throw Error(r.status);const deck=await r.json();if(cancelled)return;
    const model=sequenceModel(deck),step=root.dataset.step,fields=goalFields(model.goals,L),chapter=c.files.find(f=>f.kind==='chapter'),teacher=c.files.find(f=>f.kind==='teacher');
    if(!fields.length && model.tasks.length)fields.push({label:P('Objectifs proposés à partir des tâches du chapitre','Suggested objectives drawn from the chapter tasks')[L],body:'<ol>'+model.tasks.slice(0,4).map(s=>'<li>'+s.b[L]+'</li>').join('')+'</ol>'});
-      const hasExplore=(c.labs||[]).length>0||model.activities.length>0;
+      const hasExplore=(c.labs||[]).length>0||model.activities.length>0||workshopsFor(c.id).length>0;
    const start=hasExplore?`<aside class="chapter-start"><a href="#chapter/${c.id}/manipuler">${P('Commencer par une figure à manipuler','Start with a hands-on figure')[L]} →</a></aside>`:'';
    let html='';
    if(step==='cours'){
@@ -108,9 +109,10 @@ export function mountChapterSequence(c,t){
    }
    if(step==='manipuler'){
     html=`<h2>${P('Chercher avant de formaliser','Investigate before formalising')[L]}</h2><p>${P('Fais une prévision, teste-la, puis formule une conjecture. Une observation ne remplace pas une démonstration.','Make a prediction, test it, then formulate a conjecture. Observation does not replace proof.')[L]}</p>`;
+    html+=workshopHosts(c.id);
     html+=labBlock(c,L);
     html+=model.activities.map((s,i)=>s.k==='widget'&&s.w.type==='lab'?((c.labs||[]).some(r=>r.split('/')[0]===s.w.ref.split('/')[0])?'':`<article class="sequence-card"><h3>${E(s.t[L])}</h3><p>${P('Cette activité est une expérience guidée du laboratoire : prévois, manipule, puis lis l’argument.','This activity is a guided experiment of the laboratory: predict, handle, then read the argument.')[L]}</p><a class="secondary" href="#lab/${E(s.w.ref)}">${P('Ouvrir dans le laboratoire','Open in the laboratory')[L]}</a></article>`):s.k==='widget'?`<article class="sequence-card"><h3>${E(s.t[L])}</h3><p>${E(s.b[L])}</p><div class="sequence-experiment" data-widget="${i}"><p class="hint-line"></p><div class="canvas-wrap"></div><div class="wctl"></div><div class="readout"></div></div><details><summary>${P('Mettre en commun','Discuss the findings')[L]}</summary><ul><li>${P('Qu’as-tu modifié ? Qu’est-ce qui reste invariant ?','What did you change? What stayed invariant?')[L]}</li><li>${P('Écris ta conjecture et indique les cas que tu as testés.','Write your conjecture and state the cases you tested.')[L]}</li><li>${P('Cherche un cas qui pourrait la contredire.','Look for a case that could contradict it.')[L]}</li></ul></details></article>`:`<article class="sequence-card"><h3>${E(s.t[L])}</h3>${slideBody(s,c.id,L)}${taskHelp(s,L)}${s.a?`<details><summary>${P('Comparer après la recherche','Compare after investigating')[L]}</summary>${s.a[L]}</details>`:''}</article>`).join('');
-    if(!model.activities.length)html+=`<p>${P('Ce chapitre ne contient pas encore d’activité interactive dédiée. Commence par une question du livret, sur papier, avant de consulter le cours.','This chapter does not yet have a dedicated interactive activity. Start with a booklet question on paper before reading the lesson.')[L]}</p>${fileLink(chapter,L,P('Ouvrir le livret élève','Open the student booklet')[L])}`;
+    if(!model.activities.length&&!workshopsFor(c.id).length)html+=`<p>${P('Ce chapitre ne contient pas encore d’activité interactive dédiée. Commence par une question du livret, sur papier, avant de consulter le cours.','This chapter does not yet have a dedicated interactive activity. Start with a booklet question on paper before reading the lesson.')[L]}</p>${fileLink(chapter,L,P('Ouvrir le livret élève','Open the student booklet')[L])}`;
    }
    // numbered chapters of the five French courses have bank generators; Malagasy chapters have the book's exercises in the bank
    const generated=Object.hasOwn(courseNames,c.course)&&/-\d+$/.test(c.id),inBank=generated||(MADA_CHAPTERS[c.course]||[]).includes(c.id);
@@ -129,6 +131,7 @@ export function mountChapterSequence(c,t){
    root.querySelectorAll('[data-scroll]').forEach(a=>a.onclick=e=>{e.preventDefault();root.querySelector('#'+a.dataset.scroll)?.scrollIntoView({behavior:'instant',block:'start'});});
    if(step==='cours'&&'IntersectionObserver' in window){const toc=root.querySelectorAll('[data-toc]'),seen=new Set(),io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target.id):seen.delete(e.target.id));const first=[...toc].find(a=>seen.has(a.dataset.toc));if(first)toc.forEach(a=>a===first?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));},{rootMargin:'-20% 0px -60% 0px'});root.querySelectorAll('.sequence-card[id^="notion-"]').forEach(el=>io.observe(el));live.push({destroy:()=>io.disconnect()});}
    root.querySelectorAll('.chapter-lab-host').forEach(el=>live.push(lazyLab(el,L)));
+   root.querySelectorAll('[data-ix]').forEach(el=>{const stop=lazyWorkshop(el);live.push({destroy:stop});});
    // the slide widgets' code is fetched only by a chapter that shows one
    const widgets=root.querySelectorAll('[data-widget]');const {mount}=widgets.length?await import('../slides/widgets.js'):{};if(cancelled)return;
    widgets.forEach(el=>{const s=model.activities[+el.dataset.widget];live.push(mount({...s.w,showDelta:false},{host:el.querySelector('.canvas-wrap'),controls:el.querySelector('.wctl'),readout:el.querySelector('.readout'),hint:el.querySelector('.hint-line'),lang:L}));});

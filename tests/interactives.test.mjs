@@ -1,0 +1,247 @@
+// The chapter workshops (site/js/interactives/): the pure maths of the similitudes and of the dihedral groups checked
+// against independent computations, the number writing of the shared kit, every self-check answer recomputed, and the
+// registry and the two chapter views that mount the workshops. Imports the dist/js copies (run make site first).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as K from '../dist/js/interactives/kit.js';
+import * as S from '../dist/js/interactives/similitude-model.js';
+import * as W from '../dist/js/interactives/similitudes.js';
+import * as D from '../dist/js/interactives/dihedral-model.js';
+import { QUESTIONS as DQ } from '../dist/js/interactives/dihedral.js';
+import { WORKSHOPS, workshopHosts } from '../dist/js/interactives/registry.js';
+
+const close = (p, q, eps = 1e-9) => Math.hypot(p[0] - q[0], p[1] - q[1]) < eps;
+// independent complex arithmetic (not the model's)
+const C = {
+  mul: ([a, b], [c, d]) => [a * c - b * d, a * d + b * c],
+  conj: ([a, b]) => [a, -b],
+  add: ([a, b], [c, d]) => [a + c, b + d],
+};
+const map = (f, z) => C.add(C.mul(f.a, f.conj ? C.conj(z) : z), f.b);
+let seed = 7;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return Math.round(((seed / 2147483647) * 12 - 6) * 4) / 4; };
+const pt = () => [rnd(), rnd()];
+
+test('kit: decimal comma, = only when exact, square roots, angles as multiples of π, parsing', () => {
+  assert.equal(K.n(1.5), '1,5');
+  assert.equal(K.n(-0.25), '−0,25');
+  assert.equal(K.eqn(2 / 3), '≈ 0,67');
+  assert.equal(K.eqn(0.5), '= 0,5');
+  assert.equal(K.root(Math.SQRT2).text, '√2');
+  assert.equal(K.root(Math.sqrt(8)).text, '2√2');
+  assert.equal(K.root(2).text, '2');
+  assert.equal(K.angle(45).text, 'π/4');
+  assert.equal(K.angle(-90).text, '−π/2');
+  assert.equal(K.angle(180).text, 'π');
+  assert.equal(K.angle(270).text, '−π/2');
+  assert.equal(K.angle(150).text, '5π/6');
+  assert.equal(K.cx([1, -1]).text, '1 − i');
+  assert.equal(K.cx([0, 1]).text, 'i');
+  assert.equal(K.cx([0, -2]).text, '−2i');
+  assert.equal(K.cx([-0.5, 0]).text, '−0,5');
+  for (const [t, v] of [['2', 2], ['-0,5', -0.5], ['−3/4', -0.75], ['√2/2', Math.SQRT1_2], ['-2√2', -2 * Math.SQRT2], ['', 0]]) assert.ok(Math.abs(K.parseReal(t) - v) < 1e-12, t);
+  for (const t of ['abc', '2+', '1/', '√']) assert.equal(K.parseReal(t), null, t);
+});
+
+test('similitudes: built from centre, ratio and angle; centre fixed, |a| = k, arg a = α (direct) or the axis (indirect)', () => {
+  for (let i = 0; i < 60; i++) {
+    const w = pt(), k = [0.25, 0.5, 1.5, 2, 3][i % 5], ang = -180 + 15 * (i % 24);
+    const f = S.fromParts({ direct: true, centre: w, k, angle: ang });
+    assert.ok(close(map(f, w), w));
+    assert.ok(Math.abs(Math.hypot(...f.a) - k) < 1e-9);
+    assert.ok(Math.abs(Math.cos((ang * Math.PI) / 180) * k - f.a[0]) < 1e-9 && Math.abs(Math.sin((ang * Math.PI) / 180) * k - f.a[1]) < 1e-9);
+    // indirect: the centre is fixed, a point of the axis (D) is sent to ω + k (M − ω), one of (D′) to ω − k (M − ω)
+    const theta = -75 + 15 * (i % 12), g = S.fromParts({ direct: false, centre: w, k, angle: theta }), u = [Math.cos((theta * Math.PI) / 180), Math.sin((theta * Math.PI) / 180)];
+    assert.ok(close(map(g, w), w));
+    const M = [w[0] + 2 * u[0], w[1] + 2 * u[1]], N = [w[0] - 2 * u[1], w[1] + 2 * u[0]];
+    assert.ok(close(map(g, M), [w[0] + k * 2 * u[0], w[1] + k * 2 * u[1]]));
+    assert.ok(close(map(g, N), [w[0] - k * (N[0] - w[0]), w[1] - k * (N[1] - w[1])]));
+  }
+});
+
+test('similitudes: the one that sends A to A′ and B to B′, direct and indirect; inverse; composition', () => {
+  for (let i = 0; i < 80; i++) {
+    const A = pt(), B = pt(), A2 = pt(), B2 = pt();
+    if (close(A, B) || close(A2, B2)) continue;
+    for (const direct of [true, false]) {
+      const f = S.fromTwoPoints(A, B, A2, B2, direct);
+      assert.ok(close(map(f, A), A2) && close(map(f, B), B2));
+      assert.equal(f.conj, !direct);
+      const M = pt(); assert.ok(close(map(S.inverse(f), map(f, M)), M));
+      const g = S.fromParts({ direct: i % 2 === 0, centre: pt(), k: 2, angle: 30 });
+      assert.ok(close(map(S.compose(g, f), M), map(g, map(f, M))), 'g ∘ f applies f first');
+      assert.equal(S.compose(g, f).conj, f.conj !== g.conj);
+    }
+  }
+  assert.equal(S.fromTwoPoints([1, 1], [1, 1], [0, 0], [1, 0]), null);
+});
+
+test('similitudes: nature, centre, axes, analytic form, as in the course', () => {
+  // the lesson example: z′ = 2z̄ + 3i has centre i, axis y = 1, and sends A(1 − i) to A′(2 + 5i)
+  const ex = { a: [2, 0], b: [0, 3], conj: true }, d = S.describe(ex);
+  assert.equal(d.kind, 'indirect');
+  assert.ok(close(d.centre, [0, 1]));
+  assert.equal(W.lineText(d.axis), 'y = 1');
+  assert.equal(W.lineText(d.second), 'x = 0');
+  assert.ok(close(map(ex, [1, -1]), [2, 5]));
+  assert.equal(W.formula(ex), 'z′ = 2z̄ + 3i');
+  assert.deepEqual(W.analyticText(ex), ['x′ = 2x', 'y′ = −2y + 3']);
+  const cases = [
+    [{ a: [1, 1], b: [1, -1], conj: false }, 'similitude', 'z′ = (1 + i)z + 1 − i', [1, 1]],
+    [{ a: [0, 1], b: [0, 0], conj: false }, 'rotation', 'z′ = iz', [0, 0]],
+    [{ a: [-2, 0], b: [3, 0], conj: false }, 'homothety', 'z′ = −2z + 3', [1, 0]],
+    [{ a: [-1, 0], b: [2, 2], conj: false }, 'central', 'z′ = −z + 2 + 2i', [1, 1]],
+    [{ a: [1, 0], b: [2, -1], conj: false }, 'translation', 'z′ = z + 2 − i', null],
+    [{ a: [-1, 0], b: [2, 0], conj: true }, 'reflection', 'z′ = −z̄ + 2', null],
+    [{ a: [0, 1], b: [0, 0], conj: true }, 'reflection', 'z′ = iz̄', null],
+    [{ a: [1, 0], b: [2, 0], conj: true }, 'glide', 'z′ = z̄ + 2', null],
+    [{ a: [1, 0], b: [0, 0], conj: false }, 'identity', 'z′ = z', null],
+  ];
+  for (const [f, kind, text, centre] of cases) {
+    const e = S.describe(f);
+    assert.equal(e.kind, kind, text);
+    assert.equal(W.formula(f), text);
+    if (centre) assert.ok(close(e.centre, centre), text); else assert.equal(e.centre, null, text);
+  }
+  assert.equal(W.lineText(S.describe({ a: [-1, 0], b: [2, 0], conj: true }).axis), 'x = 1');
+  assert.equal(W.lineText(S.describe({ a: [0, 1], b: [0, 0], conj: true }).axis), 'y = x');
+  // a reflection fixes every point of its axis; a glide moves every point by its vector along the axis' direction
+  for (let i = 0; i < 40; i++) {
+    const theta = -75 + 15 * (i % 12), w = pt(), refl = S.fromParts({ direct: false, centre: w, k: 1, angle: theta }), rd = S.describe(refl);
+    assert.equal(rd.kind, theta === 0 && false ? '' : 'reflection');
+    const P = [rd.axis.point[0] + 1.5 * Math.cos((rd.axis.dir * Math.PI) / 180), rd.axis.point[1] + 1.5 * Math.sin((rd.axis.dir * Math.PI) / 180)];
+    assert.ok(close(map(refl, P), P) && close(map(refl, w), w));
+    const t = [Math.cos((theta * Math.PI) / 180), Math.sin((theta * Math.PI) / 180)], glide = { ...refl, b: C.add(refl.b, t) }, gd = S.describe(glide);
+    assert.equal(gd.kind, 'glide');
+    assert.ok(close(gd.vector, t));
+    assert.ok(close(map(glide, gd.axis.point), C.add(gd.axis.point, t)));
+  }
+  // analytic form = the map, on random points
+  for (let i = 0; i < 40; i++) {
+    const f = { a: pt(), b: pt(), conj: i % 2 === 1 }, [r1, r2] = S.analytic(f), M = pt(), [x, y] = M;
+    assert.ok(close([r1[0] * x + r1[1] * y + r1[2], r2[0] * x + r2[1] * y + r2[2]], map(f, M)));
+    // the decomposition: the intermediate point is on the way (rotation then homothety, or reflection then homothety)
+    if (Math.hypot(...f.a) < 0.1) continue;
+    const d2 = S.describe(f), M1 = S.intermediate(f, M);
+    if (d2.centre && M1) {
+      const r = Math.hypot(M[0] - d2.centre[0], M[1] - d2.centre[1]), r1 = Math.hypot(M1[0] - d2.centre[0], M1[1] - d2.centre[1]);
+      assert.ok(Math.abs(r - r1) < 1e-9, 'the first step keeps the distance to the centre');
+      const k = Math.hypot(...f.a), M2 = map(f, M);
+      assert.ok(close(M2, [d2.centre[0] + k * (M1[0] - d2.centre[0]), d2.centre[1] + k * (M1[1] - d2.centre[1])]), 'then the homothety of ratio k');
+    }
+  }
+});
+
+test('similitudes: every self-check answer is right', () => {
+  const Q = Object.fromEntries(W.QUESTIONS.map((q) => [q.id, q]));
+  assert.equal(W.QUESTIONS.length, Object.keys(Q).length, 'unique ids');
+  const ans = (id) => Q[id].choices[Q[id].answer];
+  for (const q of W.QUESTIONS) { assert.ok(q.answer >= 0 && q.answer < q.choices.length, q.id); assert.equal(new Set(q.choices).size, q.choices.length, q.id); assert.ok(q.why.length > 20, q.id); }
+  let d = S.describe({ a: [0, 2], b: [1, 0], conj: false });
+  assert.equal(ans('k-angle'), `k = ${K.n(d.k)} et α = ${K.angle(d.angle).text}`);
+  assert.equal(ans('area'), '9');
+  d = S.describe({ a: [3, 0], b: [-4, 0], conj: false });
+  assert.equal(ans('centre-direct'), K.cx(d.centre).text);
+  assert.equal(ans('write'), W.formula(S.fromParts({ direct: true, centre: [0, 1], k: 2, angle: 90 })));
+  assert.equal(ans('ratio-two'), '5/2');
+  assert.equal(S.describe({ a: [1, 0], b: [2, -1], conj: false }).kind, 'translation');
+  assert.match(ans('translation'), /translation de vecteur d’affixe 2 − i/);
+  d = S.describe({ a: [-2, 0], b: [3, 0], conj: false });
+  assert.equal(ans('homothety'), `l’homothétie de centre ${K.cx(d.centre).text} et de rapport ${K.n(d.hratio)}`);
+  // two fixed points: a = 1, b = 0
+  const f2 = S.fromTwoPoints([0, 0], [1, 2], [0, 0], [1, 2]);
+  assert.equal(S.describe(f2).kind, 'identity'); assert.equal(ans('two-fixed'), 'l’identité');
+  assert.equal(ans('reflection'), `la réflexion d’axe ${W.lineText(S.describe({ a: [-1, 0], b: [2, 0], conj: true }).axis)}`);
+  assert.equal(ans('centre-indirect'), K.cx(S.describe({ a: [2, 0], b: [0, 3], conj: true }).centre).text);
+  for (let i = 0; i < 20; i++) { const f = { a: pt(), b: pt(), conj: true }, g = { a: pt(), b: pt(), conj: true }; if (Math.hypot(...f.a) && Math.hypot(...g.a)) assert.equal(S.compose(g, f).conj, false); }
+  assert.equal(ans('compose-indirect'), 'une similitude directe');
+  assert.equal(S.describe({ a: [0, 1], b: [3, 0], conj: true }).kind, 'glide');
+  assert.equal(ans('glide'), 'une symétrie glissée');
+  // the direct-only workshop (t11s ch. 15) leaves out exactly the indirect questions
+  assert.deepEqual(W.QUESTIONS.filter((q) => q.tags?.includes('indirect')).map((q) => q.id), ['reflection', 'centre-indirect', 'compose-indirect', 'glide']);
+});
+
+test('dihedral: group laws, relations, action on the vertices and the drawn motions agree', () => {
+  for (let n = 3; n <= 8; n++) {
+    const G = D.elements(n);
+    assert.equal(G.length, 2 * n);
+    assert.equal(D.elements(n, true).length, n);
+    for (const x of G) for (const y of G) for (const z of G) {
+      assert.ok(D.eq(D.mul(n, D.mul(n, x, y), z), D.mul(n, x, D.mul(n, y, z))));
+    }
+    for (const x of G) { assert.ok(D.eq(D.mul(n, x, D.inv(n, x)), D.E)); let p = x; let o = 1; while (!D.eq(p, D.E)) { p = D.mul(n, x, p); o++; } assert.equal(o, D.order(n, x)); }
+    const r = D.R(1), t = D.TAU;
+    assert.ok(D.eq(D.mul(n, t, D.mul(n, r, t)), D.R(n - 1)), 'τ r τ = r⁻¹');
+    for (let k = 0; k < n; k++) for (let l = 0; l < n; l++) assert.ok(D.eq(D.mul(n, { k, s: 1 }, { k: l, s: 1 }), D.R(D.mod(k - l, n))));
+    // the plane motions: the image of vertex i by x is the vertex place perm(x)[i], and motion(x ∘ y) = motion(x) after motion(y)
+    for (const x of G) {
+      const P = D.perm(n, x);
+      for (let i = 0; i < n; i++) {
+        const a = (D.vertexAngle(n, i) * Math.PI) / 180, b = (D.vertexAngle(n, P[i]) * Math.PI) / 180;
+        assert.ok(close(D.moveAt(n, x, [Math.cos(a), Math.sin(a)]), [Math.cos(b), Math.sin(b)]));
+      }
+      for (const y of G) assert.ok(close(D.moveAt(n, D.mul(n, x, y), [0.3, 0.8]), D.moveAt(n, x, D.moveAt(n, y, [0.3, 0.8]))));
+    }
+    // a reflection drawn halfway is flat on its axis, a rotation by its turns
+    assert.ok(close(D.moveAt(n, D.TAU, [1, 0], 0.5), [0, 0]));
+  }
+});
+
+test('dihedral: subgroups (τ(n) + σ(n) of them), normality, cosets, centre', () => {
+  for (let n = 3; n <= 8; n++) {
+    const subs = D.subgroups(n), G = D.elements(n);
+    assert.equal(subs.length, D.subgroupCount(n));
+    assert.equal(new Set(subs.map((h) => h.name)).size, subs.length, 'names are unique');
+    for (const { elements: H } of subs) {
+      assert.equal((2 * n) % H.length, 0, 'Lagrange');
+      for (const x of H) for (const y of H) assert.ok(D.contains(n, H, D.mul(n, x, y)), 'closed');
+      // normal by the definition against an independent rule: ⟨r^d⟩ always; with reflections only when d ∈ {1, 2}; {e}
+      const refl = H.filter((x) => x.s), rots = H.filter((x) => !x.s && x.k), d = rots.length ? Math.min(...rots.map((x) => x.k)) : n;
+      const expect = H.length === 1 || !refl.length || d === 1 || (d === 2 && n % 2 === 0) || H.length * 2 === 2 * n;
+      assert.equal(D.isNormal(n, H), expect, `${n} ${D.subgroupName(n, H)}`);
+      const L = D.cosets(n, H, 'left'), R = D.cosets(n, H, 'right');
+      assert.equal(L.length, (2 * n) / H.length);
+      assert.equal(L.flat().length, 2 * n);
+      const same = L.every((c) => R.some((e) => e.length === c.length && e.every((x) => D.contains(n, c, x))));
+      assert.equal(same, D.isNormal(n, H), 'left and right cosets agree exactly for a normal subgroup');
+    }
+    assert.deepEqual(D.centre(n).map(D.name), n % 2 ? ['e'] : ['e', D.name(D.R(n / 2))]);
+    assert.equal(D.subgroups(n, true).length, [...Array(n).keys()].filter((k) => n % (k + 1) === 0).length);
+    assert.equal(D.closure(n, [D.TAU, { k: 1, s: 1 }]).length, 2 * n);
+    assert.ok(G.every((x) => D.closure(n, [x]).length === D.order(n, x)));
+  }
+});
+
+test('dihedral: every self-check answer is right', () => {
+  const Q = Object.fromEntries(DQ.map((q) => [q.id, q])), ans = (id) => Q[id].choices[Q[id].answer];
+  for (const q of DQ) { assert.ok(q.answer >= 0 && q.answer < q.choices.length, q.id); assert.equal(new Set(q.choices).size, q.choices.length, q.id); }
+  assert.equal(ans('two-reflections'), 'rᵏ⁻ˡ');
+  assert.equal(ans('order-D6'), String(D.elements(6).length));
+  assert.equal(ans('order2-D6'), String(D.elements(6).filter((x) => D.order(6, x) === 2).length));
+  assert.equal(ans('subgroups-D4'), String(D.subgroups(4).length));
+  assert.equal(ans('centre-D5'), `{${D.centre(5).map(D.name).join(', ')}}`);
+  assert.equal(ans('conjugate-D8'), D.name(D.mul(8, D.TAU, D.mul(8, D.R(3), D.TAU))));
+  assert.equal(ans('normal-r2-D6'), D.isNormal(6, D.closure(6, [D.R(2)])) ? 'Oui' : 'Non');
+  assert.equal(ans('normal-tau-D3'), D.isNormal(3, D.closure(3, [D.TAU])) ? 'Oui' : 'Non');
+  assert.equal(ans('order-r4-D6'), String(D.order(6, D.R(4))));
+  assert.equal(ans('sign-tau-D5'), D.sign(D.perm(5, D.TAU)) > 0 ? '+1' : '−1');
+  const comm = (n, cyclic) => D.elements(n, cyclic).every((x) => D.elements(n, cyclic).every((y) => D.commute(n, x, y)));
+  assert.ok(comm(5, true) && !comm(5, false)); assert.equal(ans('cyclic'), 'Cₙ est commutatif, Dₙ ne l’est pas');
+});
+
+test('registry: the chapters with a workshop exist and both chapter views mount them', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../content/data/manifest.json', import.meta.url), 'utf8'));
+  const ids = new Set(JSON.stringify(manifest).match(/"id":"[^"]+"|"id": "[^"]+"/g).map((s) => s.split('"')[3]));
+  for (const id of Object.keys(WORKSHOPS)) assert.ok(ids.has(id), id);
+  assert.match(workshopHosts('t11s-15'), /data-ix="similitudes"/);
+  assert.match(workshopHosts('t11s-15'), /directOnly/);
+  assert.equal(workshopHosts('seconde-01'), '');
+  const copybook = readFileSync(new URL('../dist/js/v8/copybook.js', import.meta.url), 'utf8');
+  const sequence = readFileSync(new URL('../dist/js/chapter-sequence.js', import.meta.url), 'utf8');
+  const a1 = readFileSync(new URL('../dist/js/algebra1-widgets.js', import.meta.url), 'utf8');
+  assert.match(copybook, /lazyWorkshop/); assert.match(sequence, /lazyWorkshop/);
+  assert.match(a1, /interactives\/dihedral\.js/);
+  // no dashes in the visible text of the workshops (house rule); the minus sign − is fine
+  for (const f of ['kit.js', 'similitudes.js', 'dihedral.js', 'registry.js']) assert.doesNotMatch(readFileSync(new URL(`../dist/js/interactives/${f}`, import.meta.url), 'utf8'), /[—–]/, f);
+});
