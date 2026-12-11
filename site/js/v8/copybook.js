@@ -20,6 +20,7 @@ import { chapterPrerequisites } from '../prerequisite-paths.js';
 import { chapterSplit, lessonBySeance, KIND_LABEL } from '../sequence-split.js';
 import { getTools } from '../teacher-state.js';
 import { MADA_CHAPTERS } from '../exercises/bank-mada-index.js';
+import { workshopHosts, lazyWorkshop } from '../interactives/registry.js';
 
 const P = (fr, en) => [fr, en];
 const catalog = liveCompanionCatalog(completeCatalog);
@@ -106,14 +107,23 @@ export function courseText(model, c, L, s, deck = null, memo = {}) {
   // the chapter's laboratory, drawn live at the end of the lesson (owner review, 22 November 2026: a chapter of drawings
   // must show them); the first reference is mounted when it nears the viewport, the others are links
   const refs = (c.labs || []).map((ref) => resolveLine(ref)).filter(Boolean);
-  if (!refs.length) return { html, sections };
-  const n = model.lessons.length + 1, title = s(P('Voir et manipuler', 'See and handle'));
+  // a chapter workshop (interactives/registry.js) comes first: figure, guided activity and self-check in one place
+  const ws = workshopHosts(c.id);
+  let shop = '', m = model.lessons.length + 1;
+  if (ws) {
+    const head = s(P('Atelier : manipuler et s’évaluer', 'Workshop: handle and self-check'));
+    shop = `<section id="v8-n-${m}" class="v8-handle" aria-labelledby="v8-n-${m}-h"><h2 id="v8-n-${m}-h"><span class="v8-num">${m}.</span> ${head}</h2>${ws}</section>`;
+    sections.push({ id: `v8-n-${m}`, num: String(m), title: head });
+    m++;
+  }
+  if (!refs.length) return { html: html + shop, sections };
+  const n = m, title = s(P('Voir et manipuler', 'See and handle'));
   const lab = `<section id="v8-n-${n}" class="v8-handle" aria-labelledby="v8-n-${n}-h"><h2 id="v8-n-${n}-h"><span class="v8-num">${n}.</span> ${title}</h2>`
     + `<p>${s(P('La figure suit le cours : on déplace les points, on change les réglages, et ce qui reste vrai apparaît.', 'The figure follows the lesson: move the points, change the settings, and what stays true shows.'))}</p>`
     + `<div class="v8-lab-host" data-rhythm-off data-lab-ref="${E(refs[0].ref)}"></div>`
     + `<ul>${refs.map((x) => `<li><a href="#lab/${E(x.ref)}">${E(pick(x.line.title, L))}</a></li>`).join('')}</ul></section>`;
   sections.push({ id: `v8-n-${n}`, num: String(n), title });
-  return { sections, html: html + lab };
+  return { sections, html: html + shop + lab };
 }
 
 // the laboratory of the chapter: its code is fetched only when the host comes into view, destroyed with the page
@@ -205,6 +215,7 @@ export function bindCopybook(root, { lang }) {
       courseBox.innerHTML = html;
       courseBox.setAttribute('aria-busy', 'false');
       courseBox.querySelectorAll('.v8-lab-host').forEach((h) => stops.push(lazyLab(h, lang === 'fr' ? 'fr' : 'en')));
+      courseBox.querySelectorAll('[data-ix]').forEach((h) => stops.push(lazyWorkshop(h)));
       page.querySelector('[data-v8-margin]').innerHTML = `<ol>${sections.map((x) => x.seance ? `<li class="v8-margin-seance"><a href="#${x.id}" data-outline="${x.id}"><span>${x.title}</span></a></li>` : `<li><a href="#${x.id}" data-outline="${x.id}"><span class="v8-num">${x.num}</span><span>${x.title}</span></a></li>`).join('')}</ol>`;
       root.querySelector('#v8-exercises .v8-sheet-body').innerHTML = exercisesText(model, c, L, s);
       // the self-check series and the book's exercises load only when the Exercices sheet nears the screen (page budget)

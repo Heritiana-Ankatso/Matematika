@@ -380,35 +380,11 @@ function perms(root) {
 }
 
 // ------------------------------------------------------------------ 7. dihedral group
+// The workshop of site/js/interactives/dihedral.js: the polygon, the Cayley table that fills as one plays, subgroups,
+// cosets, Cₙ beside Dₙ, a guided activity and a self-check. Its code is fetched when the course reaches it.
 function dihedral(root) {
-  const body = frame(root, 'Le groupe diédral Dₙ',
-    'Applique la rotation r (d’angle 2π/n) et la réflexion τ (axe passant par le sommet 1). Le mot s’écrit de droite à gauche : le dernier bouton appuyé agit en premier sur la figure de départ. Observe la relation τ r τ = r⁻¹.');
-  const id = 'd' + (++uid);
-  let n = 5, g = { k: 0, s: 0 }, word = [];
-  body.innerHTML = `<div class="a1w-row"><label>n <input type="number" id="${id}-n" min="3" max="8" value="5"></label>
-    <button type="button" class="a1w-btn" data-g="r">∘ r</button><button type="button" class="a1w-btn" data-g="t">∘ τ</button><button type="button" class="a1w-btn" data-g="0">e</button></div>
-    <div class="a1w-grid"><svg class="a1w-poly" viewBox="-120 -120 240 240" role="img" aria-label="Polygone régulier et position de ses sommets"></svg><div class="a1w-controls"><div class="a1w-out" aria-live="polite"></div></div></div>`;
-  const svg = body.querySelector('svg'), out = body.querySelector('.a1w-out');
-  function draw() {
-    const P = i => [90 * Math.sin(2 * Math.PI * i / n), -90 * Math.cos(2 * Math.PI * i / n)], perm = M.dihedralPerm(n, g);
-    svg.innerHTML = `<line x1="0" y1="-112" x2="0" y2="112" class="a1w-axis"/><polygon class="a1w-ghost" points="${[...Array(n).keys()].map(i => P(i).join(',')).join(' ')}"/>`;
-    // vertex i of the original figure now sits at position perm[i]
-    const where = [...Array(n).keys()].map(i => P(perm[i]));
-    svg.innerHTML += `<polygon class="a1w-shape" points="${where.map(p => p.join(',')).join(' ')}"/>`;
-    where.forEach(([x, y], i) => { svg.innerHTML += `<g class="a1w-pt${i === 0 ? ' is-hot' : ''}"><circle cx="${x * 1.18}" cy="${y * 1.18}" r="11"/><text x="${x * 1.18}" y="${y * 1.18 + 4}" text-anchor="middle">${i + 1}</text></g>`; });
-    const nm = M.dihedralName(g).replace(/\^(\d+)/g, (_, d) => sup(d));
-    out.innerHTML = `<p>Mot : ${word.length ? word.join('') : 'e'} = <strong>${nm}</strong></p>
-      <p>${g.s ? `Réflexion (${nm} est d’ordre 2)` : g.k ? `Rotation d’angle ${g.k}·2π/${n}, d’ordre ${n / M.gcd(g.k, n)}` : 'Identité'}. Comme permutation des sommets : ${M.cycleText(perm)}${g.s || g.k ? ` (signature ${M.sign(perm) > 0 ? '+1' : '−1'})` : ''}.</p>
-      <p class="a1w-small">|D${sub(n)}| = 2n = ${2 * n} : les rotations rᵏ et les réflexions rᵏτ, 0 ≤ k < ${n}. Relation : (rᵏτ)(rˡτ) = rᵏ⁻ˡ.</p>`;
-  }
-  body.addEventListener('click', e => {
-    const b = e.target.closest('[data-g]'); if (!b) return;
-    if (b.dataset.g === '0') { g = { k: 0, s: 0 }; word = []; }
-    else { const x = b.dataset.g === 'r' ? { k: 1, s: 0 } : { k: 0, s: 1 }; g = M.dihedralMul(n, g, x); word.push(b.dataset.g === 'r' ? 'r' : 'τ'); }
-    draw();
-  });
-  body.querySelector(`#${id}-n`).addEventListener('input', e => { n = Math.max(3, Math.min(8, Number(e.target.value) || 3)); g = { k: 0, s: 0 }; word = []; draw(); });
-  draw();
+  root.innerHTML = '<p class="a1w-small">Atelier du groupe diédral : chargement…</p>';
+  import('./interactives/dihedral.js').then(m => m.mount(root, { n: 4 })).catch(e => { root.textContent = 'Cette figure n’a pas pu se charger.'; console.error(e); });
 }
 
 // ------------------------------------------------------------------ 8. colourings up to symmetry (Burnside)
