@@ -49,7 +49,7 @@ function quickSeries(chapter, seed, t) {
 }
 // Levels grouped by curriculum (curriculum-picker.js); the count is the number of worked exercises.
 const pickFor = (course) => (id, label) => `<li><a class="pw-pick" href="#bank/${id}" ${id === course ? 'aria-current="page" aria-pressed="true"' : 'aria-pressed="false"'}><span>${E(label)}</span><small>${chaptersOf(id).reduce((a, ch) => a + bankCount(ch.id), 0)}</small></a></li>`;
-// Levels with something to practise online (worked exercises or generators); the Malagasy books have none online yet.
+// Levels with something to practise online (worked exercises or generators); of the Malagasy books only T11 S has some (bank-mada.js).
 const ids = courses.filter((c) => chaptersOf(c.id).some((ch) => bankCount(ch.id) || generatorsOf(ch.id).length)).map((c) => c.id);
 const noBank = { absent: P('Pas encore d’exercices en ligne pour ce programme : les exercices sont dans le livret de chaque chapitre.', 'No online exercises for this curriculum yet: the exercises are in each chapter’s booklet.'), absentHref: '#resources', absentLink: P('Voir les cours', 'See the lessons') };
 function rail(course, t) {
