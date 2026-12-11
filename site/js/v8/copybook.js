@@ -199,7 +199,13 @@ export function bindCopybook(root, { lang }) {
       courseBox.querySelectorAll('.v8-lab-host').forEach((h) => stops.push(lazyLab(h, lang === 'fr' ? 'fr' : 'en')));
       page.querySelector('[data-v8-margin]').innerHTML = `<ol>${sections.map((x) => x.seance ? `<li class="v8-margin-seance"><a href="#${x.id}" data-outline="${x.id}"><span>${x.title}</span></a></li>` : `<li><a href="#${x.id}" data-outline="${x.id}"><span class="v8-num">${x.num}</span><span>${x.title}</span></a></li>`).join('')}</ol>`;
       root.querySelector('#v8-exercises .v8-sheet-body').innerHTML = exercisesText(model, c, L, s);
-      fillPractice(root.querySelector('#v8-exercises [data-chapter-practice]'), c, lang, () => cancelled).then((stop) => { if (stop) stops.push(stop); });
+      // the self-check series and the book's exercises load only when the Exercices sheet nears the screen (page budget)
+      const practiceSlot = root.querySelector('#v8-exercises [data-chapter-practice]');
+      const loadPractice = () => fillPractice(practiceSlot, c, lang, () => cancelled).then((stop) => { if (stop) stops.push(stop); });
+      if (practiceSlot && typeof IntersectionObserver === 'function') {
+        const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); loadPractice(); } }, { rootMargin: '300px 0px' });
+        near.observe(practiceSlot); stops.push(() => near.disconnect());
+      } else loadPractice();
       root.querySelector('#v8-about .v8-sheet-body').innerHTML = aboutBody(c, L, s, goalFields(model.goals, L));
       // the outline in the margin scrolls to its notion and marks the one being read
       const links = [...page.querySelectorAll('[data-outline]')];
