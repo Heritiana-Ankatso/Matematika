@@ -19,6 +19,7 @@ import { topBar, bindMenu, bindSheets, sheet, sayer, E } from './kit.js';
 import { chapterPrerequisites } from '../prerequisite-paths.js';
 import { chapterSplit, lessonBySeance, KIND_LABEL } from '../sequence-split.js';
 import { getTools } from '../teacher-state.js';
+import { MADA_CHAPTERS } from '../exercises/bank-mada-index.js';
 
 const P = (fr, en) => [fr, en];
 const catalog = liveCompanionCatalog(completeCatalog);
@@ -123,11 +124,40 @@ function lazyLab(host, lang) {
   return () => { gone = true; observer?.disconnect(); api?.destroy(); api = null; };
 }
 
+// What a chapter has beyond its deck: the numbered chapters of the five French courses have bank generators (a self-check
+// series answered on the page, practice/chapter-check.js); the Malagasy chapters have the exercises of the author's books
+// (practice/chapter-book.js). Both are filled into [data-chapter-practice] by bindCopybook, and both have a bank page.
+const GENERATED = ['seconde', 'premiere', 'terminale', 'expertes', 'stmg'];
+export const chapterPractice = (c) => (GENERATED.includes(c.course) && /-\d+$/.test(c.id) ? 'check' : (MADA_CHAPTERS[c.course] || []).includes(c.id) ? 'book' : '');
+
 export function exercisesText(model, c, L, s) {
-  if (!model.tasks.length) return `<p>${s(P('Ce chapitre n’a pas encore d’exercices en ligne : ceux du livret élève sont complets et corrigés.', 'This chapter has no online exercises yet: those of the student booklet are complete, with solutions.'))}</p>`;
-  return `<p><button class="v8-btn" type="button" data-all-solutions aria-pressed="false">${s(P('Montrer toutes les solutions', 'Show all solutions'))}</button></p><ol class="v8-exercises">`
+  const kind = chapterPractice(c);
+  const slot = kind ? `<div data-chapter-practice="${kind}"></div>` : '';
+  const bank = kind ? `<p><a href="#bank/${E(c.course)}/${E(c.id)}">${s(P('Exercices corrigés dans la banque', 'Worked exercises in the bank'))} →</a></p>` : '';
+  const all = `<p><button class="v8-btn" type="button" data-all-solutions aria-pressed="false">${s(P('Montrer toutes les solutions', 'Show all solutions'))}</button></p>`;
+  if (!model.tasks.length) return kind ? slot + (kind === 'book' ? all : '') + bank : `<p>${s(P('Les exercices de ce chapitre sont dans le livret élève, complet et corrigé.', 'The exercises of this chapter are in the student booklet, complete with solutions.'))}</p>`;
+  return slot + (kind === 'check' ? `<h3>${s(P('Exercices du cours', 'Lesson exercises'))}</h3>` : '') + all + `<ol class="v8-exercises">`
     + model.tasks.map((x) => `<li><p class="v8-where">${E(pick(x.lesson, L))}</p>${body(x, c.id, L)}${(x.hints || []).map((h, i) => `<details><summary>${s(P(`Indice ${i + 1}`, `Hint ${i + 1}`))}</summary><div class="v8-text" data-math>${pick(h, L)}</div></details>`).join('')}${x.a ? `<details data-solution><summary>${s(P('Solution', 'Solution'))}</summary><div class="v8-text" data-math>${pick(x.a, L)}</div></details>` : ''}</li>`).join('')
-    + `</ol>`;
+    + `</ol>` + bank;
+}
+
+// The self-check series or the book's exercises, in the Exercices sheet; loaded on demand. Returns what destroys it.
+async function fillPractice(slot, c, lang, gone) {
+  if (!slot) return null;
+  const set = (el) => typeset(el).catch(() => {});
+  try {
+    if (slot.dataset.chapterPractice === 'check') {
+      const [m, store] = await Promise.all([import('../practice/chapter-check.js'), import('../review-state.js')]);
+      if (gone() || !slot.isConnected) return null;
+      const api = m.mountChapterCheck(slot, c.id, { lang: lang === 'fr' ? 'fr' : 'en', typeset: set, store, seed: `${c.id}|${Date.now()}` });
+      if (!api.count) { slot.remove(); return null; }
+      return () => api.destroy();
+    }
+    const m = await import('../practice/chapter-book.js');
+    if (gone() || !slot.isConnected) return null;
+    if (!m.mountChapterBook(slot, c.id, { lang: lang === 'fr' ? 'fr' : 'en', typeset: set })) slot.remove();
+  } catch { slot.remove(); }
+  return null;
 }
 
 export function bindCopybook(root, { lang }) {
@@ -169,6 +199,13 @@ export function bindCopybook(root, { lang }) {
       courseBox.querySelectorAll('.v8-lab-host').forEach((h) => stops.push(lazyLab(h, lang === 'fr' ? 'fr' : 'en')));
       page.querySelector('[data-v8-margin]').innerHTML = `<ol>${sections.map((x) => x.seance ? `<li class="v8-margin-seance"><a href="#${x.id}" data-outline="${x.id}"><span>${x.title}</span></a></li>` : `<li><a href="#${x.id}" data-outline="${x.id}"><span class="v8-num">${x.num}</span><span>${x.title}</span></a></li>`).join('')}</ol>`;
       root.querySelector('#v8-exercises .v8-sheet-body').innerHTML = exercisesText(model, c, L, s);
+      // the self-check series and the book's exercises load only when the Exercices sheet nears the screen (page budget)
+      const practiceSlot = root.querySelector('#v8-exercises [data-chapter-practice]');
+      const loadPractice = () => fillPractice(practiceSlot, c, lang, () => cancelled).then((stop) => { if (stop) stops.push(stop); });
+      if (practiceSlot && typeof IntersectionObserver === 'function') {
+        const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); loadPractice(); } }, { rootMargin: '300px 0px' });
+        near.observe(practiceSlot); stops.push(() => near.disconnect());
+      } else loadPractice();
       root.querySelector('#v8-about .v8-sheet-body').innerHTML = aboutBody(c, L, s, goalFields(model.goals, L));
       // the outline in the margin scrolls to its notion and marks the one being read
       const links = [...page.querySelectorAll('[data-outline]')];
