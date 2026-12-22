@@ -78,6 +78,7 @@ export function installOffline(env = globalThis) {
     if (env.localStorage?.getItem(SWITCH) === 'off') {
       const scope = new URL('./', location.href);
       sw.getRegistration(scope.href).then(r => r?.unregister()).catch(() => {});
+      env.localStorage?.removeItem('mx-saved');
       env.caches?.keys().then(names => names.filter(n => n.startsWith('mx|' + scope.pathname + '|')).forEach(n => env.caches.delete(n))).catch(() => {});
       return { state, paint };
     }
@@ -108,6 +109,10 @@ export function installOffline(env = globalThis) {
   sw.register('./sw.js', { scope: './' }).then(reg => {
     registration = reg;
     announce(); watch(reg.installing);
+    // Saved classes follow the site: once the page runs the current version, fetch what changed (js/offline-pack.js).
+    if (env.localStorage?.getItem('mx-saved')) env.setTimeout(() => {
+      if (!reg.waiting && !reg.installing) import('./offline-pack.js').then(m => m.refreshSaved(env)).catch(() => {});
+    }, 5000);
     reg.addEventListener('updatefound', () => watch(reg.installing));
     // A tab left open for days still learns about a new version: check when it comes back, at most once an hour.
     let checked = Date.now();

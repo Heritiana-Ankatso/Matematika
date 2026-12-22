@@ -16,6 +16,16 @@ Contract of `site/sw.js` (service worker), `site/js/offline.js` (page side) and 
 - **What was never opened** (a chapter page's data, a PDF) is not available offline. A PDF answers with a page
   "Hors connexion"; a failed fetch shows the notice "not available offline" in the status bar.
 
+## A saved class
+
+On a class (`#resources/<class>`), « Enregistrer la classe pour le hors connexion » copies its lessons, exercises, slides
+and the code they need (about 3 MB transferred; the PDF booklets are a separate choice) into the cache
+`mx|<path>|saved`. The list of each class is `dist/offline/<class>.json`, written by `build/mxbuild/offline.py` with the
+addresses the pages request; `site/js/offline-pack.js` downloads it and checks every file against its hash. The worker
+reads this cache after the runtime cache and never trims it. After a new version of the site the saved classes are
+brought up to date (only the changed files). Not included: the laboratory pages of the Musée, curiosities, university
+and Olympiad pages, which stay available only once opened.
+
 ## Strategies
 
 - Shell files: from the shell cache, each verified against its hash (all or nothing at install).

@@ -188,6 +188,27 @@ try {
     await openLesson();
   });
 
+  await step('a saved class opens offline, chapters never visited included', async () => {
+    down = false; await context.setOffline(false);
+    await open('#resources/t11s');
+    await page.click('[data-offline-pack="t11s"] button');
+    await page.locator('[data-offline-pack="t11s"] .v8-save-status', { hasText: /enregistrée|saved|pas complet|not complete/ }).waitFor({ timeout: 120000 });
+    assert.match(await page.textContent('[data-offline-pack="t11s"]'), /enregistrée|Class saved/);
+    down = true; await context.setOffline(true);
+    problems.length = 0;
+    await page.reload();
+    await open('#chapter/t11s-17');
+    await page.waitForSelector('.v8-course mjx-container', { timeout: 30000 });
+    const player = await context.newPage();
+    await player.goto(base + 'slides/player.html?deck=t11s-17');
+    await player.waitForFunction(() => /diapositives|slides/i.test(document.body.innerText), null, { timeout: 30000 });
+    for (let i = 0; i < 12; i++) await player.keyboard.press('ArrowRight');
+    await player.waitForSelector('mjx-container', { state: 'attached', timeout: 30000 });
+    await player.close();
+    assert.deepEqual(problems.filter(p => p.startsWith('pageerror')), []);
+    problems.length = 0;
+  });
+
   await step('offline: cached PDF (whole and by Range), unopened PDF, missing data', async () => {
     const expected = readFileSync(dist + openedPdf);
     const whole = await page.evaluate(u => fetch(u).then(async r => [r.status, (await r.arrayBuffer()).byteLength]), base + openedPdf);
