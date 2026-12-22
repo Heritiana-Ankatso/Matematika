@@ -1,5 +1,18 @@
 # Handoff
 
+## Practicality round (22 December 2026, owner request: make the site as practical as possible; pull requests 122 onwards)
+
+Audience assumed: students and teachers in Madagascar, on phones, with costly data.
+- A class can be saved for offline use (`site/js/offline-pack.js`, `dist/offline/<class>.json`, `docs/OFFLINE.md`).
+- MathJax is fetched only for a block with a formula. Home has a student's door (last chapter, or the notebooks).
+- Chapter page: « Texte simple » and « Une séance à la fois » (`site/js/v8/reading-tools.js`).
+- « Avant de commencer » on the Malagasy chapters too (profiles t10, t11s, t12c, t12d in `content/data/prerequisites.json`).
+  **Owner review wanted**: the prerequisite mapping was written from the chapter titles and headings; its diagnostic
+  questions come from the French bank.
+- Open: a first visit to a chapter still costs about 1.1 MB (mostly MathJax); the Malagasy exercise data (about 250 kB)
+  still loads with the bank page for every class. Not measured on a real phone or with real users.
+- Maths-explorer is handled by its own thread.
+
 ## Slide exports leave git (11 December 2026, step 1 (a) of `docs/MONOREPO_PLAN.md`, owner go-ahead)
 
 - `dist/slides/export/` (108 self-contained decks, 95 MB) is ignored by git. `make site` writes it as before; a fresh

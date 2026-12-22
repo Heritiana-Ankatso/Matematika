@@ -15,7 +15,9 @@ import { setChapter } from './teacher-state.js';
 
 const P = (fr, en) => [fr, en];
 const E = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const COURSE = { seconde: 'Seconde', premiere: 'Première', terminale: 'Terminale', expertes: 'Maths expertes', stmg: 'Terminale STMG' };
+const COURSE = { seconde: 'Seconde', premiere: 'Première', terminale: 'Terminale', expertes: 'Maths expertes', stmg: 'Terminale STMG', t10: 'T10', t11s: 'T11 S', t12c: 'T12 C', t12d: 'T12 D' };
+// The Malagasy classes have no generators of their own: their checked questions come from the French bank.
+const MALAGASY = /^t1[0-2]/;
 export const MAX_QUESTIONS = 6;
 
 // A practice item for a prerequisite: level 1 of its generators, the first one that converts for this seed. Pure apart from
@@ -50,13 +52,14 @@ export function prerequisiteStartHtml(c, L) {
 <section class="diag-result" id="diag-result" aria-live="polite" hidden></section>
 <h2 id="reactiver">${P('Réactiver les prérequis', 'Reactivate the prerequisites')[L]}</h2>
 <p>${P('Avant la première notion nouvelle, remets en route ce que le chapitre réutilise. Commence par ce que le bilan signale.', 'Before the first new idea, get going again with what the chapter reuses. Start with what the summary points out.')[L]}</p>
-<ul class="reactivate-list" id="reactivate-list">${list.map((p) => reactivateCard(p, L)).join('')}</ul>
-<p class="diag-teacher muted">${P('En classe : ', 'In class: ')[L]}<a href="#automatismes/go" data-prereq-starter="${E(c.id)}">${P('projeter des automatismes sur ces prérequis', 'project starters on these prerequisites')[L]}</a>.</p>
+<ul class="reactivate-list" id="reactivate-list">${list.map((p) => reactivateCard(p, L, c)).join('')}</ul>
+${MALAGASY.test(c.course) ? '' : `<p class="diag-teacher muted">${P('En classe : ', 'In class: ')[L]}<a href="#automatismes/go" data-prereq-starter="${E(c.id)}">${P('projeter des automatismes sur ces prérequis', 'project starters on these prerequisites')[L]}</a>.</p>`}
 <p><a class="btn" href="#chapter/${E(c.id)}/cours">${P('Commencer le cours', 'Start the lesson')[L]} →</a></p>`;
 }
 
-function reactivateCard(p, L) {
-  const ch = practiceChapter(p), info = chapterOf(ch);
+function reactivateCard(p, L, c) {
+  // a Malagasy pupil is not sent to a French class for knowledge expected on entry
+  const ch = MALAGASY.test(c.course) && p.source.kind === 'assumed' ? '' : practiceChapter(p), info = chapterOf(ch);
   const links = [];
   if (p.source.kind === 'chapter') links.push(`<a href="#chapter/${E(ch)}/cours">${P('Revoir la leçon', 'Review the lesson')[L]}</a>`);
   if (info) links.push(`<a href="#bank/${E(info.course)}/${E(ch)}">${P('S’entraîner', 'Practise')[L]}</a>`);
