@@ -14,7 +14,8 @@ import { sequenceModel, goalFields } from '../sequence-model.js';
 import { errorsFor } from '../errors-model.js';
 import { resolveLine } from '../lab/lines.js';
 import { typeset } from '../mathjax.js';
-import { keepOnRuling } from '../seyes-rhythm.js';
+import { keepOnRuling, align } from '../seyes-rhythm.js';
+import { mountReadingTools } from './reading-tools.js';
 import { topBar, bindMenu, bindSheets, sheet, sayer, E } from './kit.js';
 import { chapterPrerequisites } from '../prerequisite-paths.js';
 import { chapterSplit, lessonBySeance, KIND_LABEL } from '../sequence-split.js';
@@ -228,7 +229,9 @@ export function bindCopybook(root, { lang }) {
       root.querySelector('#v8-about .v8-sheet-body').innerHTML = aboutBody(c, L, s, goalFields(model.goals, L));
       // the outline in the margin scrolls to its notion and marks the one being read
       const links = [...page.querySelectorAll('[data-outline]')];
-      links.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); page.querySelector('#' + CSS.escape(a.dataset.outline))?.scrollIntoView({ block: 'start' }); }));
+      const tools = mountReadingTools(page, courseBox, { L });
+      stops.push(() => tools.destroy());
+      links.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const target = page.querySelector('#' + CSS.escape(a.dataset.outline)); if (!target) return; tools.reveal(target); target.scrollIntoView({ block: 'start' }); }));
       if (typeof IntersectionObserver === 'function') {
         const seen = new Set();
         const io = new IntersectionObserver((entries) => {
@@ -250,7 +253,8 @@ export function bindCopybook(root, { lang }) {
       // formulas in a sheet are typeset when it opens
       root.querySelectorAll('[data-sheet-open]').forEach((b) => b.addEventListener('click', () => typeset(root.querySelector('#' + CSS.escape(b.dataset.sheetOpen))).catch(() => {})));
       const typed = typeset(courseBox).catch(() => {});
-      stops.push(keepOnRuling(page, { ready: [typed] }));
+      // the reading tools keep the page on the ruling (unless the reader chose plain text); once more when formulas are set
+      typed.then(() => { if (!cancelled && !root.querySelector('.v8[data-reading="plain"]')) align(page); });
       const open = (e) => { if (e.target.open) typeset(e.target).catch(() => {}); };
       root.addEventListener('toggle', open, true);
       stops.push(() => root.removeEventListener('toggle', open, true));

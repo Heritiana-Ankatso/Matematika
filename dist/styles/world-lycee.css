@@ -116,3 +116,23 @@
 .v8-save-pdf input { width: 1.25rem; height: 1.25rem; }
 .v8-save-status { flex-basis: 100%; margin: 0; }
 .v8-save-status:empty { display: none; }
+
+/* Reading aids of the chapter page (js/v8/reading-tools.js) */
+.v8-reading, .v8-pager { display: flex; flex-wrap: wrap; align-items: center; gap: var(--w-s2); margin-block: var(--w-heavy); }
+.v8-reading .v8-btn, .v8-pager .v8-btn { min-height: 44px; }
+.v8-reading .v8-btn[aria-pressed="true"] { background: var(--w-ink); color: #fff; }
+.v8-pager { justify-content: space-between; }
+.v8-pager[hidden] { display: none; }
+.v8-pager .v8-btn:disabled { opacity: .4; }
+@media print { .v8-seance-group[hidden] { display: block !important; } .v8-reading, .v8-pager { display: none !important; } }
+
+/* plain text: a readable sans on a blank page, for long reading on a small screen */
+:root[data-world="lycee"] .v8[data-reading="plain"] {
+  --w-head: "Atkinson Hyperlegible", system-ui, sans-serif; --w-text: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --w-ui: "Atkinson Hyperlegible", system-ui, sans-serif; --w-mono: ui-monospace, monospace;
+  --w-ink: #16181d; --w-muted: #454b5a; --w-margin-x: 0px;
+  font-family: var(--w-text); font-size: 18px; line-height: 1.6;
+}
+.v8[data-reading="plain"] .v8-copybook { background-image: none; padding-left: var(--w-s3); }
+:root[data-world="lycee"] .v8[data-reading="plain"] :is(h1, h2, h3) { line-height: 1.3; }
+:root[data-world="lycee"] .v8[data-reading="plain"] :is(p, .v8-outline) { line-height: 1.6; margin-block-end: 1rem; }
