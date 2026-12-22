@@ -52,6 +52,7 @@ Pick the row of your feature and open only its files. One-line descriptions are 
 | `js/review-state.js` | device storage of Réviser (`mx-review-v1`), memory fallback, damaged data set aside, event `mx-review-change` |
 | `styles/review.css` | styles of `#review` |
 | `js/offline.js` | registers `sw.js`, offline badge, "new version" notice with Recharger, "not available offline" notice, `?offline=off` kill switch; contract `docs/OFFLINE.md` |
+| `js/v8/reading-tools.js` | chapter page: « Texte simple » (no handwriting, no ruling) and « Une séance à la fois » (default on a phone), remembered on the device |
 | `js/offline-pack.js` | « save this class for offline »: downloads `dist/offline/<class>.json` into the cache `saved` the worker reads, checks hashes, refreshes after an update; the control on `#resources/<class>` |
 | `sw.js` | the service worker: verified precache of the shell only (page, styles, current fonts, the modules `app.js` imports), runtime cache of opened content (other modules checked against their `known` hash), update on request; its manifest line is written by `build/mxbuild/offline.py` |
 | `js/teacher-entry.js` | eager and tiny: the three audiences of a device (`AUDIENCES`: visitor, student, teacher; visitor by default), `effectiveEntry`, `landingHash`, `homeHash` and the `data-set-entry` switch (`installEntrySwitch`); see docs/AUDIENCE_MODES.md |

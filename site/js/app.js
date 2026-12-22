@@ -15,11 +15,17 @@ import { needsOf, v8RouteOf, worldOf } from "./routes.js";
 import { V8_ACTIVE, WORLDS, enterWorld, leaveWorld } from "./v8.js";
 import { topBar as v8TopBar, bindMenu as v8BindMenu } from "./v8/kit.js";
 // The name of this edition (Maths Explorer or Matematika), written into index.html by the build (build/mxbuild/site.py).
+const CLASS_NAMES = { seconde: "Seconde", premiere: "Première", terminale: "Terminale", expertes: "Expertes", stmg: "STMG", t10: "T10", t11s: "T11 S", t12c: "T12 C", t12d: "T12 D" };
 // Last class and chapter chosen in En classe, as a short label for the home page door (null when none).
 function homeClassroom(t) {
   const { course, chapter } = teacherState.getClassroom(), ch = chapter && discoveryChapters.find((c) => c.id === chapter);
-  const name = ch ? t(ch.title) : course ? ({ seconde: "Seconde", premiere: "Première", terminale: "Terminale", expertes: "Expertes", stmg: "STMG" }[course] || course) : "";
+  const name = ch ? t(ch.title) : course ? (CLASS_NAMES[course] || course) : "";
   return name ? { label: name } : null;
+}
+// The chapter a student opened last, for the « continue » door of the home page (null on a first visit).
+function homeStudent(t, id) {
+  const ch = id && discoveryChapters.find((c) => c.id === id);
+  return ch ? { id, label: `${CLASS_NAMES[ch.course] || ""} · ${t(ch.title)}` } : null;
 }
 const SITE_NAME = document.querySelector('meta[name="application-name"]')?.content || "Maths Explorer";
 import { icon } from "./icons.js";
@@ -279,7 +285,7 @@ function unavailable() {
 // A page in its v8 world (docs/DESIGN_V8.md): its own frame (top bar, world menu), no current header or footer.
 const V8_DRAW = {
   v8: (r) => ({ world: WORLDS.includes(r.id) ? r.id : "home", html: samplerPage(r.id, { t, siteName: SITE_NAME }), bind: bindSampler }),
-  home: () => ({ world: "home", html: thresholdPage({ t, lang, siteName: SITE_NAME, classroom: homeClassroom(t) }), bind: (root) => bindThreshold(root, { reduced: reducedMotion }) }),
+  home: () => ({ world: "home", html: thresholdPage({ t, lang, siteName: SITE_NAME, classroom: homeClassroom(t), student: homeStudent(t, last) }), bind: (root) => bindThreshold(root, { reduced: reducedMotion }) }),
   olympiad: () => ({ world: "olymp", html: olympPage({ t, lang, siteName: SITE_NAME }), bind: (root) => bindOlymp(root) }),
   resources: (r) => ({ world: "lycee", html: lyceePage({ t, lang, siteName: SITE_NAME, course: r.id || "" }), bind: (root) => bindLycee(root) }),
   chapter: (r) => ({ world: "lycee", html: copybookPage({ t, lang, siteName: SITE_NAME, id: r.id }), bind: (root) => bindCopybook(root, { lang }) }),
@@ -298,6 +304,11 @@ function drawV8() {
   enterWorld(page.world);
   document.body.dataset.page = r.page;
   $("#app").innerHTML = page.html;
+  // the device remembers the chapter opened, for the home page's « continue » door and the class links
+  if (r.page === "chapter" && chapterIds.has(r.id)) {
+    rememberCourse(shellChapters.find((c) => c.id === r.id)?.course);
+    last = r.id; seen.add(r.id); save();
+  }
   $(".skip").textContent = pair("Aller au contenu", "Skip to content");
   stopChapter = page.bind($("#app")) || (() => {});
   $("#app").querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {

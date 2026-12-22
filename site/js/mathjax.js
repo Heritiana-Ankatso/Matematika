@@ -11,7 +11,11 @@ export function loadMath() {
     document.head.append(s);
   }));
 }
+// A block without a formula (a chooser, a list of chapters) never costs the MathJax download (about 700 kB).
+const FORMULA = /\\\(|\\\[|\$\$|\\begin\{/;
+export const hasFormula = (root) => !root || FORMULA.test(root.textContent ?? '\\(') || !!root.querySelector?.('math');
 export async function typeset(root) {
+  if (!hasFormula(root)) return;
   try { await loadMath(); if (root && root.isConnected === false) return; await window.MathJax.typesetPromise([root]); } catch { /* the text stays readable as plain LaTeX */ }
 }
 
