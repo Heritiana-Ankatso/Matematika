@@ -64,6 +64,9 @@ test('the hall and the threshold render in both languages, with counts from the 
     assert.equal(document.querySelector('[data-room="chronologies"] .v8-room-count').textContent, roomCount(ROOMS[5], lang));
     document.body.innerHTML = thresholdPage({ t, lang, siteName: 'Matematika' });
     assert.equal(document.querySelectorAll('a.v8-door').length, 4);
+    assert.equal(document.querySelector('a.v8-student-link').getAttribute('href'), '#resources');
+    document.body.innerHTML = thresholdPage({ t, lang, siteName: 'Matematika', student: { id: 't11s-03', label: 'T11 S' } });
+    assert.equal(document.querySelector('a.v8-student-link').getAttribute('href'), '#chapter/t11s-03');
     assert.doesNotMatch(document.querySelector('[data-door="olymp"]').textContent, new RegExp(`\\b${OLYMPIAD_LEVELS.length}\\b`)); // owner rule: no problem count
   }
   // French typography: a narrow no-break space before ? in French, none added in English
