@@ -6,6 +6,7 @@
 import { liveCourses, livePathways } from '../live-curriculum.js';
 import { LYCEE_CHAPTERS } from '../world-lines.js';
 import { keepOnRuling } from '../seyes-rhythm.js';
+import { mountSaveClass } from '../offline-pack.js';
 import { topBar, bindMenu, foldGroup, sayer, E } from './kit.js';
 
 const P = (fr, en) => [fr, en];
@@ -29,7 +30,7 @@ export function lyceePage({ t, lang, siteName, course = '' }) {
     const levels = levelsOf(nb.id);
     const count = levels.reduce((n, c) => n + c.chapters.length, 0);
     const body = levels.length
-      ? `<div class="v8-fold" data-fold-group="level-${nb.id}">${levels.map((c) => `<details name="level-${nb.id}" data-fold="${E(c.id)}"${c.id === course ? ' open' : ''}><summary><span>${E(c.title[0])}</span><span class="v8-count">${c.chapters.length}</span></summary><div class="v8-fold-body"><ol class="v8-chapters">${c.chapters.map((x) => `<li><a href="#chapter/${E(x.id)}"><span class="v8-num">${two(x.number)}</span><span>${E(x.title[L] || x.title[0])}</span></a></li>`).join('')}</ol><p class="v8-level-more"><a href="#bank/${E(c.id)}">${s(P('Exercices de la classe', 'Exercises of the class'))}</a> · <a href="#slides/${E(c.id)}">${s(P('Diaporamas', 'Slides'))}</a></p></div></details>`).join('')}</div>`
+      ? `<div class="v8-fold" data-fold-group="level-${nb.id}">${levels.map((c) => `<details name="level-${nb.id}" data-fold="${E(c.id)}"${c.id === course ? ' open' : ''}><summary><span>${E(c.title[0])}</span><span class="v8-count">${c.chapters.length}</span></summary><div class="v8-fold-body"><div class="v8-save" data-rhythm-off data-offline-pack="${E(c.id)}"></div><ol class="v8-chapters">${c.chapters.map((x) => `<li><a href="#chapter/${E(x.id)}"><span class="v8-num">${two(x.number)}</span><span>${E(x.title[L] || x.title[0])}</span></a></li>`).join('')}</ol><p class="v8-level-more"><a href="#bank/${E(c.id)}">${s(P('Exercices de la classe', 'Exercises of the class'))}</a> · <a href="#slides/${E(c.id)}">${s(P('Diaporamas', 'Slides'))}</a></p></div></details>`).join('')}</div>`
       : `<ul class="v8-chapters">${(p.programmes || []).map((x) => `<li><a href="#pathways/${E(nb.id)}"><span>${s(x.name)}</span></a></li>`).join('')}</ul>`;
     const small = levels.length ? `${levels.length} ${s(P('classes', 'classes'))} · ${count} ${s(P('chapitres', 'chapters'))}` : s(P('Expériences par niveau', 'Experiments by level'));
     return `<details class="v8-notebook" name="notebook" data-notebook="${nb.id}"${nb.id === openBook ? ' open' : ''}><summary><span class="v8-cover is-${nb.id}" aria-hidden="true"></span><span class="v8-notebook-name"><b>${s(p.name)}</b><small>${small}</small></span></summary><div class="v8-notebook-body"><p>${s(nb.line)}</p>${body}</div></details>`;
@@ -44,5 +45,12 @@ export function bindLycee(root) {
   const page = root.querySelector('.v8-copybook');
   const stops = [bindMenu(root), foldGroup(root), keepOnRuling(page)];
   root.querySelector('details[data-fold][open]')?.scrollIntoView({ block: 'start' });
+  // the « save for offline » control of a class is filled when its fold opens (its file list is fetched then)
+  const lang = root.ownerDocument?.documentElement.lang === 'en' ? 'en' : 'fr';
+  const fill = (details) => {
+    const host = details.open && details.querySelector('[data-offline-pack]');
+    if (host && !host.dataset.filled) { host.dataset.filled = '1'; mountSaveClass(host, host.dataset.offlinePack, { lang }); }
+  };
+  root.querySelectorAll('details[data-fold]').forEach((details) => { details.addEventListener('toggle', () => fill(details)); fill(details); });
   return () => stops.forEach((stop) => stop());
 }

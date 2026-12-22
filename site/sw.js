@@ -11,6 +11,7 @@ const PREFIX = 'mx|' + SCOPE_PATH + '|';                         // two editions
 const SHELL_PREFIX = PREFIX + 'shell|';
 const SHELL_CACHE = SHELL_PREFIX + (SHELL ? SHELL.version : 'none');
 const RUNTIME = PREFIX + 'runtime|1';
+const SAVED = PREFIX + 'saved';                             // the classes saved by the reader (js/offline-pack.js), never trimmed
 const META = SCOPE + '__mx-offline-index__';                     // sizes and dates of the runtime entries
 const LIMITS = { entries: 400, bytes: 150 * 1024 * 1024, item: 40 * 1024 * 1024 };
 const NETWORK_WAIT = 4000;                                       // ms before a cached copy answers a slow network
@@ -134,8 +135,14 @@ const keep = (event, url, response, version) => event.waitUntil(save(url, respon
 
 async function cached(url) {
   const hit = await (await caches.open(RUNTIME)).match(url);
-  if (hit) touch(url);
-  return hit;
+  if (hit) { touch(url); return hit; }
+  return saved(url);
+}
+// A saved class. A page's own parameters (player.html?v=…&deck=…) are not part of the file's address.
+async function saved(url) {
+  const address = new URL(url);
+  if (/\.html$/.test(address.pathname)) for (const name of [...address.searchParams.keys()]) if (name !== 'v') address.searchParams.delete(name);
+  return caches.match(address.href, { cacheName: SAVED });
 }
 
 /* ---------------------------------------------------------------- answers */
@@ -255,6 +262,7 @@ async function respond(event, request, url) {
 function onFetch(event) {
   const request = event.request;
   if (request.method !== 'GET') return;                          // never a form post, never a write
+  if (request.headers.has('x-mx-pack')) return;                  // a class being saved: the page keeps that copy itself
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.href.startsWith(SCOPE)) return;   // never another origin
   if (url.pathname === SCOPE_PATH + 'sw.js') return;

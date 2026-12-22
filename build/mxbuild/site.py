@@ -135,6 +135,7 @@ def write(check=False):
     # Last: the service worker carries the hashes of the shell files written above (offline.py).
     from . import offline
     stale += offline.write(check=check)
+    stale += offline.write_packs(check=check)
     return stale
 
 
