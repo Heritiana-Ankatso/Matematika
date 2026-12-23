@@ -69,7 +69,7 @@ def manifest(root=None):
 # dist/offline/<course>.json lists what the lessons, exercises and slides of a class load, with the addresses the pages
 # really request (the versioned ones of the import maps and of asset-versions.js), so the worker finds them again.
 PACK_ENTRIES = ['js/v8/lycee.js', 'js/v8/copybook.js', 'js/bank-page.js', 'js/dock.js', 'js/teacher-dashboard.js',
-                'js/automatismes.js', 'js/offline-pack.js']
+                'js/automatismes.js', 'js/slides-page.js', 'js/resources-data.js', 'js/offline-pack.js']
 PACK_PLAYER = 'slides/player.js'
 MATHJAX = 'vendor/mathjax-tex-svg.js'
 ANY_IMPORT = re.compile(IMPORT.pattern + r'|\bimport\(\s*["\']([^"\']+)["\']', re.M)

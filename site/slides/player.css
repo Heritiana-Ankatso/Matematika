@@ -52,6 +52,7 @@ pre{background:var(--surface);border:1px solid var(--line);border-radius:0;paddi
 .chip{font:700 16px var(--ui);color:var(--bg);background:var(--ink);border-left:6px solid var(--accent);padding:6px 14px;border-radius:0}
 .title-slide .meta{color:var(--muted);font-size:24px}
 .title-slide .hint{color:var(--muted);font-size:18px;margin-top:30px}
+@media (hover:none) and (pointer:coarse){.title-slide .hint{display:none}}   /* keyboard shortcuts mean nothing on a phone */
 #live{flex:none;max-height:340px;overflow:auto;border-top:2px solid var(--line);padding-top:8px;font-size:21px;line-height:1.4}
 #live .hd{font-size:17px;margin-bottom:2px}
 #readout{overflow-wrap:anywhere}
@@ -108,7 +109,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 @media (max-width:760px) and (orientation:portrait){
   html,body{height:auto;min-height:100%}body{display:block;overflow:auto}
   #wrap{width:auto!important;height:auto!important}
-  #stage{position:relative;width:100%;height:auto;transform:none!important;overflow:visible;display:flex;flex-direction:column;gap:14px;padding:16px}
+  #stage{position:relative;width:100%;height:auto;min-height:100vh;min-height:100dvh;transform:none!important;overflow:visible;display:flex;flex-direction:column;gap:14px;padding:16px}
   #col,#col.wide,#rt,#r1,#r2,#drawer{position:static;width:auto;height:auto}
   #col{display:block}#flow{overflow:visible;font-size:20px}
   .sg:has(tr > td:nth-child(12)) td{min-width:0;padding-inline:1px;font-size:16px}
@@ -116,6 +117,11 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   h2.tt{font-size:26px}.title-slide h1{font-size:38px}.title-slide{min-height:0}
   #rt{order:-1}.canvas-wrap{height:280px}
   #r1,#r2{flex-wrap:wrap;justify-content:flex-start}
+  /* one row of navigation that stays in reach under the thumb; the other buttons sit just above it */
+  #r2{order:1}#r1{order:2;position:sticky;bottom:0;z-index:7;flex-wrap:nowrap;justify-content:center;gap:4px;margin:auto -16px -16px;padding:8px 8px 10px;background:var(--surface);border-top:1px solid var(--line)}
+  #r1 .b{min-width:40px;padding:0 8px;flex:0 0 auto}#r1 .gap{width:2px;flex:1 1 2px}
+  #step-count,.count{min-width:0;font-size:14px;white-space:nowrap}
+  #step-count:empty,#step-count:empty~.gap{flex:0;width:0}
   #drawer{position:fixed;inset:0;z-index:10;border-radius:0}
   #prog{position:fixed}
   #live{max-height:none}
@@ -181,5 +187,5 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   #bar{position:sticky;top:0;margin:-16px -16px 0;padding:0 12px;width:auto;height:56px;gap:6px}
   #bar .b{padding:0 10px}
   #bar{order:-2}#bar-title{display:none}
-  #r1,#r2{flex-wrap:wrap}
+  #r2{flex-wrap:wrap}
 }

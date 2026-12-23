@@ -18,7 +18,7 @@ Contract of `site/sw.js` (service worker), `site/js/offline.js` (page side) and 
 
 ## A saved class
 
-On a class (`#resources/<class>`), « Enregistrer la classe pour le hors connexion » copies its lessons, exercises, slides
+On a class (`#resources/<class>`), « Enregistrer la classe pour le hors connexion » copies its lessons, exercises, slide list and slides
 and the code they need (about 3 MB transferred; the PDF booklets are a separate choice) into the cache
 `mx|<path>|saved`. The list of each class is `dist/offline/<class>.json`, written by `build/mxbuild/offline.py` with the
 addresses the pages request; `site/js/offline-pack.js` downloads it and checks every file against its hash. The worker

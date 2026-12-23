@@ -199,6 +199,9 @@ try {
     await page.reload();
     await open('#chapter/t11s-17');
     await page.waitForSelector('.v8-course mjx-container', { timeout: 30000 });
+    // the slide list of the class (phone test, 23 December 2026)
+    await open('#slides/t11s');
+    await page.waitForSelector('#slides-list .deck-title', { timeout: 15000 });
     const player = await context.newPage();
     await player.goto(base + 'slides/player.html?deck=t11s-17');
     await player.waitForFunction(() => /diapositives|slides/i.test(document.body.innerText), null, { timeout: 30000 });

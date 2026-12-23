@@ -118,6 +118,7 @@ try {
 if (!saved || typeof saved !== "object" || Array.isArray(saved)) saved = {};
 let preferredLang = preferredLanguage(saved.lang);
 let lang = preferredLang;
+document.documentElement.dataset.ui = preferredLang;
 installControlPolicy(document.getElementById("app"));
 // Finished experiments and challenges: kept as stored until the catalogue of labs and challenges is loaded, then only
 // the ids that still exist (pruneSaved).
@@ -150,6 +151,7 @@ const pair = (fr, en) => t([fr, en]);
 // The header and footer speak the reader's chosen language, even on a page whose content has one edition.
 const inChosenLanguage = (draw) => { const kept = lang; lang = preferredLang; try { return draw(); } finally { lang = kept; } };
 function save() {
+  document.documentElement.dataset.ui = preferredLang;
   try {
     localStorage.setItem(
       "maths-explorer-v1",

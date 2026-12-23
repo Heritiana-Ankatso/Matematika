@@ -163,7 +163,8 @@ function rowLabels(g, v, st, spec) {
 }
 
 // Draws one scene object (see the experiment contract in docs/LAB_DESIGN.md section 5 and lab/CLAUDE.md).
-export function drawScene(g, v, scene, st, { ghost = false } = {}) {
+// `reserved`: rectangles [left, top, right, bottom] that labels keep clear of (the badge of the measured quantity).
+export function drawScene(g, v, scene, st, { ghost = false, reserved = [] } = {}) {
   g.save();
   if (ghost) g.globalAlpha = 0.38;
   clipTo(g, v);
@@ -231,7 +232,7 @@ export function drawScene(g, v, scene, st, { ghost = false } = {}) {
   if (ghost) g.globalAlpha = 0.38;
   g.setLineDash([]);
   if (scene.rowLabels && !ghost) rowLabels(g, v, st, scene.rowLabels);
-  const placed = [];
+  const placed = [...reserved];
   for (const p of scene.points || []) {
     const x = v.X(p.at[0]), y = v.Y(p.at[1]);
     if (x < v.left - 2 || x > v.left + v.width + 2 || y < v.top - 2 || y > v.top + v.height + 2) continue;
@@ -282,10 +283,17 @@ export function drawHandles(g, st, handles, isUnlocked) {
 export { label as drawLabel };
 
 // The measured quantity of a figure: a badge in the corner whose colour says what the figure is doing (positive, negative, zero).
-export function drawBadge(g, st, m) {
+export function badgeBox(g, st, m) {
   g.save();
   g.font = st.font(20, 700);
   const w = g.measureText(m.text).width + 24, x = 10, y = 8;   // the corner of the stage, outside the equal-scale frame when there is room
+  g.restore();
+  return [x, y, x + w, y + 34];
+}
+export function drawBadge(g, st, m) {
+  const [x, y, right] = badgeBox(g, st, m), w = right - x;
+  g.save();
+  g.font = st.font(20, 700);
   g.fillStyle = st.pal.surface; g.globalAlpha = 0.92;
   g.beginPath(); g.roundRect(x, y, w, 34, 8); g.fill();
   g.globalAlpha = 1; g.lineWidth = 2; g.strokeStyle = st.color(m.color || "ink"); g.stroke();

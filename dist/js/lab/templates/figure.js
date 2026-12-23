@@ -1,7 +1,7 @@
 // Template `figure`: a dynamic geometric figure with an invariant to discover. One equal-scale panel, two to four points as
 // handles (or none), the experiment's scene (polygons, vectors, labels) and one measured quantity highlighted as a badge in the corner.
 import { samplingStream } from "./stream.js";
-import { panelView, drawAxes, drawScene, drawHandles, drawBadge, buildHandles } from "../plot.js";
+import { panelView, drawAxes, drawScene, drawHandles, badgeBox, drawBadge, buildHandles } from "../plot.js";
 
 export function mount(env) {
   const { exp, stage, fmt, getState, getShown = getState, setState, ghost, isUnlocked } = env;
@@ -17,8 +17,8 @@ export function mount(env) {
     ctx.progress = stream?.progress ?? null;
     if (spec.axes !== false) drawAxes(g, v, spec, stage, fmt);   // a figure that draws its own frame (tiles, a circle, a number grid)
     if (other) drawScene(g, v, spec.scene(other, { ...ctx, progress: null }), stage, { ghost: true });
-    drawScene(g, v, spec.scene(s, ctx), stage);
     const m = spec.measure?.(s, ctx);
+    drawScene(g, v, spec.scene(s, ctx), stage, { reserved: m ? [badgeBox(g, stage, m)] : [] });
     if (m) drawBadge(g, stage, m);
     drawHandles(g, stage, handles, isUnlocked);
   }
