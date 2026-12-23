@@ -69,4 +69,9 @@ export function prerequisiteGenerators(chapters, templates) {
   return [...new Set(chapters.flatMap((ch) => chapterPrerequisites(ch).flatMap(all)))];
 }
 
+// The name of the section: the Malagasy classes read it in Malagasy (owner's wording, 23 December 2026) where the
+// French classes read « Avant de commencer »; the English interface keeps its own.
+export const MALAGASY_BEFORE = 'Alohan’ny hanombohana';
+export const beforeLabel = (course) => [/^t1[0-2]/.test(course || '') ? MALAGASY_BEFORE : 'Avant de commencer', 'Before you start'];
+
 export { chapterOf };

@@ -96,3 +96,9 @@ test('starters on prerequisites draw only from the prerequisite generators, acro
   const plain = buildStarter({ cls: 'premiere', chapters: ['premiere-04'], count: 6, seed: 'x' });
   assert.ok(plain.items.every((it) => it.chapter === 'premiere-04'));
 });
+
+test('the Malagasy classes read the section name in Malagasy, the French ones in French', async () => {
+  const { beforeLabel } = await import('../site/js/prerequisite-paths.js');
+  for (const course of ['t10', 't11s', 't12c', 't12d']) assert.deepEqual(beforeLabel(course), ['Alohan’ny hanombohana', 'Before you start']);
+  assert.equal(beforeLabel('seconde')[0], 'Avant de commencer');
+});
