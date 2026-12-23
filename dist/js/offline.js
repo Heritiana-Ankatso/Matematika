@@ -36,7 +36,9 @@ export function installOffline(env = globalThis) {
   if (!document?.body || !navigator || typeof env.addEventListener !== 'function') return null;
   const state = { online: navigator.onLine !== false, update: false, miss: false };
   let registration = null, bar = null, missTimer = 0;
-  const lang = () => (document.documentElement.lang === 'en' ? 'en' : 'fr');
+  // the reader's interface language (app.js sets data-ui); <html lang> is the language of the lesson on screen
+  const root = document.documentElement;
+  const lang = () => ((root.dataset.ui || root.lang) === 'en' ? 'en' : 'fr');
 
   const paint = () => {
     const parts = offlineNotice(state, lang());
@@ -67,6 +69,7 @@ export function installOffline(env = globalThis) {
 
   env.addEventListener('online', () => { state.online = true; state.miss = false; paint(); registration?.update().catch(() => {}); });
   env.addEventListener('offline', () => { state.online = false; paint(); });
+  if (env.MutationObserver) new env.MutationObserver(() => { if (bar) paint(); }).observe(root, { attributes: true, attributeFilter: ['data-ui'] });
   paint();
   if (!canRegister(env)) return { state, paint };
 

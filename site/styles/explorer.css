@@ -20,6 +20,9 @@ h1, h2, h3, p { margin-top: 0; }
 h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
 p { text-wrap: pretty; }
 svg { display: block; max-width: 100%; }
+/* A displayed formula keeps its size and scrolls sideways; shrunk to fit a phone it was half size and unreadable. */
+@media screen { mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; } mjx-container[display="true"] > svg { max-width: none; }
+  mjx-container[display="true"]::-webkit-scrollbar { height: 5px; } mjx-container[display="true"]::-webkit-scrollbar-thumb { background: color-mix(in srgb, currentColor 35%, transparent); } }
 /* MathJax typesets each formula as an SVG: it must stay in the line of text (the rule above would stack every formula). */
 mjx-container > svg { display: inline; }
 /* Keep the screen-reader MathML available without widening the page: it is clipped, but a clipped absolute box still counts in the scrollable width. */

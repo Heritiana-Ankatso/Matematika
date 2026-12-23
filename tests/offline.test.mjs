@@ -34,6 +34,18 @@ test('the badge follows the online and offline events, in the language of the pa
   assert.equal(bar.hidden, true);
 });
 
+test('the badge speaks the interface language (data-ui), not the language of the lesson, and repaints when it changes', async () => {
+  const window = page();   // <html lang="fr">: a French lesson read with an English interface
+  window.document.documentElement.dataset.ui = 'en';
+  installOffline(window);
+  window.dispatchEvent(new window.Event('offline'));
+  const bar = window.document.querySelector('.offline-bar');
+  assert.equal(bar.textContent, 'Offline');
+  window.document.documentElement.dataset.ui = 'fr';
+  await new Promise(r => window.setTimeout(r, 0));
+  assert.equal(bar.textContent, 'Hors connexion');
+});
+
 test('notice wording: update with a reload action, missing content, both languages', () => {
   assert.deepEqual(offlineNotice({ online: true }), []);
   const fr = offlineNotice({ online: false, update: true, miss: true }, 'fr');
