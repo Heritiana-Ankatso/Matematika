@@ -33,10 +33,12 @@ decks = [d for d in bs.files() if d[1] == 'terminale']
 if not decks: fail('no Terminale lesson found')
 for cid, course, n, fr, en, fn in decks:
     sequences, _ = bs.extract_deck(cid, course, n, fr, en, fn)
-    if set(sequences) != {'fr', 'en'}: fail(cid, ': needs a French and an English lesson, found', sorted(sequences)); continue
+    if cid in bs.FRENCH_ONLY_LESSONS:
+        if set(sequences) != {'fr'}: fail(cid, ': a French-only lesson must have no English twin, found', sorted(sequences))
+    elif set(sequences) != {'fr', 'en'}: fail(cid, ': needs a French and an English lesson, found', sorted(sequences)); continue
     combined = combine_sequences(sequences)
     # 2. one shared sequence
-    if any('slides' in e for e in combined['editions'].values()):
+    if cid not in bs.FRENCH_ONLY_LESSONS and any('slides' in e for e in combined['editions'].values()):
         a, b = sequences['fr'], sequences['en']
         why = f'{len(a)} slides in French, {len(b)} in English' if len(a) != len(b) else next(
             (f'slide {i}: {x["k"]} in French, {y["k"]} in English' for i, (x, y) in enumerate(zip(a, b)) if x['k'] != y['k']), 'figure counts differ')

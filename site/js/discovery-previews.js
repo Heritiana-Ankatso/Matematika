@@ -30,7 +30,7 @@ const aliases={'monte-carlo-pi':'monte-carlo','monte-carlo-lake':'monte-carlo','
  'regression':'statistics','tables':'statistics','induction':'sequences','log10':'logarithm','space-equations':'space-lines',
  'orthogonality':'vectors','geometry':'vectors','space':'space-lines','circle':'inscribed-square','random':'random-variable',
  'congruences':'modular','diophantine':'bezout','conditional':'conditioning','bayes':'conditioning','screening':'conditioning','euler-exp':'exponential',
- 'waiting-time':'random-variable','lattice-paths':'counting','euler-trails':'graphs','pigeonhole':'counting',
+ 'waiting-time':'random-variable','density':'integral','lattice-paths':'counting','euler-trails':'graphs','pigeonhole':'counting',
  'inequalities':'algebra','invariants':'logic','calculs-algebriques':'algebra','logique':'logic','ensembles':'sets',
  'applications':'sets','module-semaine-5':'space-lines','module-semaine-6':'matrix'};
 const known=new Set(['monte-carlo','ferris-wheel','quadratic','probability','trig','benford','secretary','tank','birthdays','monty','baker',

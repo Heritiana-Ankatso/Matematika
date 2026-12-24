@@ -16,6 +16,7 @@ import { terminale2 } from './templates-terminale-2.js';
 import { terminale3 } from './templates-terminale-3.js';
 import { terminale4 } from './templates-terminale-4.js';
 import { terminale5 } from './templates-terminale-5.js';
+import { terminale6 } from './templates-terminale-6.js';
 import { expertes } from './templates-expertes.js';
 import { stmg } from './templates-stmg.js';
 import { authored } from './authored.js';
@@ -27,6 +28,7 @@ import { problemsSeconde } from './problems-seconde.js';
 import { problemsSeconde2 } from './problems-seconde-2.js';
 import { problemsPremiere } from './problems-premiere.js';
 import { problemsTerminale } from './problems-terminale.js';
+import { authoredDensite } from './authored-densite.js';
 import { robust } from './premiere-kit.js';
 import { tidy } from './terminale-kit.js';
 import { seconde4 } from './templates-seconde-4.js';
@@ -54,8 +56,8 @@ export const DOMAINS = {
   'stats-proba': 'Statistiques et probabilités', complexes: 'Nombres complexes', arithmetique: 'Arithmétique', matrices: 'Matrices', graphes: 'Graphes',
 };
 export const LEVELS = [[1, 'Niveau 1 : routine'], [2, 'Niveau 2 : standard'], [3, 'Niveau 3 : exigeant']];
-export const TEMPLATES = [...seconde, ...seconde2, ...seconde3, ...tidy(seconde4), ...tidy(seconde5), ...tidy(seconde6), ...tidy(seconde7), ...tidy(seconde8), ...premiere, ...robust(premiere2), ...robust(premiere3), ...robust(premiere4), ...robust(premiere5), ...terminale, ...tidy(terminale2), ...tidy(terminale3), ...tidy(terminale4), ...tidy(terminale5), ...expertes, ...tidy(expertes2), ...tidy(expertes3), ...tidy(expertes4), ...tidy(expertes5), ...tidy(euclidBank), ...stmg, ...tidy(stmg2), ...tidy(stmg3), ...tidy(stmg4), ...competences, ...tidy(entree)];
-export const AUTHORED = [...authored, ...authoredExams, ...authoredSeconde, ...problems, ...problemsSeconde, ...problemsSeconde2, ...problemsSeconde3, ...problemsPremiere, ...problemsTerminale, ...problemsStmg, ...problemsExpertes];   // fixed exercises, then seeded problems (those have make(r))
+export const TEMPLATES = [...seconde, ...seconde2, ...seconde3, ...tidy(seconde4), ...tidy(seconde5), ...tidy(seconde6), ...tidy(seconde7), ...tidy(seconde8), ...premiere, ...robust(premiere2), ...robust(premiere3), ...robust(premiere4), ...robust(premiere5), ...terminale, ...tidy(terminale2), ...tidy(terminale3), ...tidy(terminale4), ...tidy(terminale5), ...tidy(terminale6), ...expertes, ...tidy(expertes2), ...tidy(expertes3), ...tidy(expertes4), ...tidy(expertes5), ...tidy(euclidBank), ...stmg, ...tidy(stmg2), ...tidy(stmg3), ...tidy(stmg4), ...competences, ...tidy(entree)];
+export const AUTHORED = [...authored, ...authoredExams, ...authoredSeconde, ...authoredDensite, ...problems, ...problemsSeconde, ...problemsSeconde2, ...problemsSeconde3, ...problemsPremiere, ...problemsTerminale, ...problemsStmg, ...problemsExpertes];   // fixed exercises, then seeded problems (those have make(r))
 // The classes offered by the generators: every course of the catalogue (content/data/manifest.json) that has at least one
 // generator or worked exercise, in catalogue order, labelled by its catalogue title. Nothing is listed by hand: a new level
 // appears as soon as its course is in the manifest and its exercises are registered above.

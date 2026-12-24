@@ -387,6 +387,12 @@ export const COMPETENCY_OF = {
   't-rvc-mean': [C],
   't-rvc-lgn': [C, M],
   't-rvc-dice': [C, M],
+  // terminale-15
+  't-dens-uniforme': [C],
+  't-dens-valider': [C, R],
+  't-dens-exponentielle': [C, M],
+  't-dens-normale': [C, M],
+  't-dens-vf': [R],
   // terminale-13
   't-plane-eq': [C],
   't-line-plane': [C],

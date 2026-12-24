@@ -3051,8 +3051,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-01/chapter.pdf",
-              "bytes": 73642,
-              "sha256": "ab33aeb8074b884d220914ab6ed0214a9a35e1055857ea6c4ca3f334e987d0b4",
+              "bytes": 73804,
+              "sha256": "3cb68989e678db932a699af6c1cc495ac7be4b50f9e9414532c1b444d13e2380",
               "pages": 5,
               "start": 11,
               "end": 15
@@ -3067,7 +3067,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 5,
-          "bytes": 73642,
+          "bytes": 73804,
           "end": 15,
           "englishPath": "resources/terminale-01/chapter-en.pdf",
           "englishPages": 5,
@@ -3081,8 +3081,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-01/teacher.pdf",
-              "bytes": 99199,
-              "sha256": "d2e74361f6bee346554ee8a9a68a4fced5a924f6af943d0791d0638f092b020a",
+              "bytes": 99400,
+              "sha256": "660d6267b59805727c817b676814191f9b3b32af1cdd3c0c03a17e72dcdb021a",
               "pages": 8,
               "start": 15,
               "end": 22
@@ -3097,7 +3097,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 8,
-          "bytes": 99199,
+          "bytes": 99400,
           "end": 22,
           "englishPath": "resources/terminale-01/teacher-en.pdf",
           "englishPages": 7,
@@ -3132,8 +3132,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-02/chapter.pdf",
-              "bytes": 70839,
-              "sha256": "bb1d3bb85d803138d5b012e494275724896d1cd8552cb030dca2d00c46675e57",
+              "bytes": 71311,
+              "sha256": "884bc4e7b5fcb8a778611d5afc480dfd324faae1143fbe34525d8ff58c477327",
               "pages": 5,
               "start": 16,
               "end": 20
@@ -3148,7 +3148,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 5,
-          "bytes": 70839,
+          "bytes": 71311,
           "end": 20,
           "englishPath": "resources/terminale-02/chapter-en.pdf",
           "englishPages": 5,
@@ -3162,8 +3162,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-02/teacher.pdf",
-              "bytes": 83894,
-              "sha256": "af691fd5d5bcc081420ca2ed3bb07a1711858e14a1a2becb95181b6dacfaff2d",
+              "bytes": 84085,
+              "sha256": "d60ff49141f7680c0bcece73b182cc992a72685df7e6375fd05c9e41933848de",
               "pages": 7,
               "start": 22,
               "end": 28
@@ -3178,7 +3178,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 7,
-          "bytes": 83894,
+          "bytes": 84085,
           "end": 28,
           "englishPath": "resources/terminale-02/teacher-en.pdf",
           "englishPages": 7,
@@ -3212,8 +3212,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-03/chapter.pdf",
-              "bytes": 75251,
-              "sha256": "59819a6e5cf7837402111f9186bbeb86f88d5938350de2b68d6d2192f60a77cd",
+              "bytes": 75413,
+              "sha256": "8b3c5a7cd28b30a640a5172b8766ebd119f220833286434e0d679ae4309de2cf",
               "pages": 5,
               "start": 21,
               "end": 25
@@ -3228,7 +3228,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 5,
-          "bytes": 75251,
+          "bytes": 75413,
           "end": 25,
           "englishPath": "resources/terminale-03/chapter-en.pdf",
           "englishPages": 5,
@@ -3242,8 +3242,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-03/teacher.pdf",
-              "bytes": 90171,
-              "sha256": "e7b63bc8b479e7790cb8034d76313486b1b253288ba627197faf68129ab699c5",
+              "bytes": 90406,
+              "sha256": "b1472cc5991d3afeff2d6e93d3f9678ca63247f1380709ead96740a28de00331",
               "pages": 7,
               "start": 29,
               "end": 35
@@ -3258,7 +3258,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 7,
-          "bytes": 90171,
+          "bytes": 90406,
           "end": 35,
           "englishPath": "resources/terminale-03/teacher-en.pdf",
           "englishPages": 7,
@@ -3293,8 +3293,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-04/chapter.pdf",
-              "bytes": 74322,
-              "sha256": "b3beea6029150ea0b68f5e6320b1054e1652f791dd7e804b801a1cc1c97ef94d",
+              "bytes": 74682,
+              "sha256": "f474fe435d6040fdd509ed6d60d473ac06f6a7191ca87bb7eac75876551dd242",
               "pages": 5,
               "start": 26,
               "end": 30
@@ -3309,7 +3309,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 5,
-          "bytes": 74322,
+          "bytes": 74682,
           "end": 30,
           "englishPath": "resources/terminale-04/chapter-en.pdf",
           "englishPages": 5,
@@ -3323,8 +3323,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-04/teacher.pdf",
-              "bytes": 86437,
-              "sha256": "e7cdadf411ba66eb74cd6c26cfff3fdb66ebbdc88005b0f0b3bd195ad53d3358",
+              "bytes": 86671,
+              "sha256": "503021973478468d60c31248cf874cf87b479741e62eaef2ec3b32e2f082dfba",
               "pages": 7,
               "start": 36,
               "end": 42
@@ -3339,7 +3339,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 7,
-          "bytes": 86437,
+          "bytes": 86671,
           "end": 42,
           "englishPath": "resources/terminale-04/teacher-en.pdf",
           "englishPages": 7,
@@ -3371,8 +3371,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-05/chapter.pdf",
-              "bytes": 69403,
-              "sha256": "2b6d09a9f3bd102ce6c8091e63478b9d6f606914dbd5c35bdddbcd022daef96e",
+              "bytes": 69537,
+              "sha256": "b183198fb48c1626418ecd45bf597d082b92064e79f459c4bac39cebe984d67c",
               "pages": 5,
               "start": 31,
               "end": 35
@@ -3387,7 +3387,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 5,
-          "bytes": 69403,
+          "bytes": 69537,
           "end": 35,
           "englishPath": "resources/terminale-05/chapter-en.pdf",
           "englishPages": 5,
@@ -3401,8 +3401,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-05/teacher.pdf",
-              "bytes": 80973,
-              "sha256": "fee0bc1d13f81d7137211be5ba3e3a88f8062749a3a35ec62eb50c8f9bf8f597",
+              "bytes": 81342,
+              "sha256": "08a2a82330272f4294edc24906e33a1844774743896df4d93013c0dbd0b1efb6",
               "pages": 7,
               "start": 43,
               "end": 49
@@ -3417,7 +3417,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 7,
-          "bytes": 80973,
+          "bytes": 81342,
           "end": 49,
           "englishPath": "resources/terminale-05/teacher-en.pdf",
           "englishPages": 7,
@@ -3452,8 +3452,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-06/chapter.pdf",
-              "bytes": 76365,
-              "sha256": "51fc5faf5ad8844414304561d0c919dba20aa25280a2c6dc15ae60b142c1bde8",
+              "bytes": 76635,
+              "sha256": "cf3aac9ee0cf4eed998538f0d8f1c54bb832237e27b78016e6017263595d1583",
               "pages": 5,
               "start": 36,
               "end": 40
@@ -3468,7 +3468,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 5,
-          "bytes": 76365,
+          "bytes": 76635,
           "end": 40,
           "englishPath": "resources/terminale-06/chapter-en.pdf",
           "englishPages": 5,
@@ -3482,8 +3482,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-06/teacher.pdf",
-              "bytes": 103813,
-              "sha256": "29ef782fdf4de36f55438cbd1d3d3021c718709d6f804f541f11581976268c38",
+              "bytes": 104023,
+              "sha256": "dade4ac004d8766d1f2ad5cf416fae6d54b2ca2f213b08096e35ae601f6c31ea",
               "pages": 8,
               "start": 50,
               "end": 57
@@ -3498,7 +3498,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 8,
-          "bytes": 103813,
+          "bytes": 104023,
           "end": 57,
           "englishPath": "resources/terminale-06/teacher-en.pdf",
           "englishPages": 8,
@@ -3532,8 +3532,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-07/chapter.pdf",
-              "bytes": 75325,
-              "sha256": "f5e2eb77f9f03ba7b1297645c2aac22e0f38b449ffd59f0e381f462e61f5187e",
+              "bytes": 75495,
+              "sha256": "de71c070794dfbc814701064a79ffaf2b867f67ff7b307fef35f179ad8e3e2c5",
               "pages": 5,
               "start": 41,
               "end": 45
@@ -3548,7 +3548,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 5,
-          "bytes": 75325,
+          "bytes": 75495,
           "end": 45,
           "englishPath": "resources/terminale-07/chapter-en.pdf",
           "englishPages": 5,
@@ -3562,8 +3562,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-07/teacher.pdf",
-              "bytes": 88661,
-              "sha256": "7066a9a07c3875cc7bfc09b63a80de08267cbf4458d73194dcc7802cf76ff81e",
+              "bytes": 88896,
+              "sha256": "071f3fc669eadf26defb5d3bc96de5e9b0dbf8938c6689ed5d5121a2d17af108",
               "pages": 7,
               "start": 58,
               "end": 64
@@ -3578,7 +3578,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 7,
-          "bytes": 88661,
+          "bytes": 88896,
           "end": 64,
           "englishPath": "resources/terminale-07/teacher-en.pdf",
           "englishPages": 7,
@@ -3612,8 +3612,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-08/chapter.pdf",
-              "bytes": 75135,
-              "sha256": "2d1c913a33db110f2e398c17a974da8bb811b041cba2b24dcfb468e0c888bd95",
+              "bytes": 75437,
+              "sha256": "09fff95095159bd85b60e40d85a364af6d1e4862c22f0817fcf44eeac39adac4",
               "pages": 5,
               "start": 46,
               "end": 50
@@ -3628,7 +3628,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 5,
-          "bytes": 75135,
+          "bytes": 75437,
           "end": 50,
           "englishPath": "resources/terminale-08/chapter-en.pdf",
           "englishPages": 5,
@@ -3642,8 +3642,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-08/teacher.pdf",
-              "bytes": 88625,
-              "sha256": "0767d93d10e2175704ec995ea4ecc0bc149d3037c937c3d99abdf6b31e296d16",
+              "bytes": 88781,
+              "sha256": "32eea160f3c20a68a4e09f7b67014412c4d21d7b07bd8038e2db2aa91e9c0ad7",
               "pages": 7,
               "start": 65,
               "end": 71
@@ -3658,7 +3658,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 7,
-          "bytes": 88625,
+          "bytes": 88781,
           "end": 71,
           "englishPath": "resources/terminale-08/teacher-en.pdf",
           "englishPages": 7,
@@ -3690,8 +3690,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-09/chapter.pdf",
-              "bytes": 77558,
-              "sha256": "bea27747d8c8c076b9950b79f68d59e016dd56cdbda76ffc1597168948cd9cb4",
+              "bytes": 77846,
+              "sha256": "03e256a4e3c5800d5905ce18c49967e1cdb37c7baefb77c00be53cf12a480bd0",
               "pages": 5,
               "start": 51,
               "end": 55
@@ -3706,7 +3706,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 5,
-          "bytes": 77558,
+          "bytes": 77846,
           "end": 55,
           "englishPath": "resources/terminale-09/chapter-en.pdf",
           "englishPages": 5,
@@ -3720,8 +3720,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-09/teacher.pdf",
-              "bytes": 91332,
-              "sha256": "d93600f7a8ba0cb454a7659a364c881426e2a42097ea3fb134760629230b55e1",
+              "bytes": 91651,
+              "sha256": "c93e2068bfcc9381bd3753228acff5b6c58737cf8bdbea0396c3edffe4bed757",
               "pages": 7,
               "start": 72,
               "end": 78
@@ -3736,7 +3736,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 7,
-          "bytes": 91332,
+          "bytes": 91651,
           "end": 78,
           "englishPath": "resources/terminale-09/teacher-en.pdf",
           "englishPages": 7,
@@ -3770,8 +3770,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-10/chapter.pdf",
-              "bytes": 73989,
-              "sha256": "c86c8c04f998f1879298d517e5953963e3f5d685c73a441f2ed7bce7128ffc6c",
+              "bytes": 74285,
+              "sha256": "d3b0f9e158d53f1ee0ee6f74beefd397edce4eadcfea261e5ecc5b6f5b7ef0e4",
               "pages": 5,
               "start": 56,
               "end": 60
@@ -3786,7 +3786,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 5,
-          "bytes": 73989,
+          "bytes": 74285,
           "end": 60,
           "englishPath": "resources/terminale-10/chapter-en.pdf",
           "englishPages": 5,
@@ -3800,8 +3800,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-10/teacher.pdf",
-              "bytes": 95645,
-              "sha256": "846f6a4c46cdbf6856a0d44029fac52a0e0e4ead44d2c9cc346e47d8e6d7be21",
+              "bytes": 95936,
+              "sha256": "07a1960434a1b8f1e4d832c78f87e47fae479055ed00f6803d3f85774330b87d",
               "pages": 7,
               "start": 79,
               "end": 85
@@ -3816,7 +3816,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 7,
-          "bytes": 95645,
+          "bytes": 95936,
           "end": 85,
           "englishPath": "resources/terminale-10/teacher-en.pdf",
           "englishPages": 7,
@@ -3850,8 +3850,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-11/chapter.pdf",
-              "bytes": 77497,
-              "sha256": "7c44347bdbc473ababc55ccff78cf1a4cffe5b4c37340f08267354717c57e367",
+              "bytes": 77682,
+              "sha256": "41d1f200ff189f6bc703f927f6facae0a02e38cd59ba4fa87cc5439cf49d3725",
               "pages": 6,
               "start": 61,
               "end": 66
@@ -3866,7 +3866,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 6,
-          "bytes": 77497,
+          "bytes": 77682,
           "end": 66,
           "englishPath": "resources/terminale-11/chapter-en.pdf",
           "englishPages": 5,
@@ -3880,8 +3880,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-11/teacher.pdf",
-              "bytes": 102906,
-              "sha256": "1d909b9b00ab9f4e03907336c411f10d170446ab78a59c56623feae75916cf7c",
+              "bytes": 103184,
+              "sha256": "cb30cbb535faf7a85a19aea0de31caa32d6988719739330bcce5f3e4e4e13324",
               "pages": 9,
               "start": 86,
               "end": 94
@@ -3896,7 +3896,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 9,
-          "bytes": 102906,
+          "bytes": 103184,
           "end": 94,
           "englishPath": "resources/terminale-11/teacher-en.pdf",
           "englishPages": 8,
@@ -3931,8 +3931,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-12/chapter.pdf",
-              "bytes": 80339,
-              "sha256": "8ec8391126fb5a3de9077d26e50b6d137b4dd2e7a45fd56791fa77b84c9ee401",
+              "bytes": 80837,
+              "sha256": "94d940a0fccce5da6c755c16ac91f0d09854fb6ba66b107c1c8b4342a67ef6ed",
               "pages": 5,
               "start": 66,
               "end": 70
@@ -3947,7 +3947,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 5,
-          "bytes": 80339,
+          "bytes": 80837,
           "end": 70,
           "englishPath": "resources/terminale-12/chapter-en.pdf",
           "englishPages": 5,
@@ -3961,8 +3961,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-12/teacher.pdf",
-              "bytes": 114055,
-              "sha256": "4e097f2840dbe704fcc3fbb33a12b38cd0eb171ad0ef1d7780e3853286bf1e5e",
+              "bytes": 114289,
+              "sha256": "3e8a517a10e4a7b96e5152955171c36e44f14253af386d0b6c38296cba13dcad",
               "pages": 7,
               "start": 94,
               "end": 100
@@ -3977,7 +3977,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 7,
-          "bytes": 114055,
+          "bytes": 114289,
           "end": 100,
           "englishPath": "resources/terminale-12/teacher-en.pdf",
           "englishPages": 7,
@@ -4012,8 +4012,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-13/chapter.pdf",
-              "bytes": 74461,
-              "sha256": "bb17edb1b3557454f573da6425caab1af9468e7cc2046dde267a46e629190a1b",
+              "bytes": 74656,
+              "sha256": "9530a9560dc19999bc3b6545f9fd438d7e2253eb15af1e593e8cb85e2ef877ba",
               "pages": 5,
               "start": 71,
               "end": 75
@@ -4028,7 +4028,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 5,
-          "bytes": 74461,
+          "bytes": 74656,
           "end": 75,
           "englishPath": "resources/terminale-13/chapter-en.pdf",
           "englishPages": 5,
@@ -4042,8 +4042,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-13/teacher.pdf",
-              "bytes": 86967,
-              "sha256": "97770d8f9634347ab8af43db066a415add5ee5fd1de6391458cf0451bb2e78be",
+              "bytes": 87317,
+              "sha256": "16e9fa63524bce7870bf67cc7fb8bf36cafc49e3ded83d2f35d66db2f97945a2",
               "pages": 7,
               "start": 101,
               "end": 107
@@ -4058,7 +4058,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 7,
-          "bytes": 86967,
+          "bytes": 87317,
           "end": 107,
           "englishPath": "resources/terminale-13/teacher-en.pdf",
           "englishPages": 7,
@@ -4092,8 +4092,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-14/chapter.pdf",
-              "bytes": 71601,
-              "sha256": "ae5f19c2dfeb5665a0113ca7114216acd6e0850aa3b83318db7c3beef33452b6",
+              "bytes": 71984,
+              "sha256": "ec0445ae4d0445bb239cd446e151a1bb46b9e21d8f996430ea57b7580e35d3b1",
               "pages": 5,
               "start": 76,
               "end": 80
@@ -4108,7 +4108,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 5,
-          "bytes": 71601,
+          "bytes": 71984,
           "end": 80,
           "englishPath": "resources/terminale-14/chapter-en.pdf",
           "englishPages": 5,
@@ -4122,8 +4122,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-14/teacher.pdf",
-              "bytes": 84140,
-              "sha256": "f61869fc49b562123edd4833dd2dda08b1937038afcc137d58c3c40f0b9d109a",
+              "bytes": 84363,
+              "sha256": "a6369bdb2b04963f29226a85c5e5e41e064c3b789c01e27bb5f41d118f45b97a",
               "pages": 7,
               "start": 108,
               "end": 114
@@ -4138,7 +4138,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 7,
-          "bytes": 84140,
+          "bytes": 84363,
           "end": 114,
           "englishPath": "resources/terminale-14/teacher-en.pdf",
           "englishPages": 7,
@@ -4147,6 +4147,64 @@ export const resourceCatalog = {
       ],
       "labs": [
         "trig/quadrants"
+      ]
+    },
+    {
+      "id": "terminale-15",
+      "course": "terminale",
+      "number": 15,
+      "title": [
+        "Lois à densité",
+        "Continuous distributions"
+      ],
+      "topic": "random",
+      "files": [
+        {
+          "kind": "chapter",
+          "source": "terminale-eleve.pdf",
+          "start": 76,
+          "path": "resources/terminale-15/chapter.pdf",
+          "sections": {
+            "lesson": 1,
+            "practice": 4,
+            "problem": 5
+          },
+          "editions": {
+            "fr": {
+              "path": "resources/terminale-15/chapter.pdf",
+              "bytes": 92826,
+              "sha256": "fc0b157d872bfebdf94005d46fd47c93f53abf163464b71b5a490844687303a2",
+              "pages": 6,
+              "start": 76,
+              "end": 81
+            }
+          },
+          "pages": 6,
+          "bytes": 92826,
+          "end": 81
+        },
+        {
+          "kind": "teacher",
+          "source": "terminale-prof.pdf",
+          "start": 108,
+          "path": "resources/terminale-15/teacher.pdf",
+          "editions": {
+            "fr": {
+              "path": "resources/terminale-15/teacher.pdf",
+              "bytes": 107088,
+              "sha256": "299b487dae9179d7d495933d3a189d7004230a1f0a4bddc5d2c8e7d98de47851",
+              "pages": 8,
+              "start": 108,
+              "end": 115
+            }
+          },
+          "pages": 8,
+          "bytes": 107088,
+          "end": 115
+        }
+      ],
+      "labs": [
+        "density"
       ]
     },
     {
@@ -8528,11 +8586,11 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-algorithms-eleve.pdf",
-              "bytes": 62643,
-              "sha256": "2ea27eb1eb86b08be51e48cc720f1b028f4f7eeb2867799f80ab220c30aad9ed",
-              "pages": 4,
+              "bytes": 92704,
+              "sha256": "f23ea942b2f973c0accfe27e66c9375c4b98b3cefb422291a94574e3bf92d0c6",
+              "pages": 6,
               "start": 81,
-              "end": 84
+              "end": 86
             },
             "en": {
               "path": "resources/terminale-algorithms-eleve-en.pdf",
@@ -8543,9 +8601,9 @@ export const resourceCatalog = {
               "end": 83
             }
           },
-          "pages": 4,
-          "bytes": 62643,
-          "end": 84,
+          "pages": 6,
+          "bytes": 92704,
+          "end": 86,
           "englishPath": "resources/terminale-algorithms-eleve-en.pdf",
           "englishPages": 3,
           "englishBytes": 164558
@@ -8558,11 +8616,11 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-algorithms-prof.pdf",
-              "bytes": 63280,
-              "sha256": "0ff9203a8e69646751288f0e991baea4e2a02ba9145023f963f4b396e01ccc47",
-              "pages": 4,
+              "bytes": 106865,
+              "sha256": "9436d5ab32aecbecae7ea34d64706addc433a601912e84b94c6c0ac537d4197c",
+              "pages": 8,
               "start": 115,
-              "end": 118
+              "end": 122
             },
             "en": {
               "path": "resources/terminale-algorithms-prof-en.pdf",
@@ -8573,9 +8631,9 @@ export const resourceCatalog = {
               "end": 117
             }
           },
-          "pages": 4,
-          "bytes": 63280,
-          "end": 118,
+          "pages": 8,
+          "bytes": 106865,
+          "end": 122,
           "englishPath": "resources/terminale-algorithms-prof-en.pdf",
           "englishPages": 3,
           "englishBytes": 167202
@@ -8599,11 +8657,11 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-proofs-eleve.pdf",
-              "bytes": 42792,
-              "sha256": "31806810cd285b028bdf7546a24b16752e3101a9f213556070022ede5485b7db",
-              "pages": 1,
+              "bytes": 62949,
+              "sha256": "541f8bb09221c48adb4982cb8db13f1e5a4a2622a932f2aec7189ea44a4d4bc9",
+              "pages": 4,
               "start": 84,
-              "end": 84
+              "end": 87
             },
             "en": {
               "path": "resources/terminale-proofs-eleve-en.pdf",
@@ -8614,9 +8672,9 @@ export const resourceCatalog = {
               "end": 84
             }
           },
-          "pages": 1,
-          "bytes": 42792,
-          "end": 84,
+          "pages": 4,
+          "bytes": 62949,
+          "end": 87,
           "englishPath": "resources/terminale-proofs-eleve-en.pdf",
           "englishPages": 1,
           "englishBytes": 134607
@@ -8629,11 +8687,11 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-proofs-prof.pdf",
-              "bytes": 43222,
-              "sha256": "c87812e40f8fec5f261772218c3e450a1d0af2c27a2fcb92cefe3398f1d68f8d",
-              "pages": 1,
+              "bytes": 63489,
+              "sha256": "07ea87cfa22587cc5a541ed1c5679d9717441928ca0149fde183fa038b86dd83",
+              "pages": 4,
               "start": 118,
-              "end": 118
+              "end": 121
             },
             "en": {
               "path": "resources/terminale-proofs-prof-en.pdf",
@@ -8644,9 +8702,9 @@ export const resourceCatalog = {
               "end": 118
             }
           },
-          "pages": 1,
-          "bytes": 43222,
-          "end": 118,
+          "pages": 4,
+          "bytes": 63489,
+          "end": 121,
           "englishPath": "resources/terminale-proofs-prof-en.pdf",
           "englishPages": 1,
           "englishBytes": 136152
@@ -8670,8 +8728,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-oral-eleve.pdf",
-              "bytes": 40488,
-              "sha256": "77cdaa9035b3b8d46a86e198dbb31238caf6e21b2e6f82304fd01800146443e0",
+              "bytes": 43158,
+              "sha256": "cb00427bfb896a526b39a7f3882efd101402127a90a9e98ad20cbc8fd44c8ed0",
               "pages": 1,
               "start": 85,
               "end": 85
@@ -8686,7 +8744,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 1,
-          "bytes": 40488,
+          "bytes": 43158,
           "end": 85,
           "englishPath": "resources/terminale-oral-eleve-en.pdf",
           "englishPages": 1,
@@ -8700,8 +8758,8 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-oral-prof.pdf",
-              "bytes": 42836,
-              "sha256": "eca04160054a4b979e09cbf0b262474daee790e73a3741fa6516f241be8b108a",
+              "bytes": 43553,
+              "sha256": "4790c3f51c91ce48fb9af3cc3165bc461eb8756cecf02772985816cb5dce6f3e",
               "pages": 1,
               "start": 119,
               "end": 119
@@ -8716,7 +8774,7 @@ export const resourceCatalog = {
             }
           },
           "pages": 1,
-          "bytes": 42836,
+          "bytes": 43553,
           "end": 119,
           "englishPath": "resources/terminale-oral-prof-en.pdf",
           "englishPages": 1,
@@ -8741,11 +8799,11 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-assessments-eleve.pdf",
-              "bytes": 239958,
-              "sha256": "ab494defb9c5b1a5f46b4212087ba0de69395d7c7ecde995af7021e5f0e9f632",
-              "pages": 41,
+              "bytes": 232880,
+              "sha256": "2fd435c610a42d97d86aa4ed80aafc70e0f0904ac21ae31d571cbb40223e00ab",
+              "pages": 39,
               "start": 86,
-              "end": 126
+              "end": 124
             },
             "en": {
               "path": "resources/terminale-assessments-eleve-en.pdf",
@@ -8756,9 +8814,9 @@ export const resourceCatalog = {
               "end": 122
             }
           },
-          "pages": 41,
-          "bytes": 239958,
-          "end": 126,
+          "pages": 39,
+          "bytes": 232880,
+          "end": 124,
           "englishPath": "resources/terminale-assessments-eleve-en.pdf",
           "englishPages": 37,
           "englishBytes": 337384
@@ -8771,11 +8829,11 @@ export const resourceCatalog = {
           "editions": {
             "fr": {
               "path": "resources/terminale-assessments-prof.pdf",
-              "bytes": 919969,
-              "sha256": "9d6c94b6f5a0ed64f745671a789ad26ea84830d00f7b218d7d16da4ecbbe3d65",
-              "pages": 181,
+              "bytes": 839825,
+              "sha256": "08085c59fa26271698264758d39e0f1195001b27bc47859b784d79002cc2a856",
+              "pages": 164,
               "start": 120,
-              "end": 300
+              "end": 283
             },
             "en": {
               "path": "resources/terminale-assessments-prof-en.pdf",
@@ -8786,9 +8844,9 @@ export const resourceCatalog = {
               "end": 288
             }
           },
-          "pages": 181,
-          "bytes": 919969,
-          "end": 300,
+          "pages": 164,
+          "bytes": 839825,
+          "end": 283,
           "englishPath": "resources/terminale-assessments-prof-en.pdf",
           "englishPages": 169,
           "englishBytes": 1034892

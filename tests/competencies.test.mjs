@@ -45,7 +45,7 @@ test('the filter: none ticked changes nothing; ticked keeps only those main comp
 const PINNED = {
   seconde: [[0, 0], [9, 4], [11, 5], [38, 3], [73, 49]],
   premiere: [[0, 0], [10, 2], [5, 2], [21, 10], [56, 27]],
-  terminale: [[0, 0], [6, 2], [4, 2], [29, 14], [75, 25]],
+  terminale: [[0, 0], [6, 2], [4, 2], [30, 15], [79, 27]],
   expertes: [[0, 0], [3, 1], [8, 3], [27, 4], [46, 21]],
   stmg: [[0, 0], [14, 2], [4, 2], [17, 1], [26, 19]],
 };

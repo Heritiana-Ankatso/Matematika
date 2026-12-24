@@ -25,6 +25,11 @@ export const GUIDES = {
     see: [P("Une courbe, un point A et un point B qui s’en rapproche.", "A curve, a point A and a point B that comes closer to it."), P("La sécante (AB) et sa pente ; en tirets, la tangente en A, sa limite.", "The secant (AB) and its slope; dashed, the tangent at A, its limit.")],
     start: P("Diminuez |h| : B se rapproche de A et la pente se stabilise.", "Decrease |h|: B moves towards A and the slope settles."),
   },
+  density: {
+    question: P("Pourquoi, pour une variable continue, la probabilité est-elle une aire ?", "Why, for a continuous variable, is probability an area?"),
+    see: [P("La densité f de la loi choisie, avec l’aire ombrée entre les bornes a et b.", "The density f of the chosen law, with the shaded area between the bounds a and b."), P("La probabilité P(a ≤ X ≤ b), l’espérance et l’écart type.", "The probability P(a ≤ X ≤ b), the expectation and the standard deviation.")],
+    start: P("Tirez a et b autour de μ : l’aire ombrée donne la probabilité, 0,6827 entre μ − σ et μ + σ.", "Drag a and b around μ: the shaded area gives the probability, 0.6827 between μ − σ and μ + σ."),
+  },
   integral: {
     question: P("Comment mesurer l’aire sous une courbe avec des rectangles ?", "How can the area under a curve be measured with rectangles?"),
     see: [P("La courbe, les bornes a et b, et n rectangles dont la hauteur est prise sur la courbe.", "The curve, the bounds a and b, and n rectangles whose height is taken on the curve."), P("La somme des aires des rectangles, comparée à l’aire exacte.", "The total area of the rectangles, compared with the exact area.")],

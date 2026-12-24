@@ -26,7 +26,7 @@ How a generator is classified (by reading its generated instances, not by keywor
 |---|---|---|---|---|---|
 | Seconde | 0 / 0 | 9 / 4 | 11 / 5 | 38 / 3 | 73 / 49 |
 | Première | 0 / 0 | 10 / 2 | 5 / 2 | 21 / 10 | 56 / 27 |
-| Terminale | 0 / 0 | 6 / 2 | 4 / 2 | 29 / 14 | 75 / 25 |
+| Terminale | 0 / 0 | 6 / 2 | 4 / 2 | 30 / 15 | 79 / 27 |
 | Maths expertes | 0 / 0 | 3 / 1 | 8 / 3 | 27 / 4 | 46 / 21 |
 | STMG | 0 / 0 | 14 / 2 | 4 / 2 | 17 / 1 | 26 / 19 |
 

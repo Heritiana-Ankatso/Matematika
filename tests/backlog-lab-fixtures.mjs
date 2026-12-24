@@ -21,7 +21,11 @@ const cubeOrder=(moves)=>{const pts=stickerCentres(),key=v=>v.join(','),idx=new 
 const simPoint=({kind,k,angle,ox,oy})=>(p)=>{const t=angle*Math.PI/180;let x=p[0]-ox,y=p[1]-oy;if(kind==='indirect'){const c=Math.cos(2*t),s=Math.sin(2*t);[x,y]=[c*x+s*y,s*x-c*y];}else{const c=Math.cos(t),s=Math.sin(t);[x,y]=[c*x-s*y,s*x+c*y];}return [ox+k*x,oy+k*y];};
 const fixedOf=(f)=>{const o=f([0,0]),e1=f([1,0]),e2=f([0,1]);const a=e1[0]-o[0]-1,b=e2[0]-o[0],c=e1[1]-o[1],d=e2[1]-o[1]-1,det=a*d-b*c;return [(-o[0]*d+o[1]*b)/det,(-a*o[1]+c*o[0])/det];};
 const shoelace=(pts)=>Math.abs(pts.reduce((t,p,i)=>{const q=pts[(i+1)%pts.length];return t+p[0]*q[1]-q[0]*p[1];},0))/2;
+// Density laboratory: the area of the exponential density by Simpson's rule (not the closed form 1 - e^(-lambda x)),
+// the share of the normal bell within one standard deviation by the same rule on the Gaussian itself.
+const simpson=(f,a,b,n=20000)=>{const h=(b-a)/n;let t=f(a)+f(b);for(let i=1;i<n;i++)t+=f(a+i*h)*(i%2?4:2);return t*h/3;};
 export const BACKLOG_CHECKS={
+ 'density/expo':({rate,a,b})=>simpson(x=>rate*Math.exp(-rate*x),a,b),
  // Euler: 1.1^10 by the binomial theorem (sum of C(10,k) 0.1^k), not by repeated multiplication
  'euler-exp/ten':()=>{let t=0;for(let k=0;k<=10;k++)t+=choose(10,k)*0.1**k;return t;},
  // screening: count people in a population of 10 000 (integers), then divide
@@ -68,6 +72,7 @@ const subGcd=(a,b)=>{while(a!==b){if(a>b)a-=b;else b-=a;}return a;};
 const cutSquares=(w,h)=>{let n=0;while(w>0&&h>0){if(w>=h)w-=h;else h-=w;n++;}return n;};
 const searchInverse=(a,n)=>{for(let k=0;k<n;k++)if((a*k)%n===1)return k;return null;};
 export const BACKLOG_WITNESSES={
+ 'density/band':{a:3,b:7},'density/rate':{rate:.25},
  'euler-exp/close':{n:27},'screening/common':{p:16},'screening/specific':{fp:1}, 'screening/useless':{se:40,fp:40},
  'euclid/six':{a:30,b:18},'bezout/find':{x:2,y:-3},'bezout/next':{x:-1,y:2},'modular/shuffle':{a:3},'modular/prime':{n:7},
  'similitude/fixed':{mx:1,my:0},'similitude/compose':{angle:-90},
@@ -92,6 +97,8 @@ export const BACKLOG_WITNESSES={
  'banach-tarski-model/move':{owners:[1,1,0,0,0,0,0,0,0,0,0,0]},
 };
 export const BACKLOG_PREDICTIONS={
+ // P(4 <= X <= 6) for N(5, 1): Simpson on the Gaussian density, 0.6827 (about 68 %)
+ density:{truth:()=>{const v=simpson(x=>Math.exp(-((x-5)**2)/2)/Math.sqrt(2*Math.PI),4,6);return Math.abs(v-0.6827)<5e-5?'sixty-eight':'other';},expected:'sixty-eight',words:/68 %/},
  // (1 + 1/n)^n increases for n = 1 to 2000 and stays below the partial sums of the series of e, which reach 2.718 at 7 terms
  'euler-exp':{truth:()=>{let prev=0;for(let n=1;n<=2000;n++){const v=Math.exp(n*Math.log1p(1/n));if(!(v>prev))return 'other';prev=v;}let e=0,f=1;for(let k=0;k<20;k++){e+=1/f;f*=k+1;}return prev<e&&e-prev<0.001&&Math.abs(e-2.71828)<1e-5?'approaches e':'other';},expected:'approaches e',words:/se rapproche d’un nombre proche de 2,718/},
  // 10 000 people: 100 ill, 99 of them positive; 9 900 healthy, 198 positive; 99/297 = 1/3

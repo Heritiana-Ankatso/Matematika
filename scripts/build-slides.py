@@ -582,7 +582,7 @@ WIDGETS = {
     'terminale-03': [(r'^Notes de cours$', {'type': 'limit'})], 'terminale-06': [(r'^Convexité$', {'type': 'convex'})],
     'terminale-07': [(r'^Rappels : conditionnement et indépendance$', {'type': 'tree'})], 'terminale-09': [(r'^Droite, plan et vecteur normal$', lab('space-lines/normal'))],
     'terminale-12': [(r'^Sommes et transformations$', {'type': 'rv'})], 'terminale-13': [(r'^Droites paramétrées$', lab('space-lines/param')), (r'^Intersections$', lab('space-lines/parallel'))],
-    'terminale-14': [(r'^Cercle et fonctions$', lab('trig/quadrants'))], 'terminale-11': [(r'^Aire et primitive$', lab('integral/bound'))],
+    'terminale-14': [(r'^Cercle et fonctions$', lab('trig/quadrants'))], 'terminale-15': [(r'^Densité et probabilité$', lab('density/open')), (r'^Loi exponentielle$', lab('density/rate')), (r'^Loi normale$', lab('density/band'))], 'terminale-11': [(r'^Aire et primitive$', lab('integral/bound'))],
     'expertes-01': [(r'^Conjugate', {'type': 'complex', 'mode': 'alg'})], 'expertes-02': [(r'^Argument and trigonometric', {'type': 'complex', 'mode': 'polar'}), (r'^Modulus', lab('complex/scale'))],
     'expertes-03': [(r'^Product and arguments', lab('complex/angles')), (r'^Exponential form', lab('trig/exact'))],
     'expertes-04': [(r'^Quadratics with real', {'type': 'cquad'})], 'expertes-05': [(r'roots of unity', {'type': 'roots', 'n': 6})],
@@ -621,11 +621,12 @@ def add_widgets(cid, slides, problems=None):
         if any(sl.get('k') == 'widget' and sl.get('w') == spec for sl in slides):
             continue
         if strict:
-            runs = [r for r in unit_runs([s for s in slides if s['k'] != 'widget'], 0) if re.search(rx, r[2] or '')]
+            plain = [i for i, s in enumerate(slides) if s['k'] != 'widget']   # canvases already placed do not shift the units
+            runs = [r for r in unit_runs([slides[i] for i in plain], 0) if re.search(rx, r[2] or '')]
             if len(runs) != 1:
                 msg = f'{cid}: widget pattern {rx!r} names {len(runs)} units ({[r[2] for r in runs]}); it must name exactly one'
                 (problems.append(msg) if problems is not None else sys.exit(msg)); continue
-            j = runs[0][1]
+            j = plain[runs[0][1]]
         else:
             # an edition whose French units have no English twin (a deepened French unit, its English edition retained) is
             # matched on its French title: the patterns of such decks name both titles
@@ -683,6 +684,9 @@ def files():
         pattern,parser=parsers[course];base=pattern.format(n=n)
         yield chapter['id'],course,n,SRC/course/(base+'.fr.tex'),SRC/course/(base+'.en.tex'),parser
 
+
+# Terminale chapters written after the language rule of 11 November 2026: a French lesson only, no English twin
+FRENCH_ONLY_LESSONS = {'terminale-15'}
 
 WRAP_AT = 34   # printed width of a display line, in characters of formula (a slide column holds about 40)
 
@@ -750,7 +754,7 @@ def main():
             for item in items: jobs.setdefault((course, lang), []).append(item)
         if not sequences: problems.append('missing ' + cid); continue
         combined = combine_sequences(sequences)
-        if course in LESSON_COURSES and any('slides' in e for e in combined['editions'].values()):
+        if course in LESSON_COURSES and cid not in FRENCH_ONLY_LESSONS and any('slides' in e for e in combined['editions'].values()):
             problems.append(f'{cid}: the French and English lessons give different slide sequences (kind or number of slides); fix the lesson twin, never the deck')
         combined['slides'] = add_widgets(cid, combined['slides'], problems)
         for edition in combined['editions'].values():
