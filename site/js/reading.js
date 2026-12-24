@@ -6,6 +6,7 @@ import { withEntryNav } from "./entry-nav.js";
 import { labs, challenges } from "./content.js";
 import {PEOPLE,ADVANCES,historyRecord,historyLinks,historyRoute} from './history-data.js';
 import {discoveryChapters} from './catalogue-data.js';
+import { hasReadingArt } from "./card-art.js";
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const initials = (name) => { const caps = name.split(" ").filter((w) => /^[A-ZÉ]/.test(w)); return caps.length ? caps[0][0] + (caps.length > 1 ? caps.at(-1)[0] : "") : ""; };
@@ -48,27 +49,29 @@ const body = (sections, t) => sections.map(([h, ps]) => `<section><h2>${t(h)}</h
 // Readings about a problem rather than a person get a short mathematical mark instead of an empty disk.
 const GLYPHS = { secretary: "1/e", tank: "N", benford: "log", birthdays: "365", monty: "3", "fair-division": "\u00bd", "hairy-ball": "S\u00b2", "nonorientable-surfaces": "\u221e", "double-pendulum": "\u03b8", "three-body": "3\u2009m", logistic: "x\u2099", illumination: "\u2202" };
 const plate = (name, id) => `<span class="read-plate" aria-hidden="true">${esc(initials(name) || GLYPHS[id] || "\u2211")}</span>`;
+// A drawn preview of the text (card-art.js), mounted by app.js; the plate stays for an entry without one.
+const art = (key, name, id) => hasReadingArt(key) ? `<canvas class="read-art" data-read-art="${key}" aria-hidden="true"></canvas>` : plate(name, id);
 
 function biographyIndex(t) {
   return `<main id="main" class="page read-page" tabindex="-1"><div class="page-heading"><div><h1>${t(["Biographies", "Biographies"])}</h1><p>${t(["Des vies de mathématiciens, les idées qu’ils ont laissées et les pages du site où les manipuler.", "Lives of mathematicians, the ideas they left, and the pages of the site where you can handle them."])}</p></div></div>
-  <div class="read-grid">${BIOGRAPHIES.map((b) => `<a class="read-card" href="#biographies/${b.id}">${plate(b.name)}<span class="read-card-body"><strong>${esc(b.name)}</strong><span class="read-dates">${b.dates} · ${esc(t(b.places))}</span><span>${esc(t(b.dek))}</span></span></a>`).join("")}</div></main>`;
+  <div class="read-grid">${BIOGRAPHIES.map((b) => `<a class="read-card" href="#biographies/${b.id}">${art("bio:" + b.id, b.name)}<span class="read-card-body"><strong>${esc(b.name)}</strong><span class="read-dates">${b.dates} · ${esc(t(b.places))}</span><span>${esc(t(b.dek))}</span></span></a>`).join("")}</div></main>`;
 }
 function biographyPage(b, t) {
   const hash = "#biographies/" + b.id;
   return `<main id="main" class="page read-page" tabindex="-1"><a class="backlink" href="#biographies">${t(["Toutes les biographies", "All biographies"])}</a>
-  <article class="read-article"><header class="read-header">${plate(b.name)}<div><span class="section-kicker">${t(["Biographie", "Biography"])} · ${b.dates}</span><h1>${esc(b.name)}</h1><p class="read-dek">${esc(t(b.dek))}</p></div></header>
+  <article class="read-article"><header class="read-header">${art("bio:" + b.id, b.name)}<div><span class="section-kicker">${t(["Biographie", "Biography"])} · ${b.dates}</span><h1>${esc(b.name)}</h1><p class="read-dek">${esc(t(b.dek))}</p></div></header>
   <div class="read-columns"><div class="read-text">${body(b.sections, t)}</div>
   <aside class="read-timeline" aria-label="${t(["Repères", "Milestones"])}"><h2>${t(["Repères", "Milestones"])}</h2><ol>${b.facts.map(([y, f]) => `<li><span class="read-year">${y}</span><span>${esc(t(f))}</span></li>`).join("")}</ol></aside></div>
   ${readAlso(hash, b.links, t)}${sourcesList(b.sources, t)}</article></main>`;
 }
 function storyIndex(t) {
   return `<main id="main" class="page read-page" tabindex="-1"><div class="page-heading"><div><h1>${t(["Histoires et lectures", "Stories and readings"])}</h1><p>${t(["Des anecdotes dont on examine les sources, et des lectures pour comprendre les expériences.", "Stories whose sources are examined, and readings that explain the experiments."])}</p></div></div>
-  <div class="read-grid">${STORIES.map((s) => { const who = BIOGRAPHIES.find((b) => b.id === s.who), person = who ? who.name : s.figure || ""; return `<a class="read-card" href="#stories/${s.id}">${plate(person, s.id)}<span class="read-card-body"><strong>${esc(t(s.title))}</strong>${person ? `<span class="read-dates">${esc(person)}</span>` : ""}<span>${esc(t(s.dek))}</span></span></a>`; }).join("")}</div></main>`;
+  <div class="read-grid">${STORIES.map((s) => { const who = BIOGRAPHIES.find((b) => b.id === s.who), person = who ? who.name : s.figure || ""; return `<a class="read-card" href="#stories/${s.id}">${art("story:" + s.id, person, s.id)}<span class="read-card-body"><strong>${esc(t(s.title))}</strong>${person ? `<span class="read-dates">${esc(person)}</span>` : ""}<span>${esc(t(s.dek))}</span></span></a>`; }).join("")}</div></main>`;
 }
 function storyPage(s, t) {
   const hash = "#stories/" + s.id, who = BIOGRAPHIES.find((b) => b.id === s.who);
   return `<main id="main" class="page read-page" tabindex="-1"><a class="backlink" href="#stories">${t(["Toutes les histoires", "All stories"])}</a>
-  <article class="read-article"><header class="read-header">${plate(who ? who.name : s.figure || "", s.id)}<div><span class="section-kicker">${t(s.kind==='lesson'?["Lecture mathématique", "Mathematical reading"]:["Histoire", "Story"])}${who ? ` · <a href="#biographies/${who.id}">${esc(who.name)}</a>` : s.figure ? ` · ${esc(s.figure)}` : ""}</span><h1>${esc(t(s.title))}</h1><p class="read-dek">${esc(t(s.dek))}</p></div></header>
+  <article class="read-article"><header class="read-header">${art("story:" + s.id, who ? who.name : s.figure || "", s.id)}<div><span class="section-kicker">${t(s.kind==='lesson'?["Lecture mathématique", "Mathematical reading"]:["Histoire", "Story"])}${who ? ` · <a href="#biographies/${who.id}">${esc(who.name)}</a>` : s.figure ? ` · ${esc(s.figure)}` : ""}</span><h1>${esc(t(s.title))}</h1><p class="read-dek">${esc(t(s.dek))}</p></div></header>
   <div class="read-text read-story">${body(s.sections, t)}</div>
   ${readAlso(hash, s.links, t)}${sourcesList(s.sources, t)}</article></main>`;
 }

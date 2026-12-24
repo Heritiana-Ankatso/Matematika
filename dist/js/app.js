@@ -28,6 +28,7 @@ import { MIKAJY_SPARK_DOWNLOAD_URL, MIKAJY_ATLAS_DOWNLOAD_URL } from "./config.j
 const SITE_NAME = document.querySelector('meta[name="application-name"]')?.content || "Maths Explorer";
 import { isReading, readingPage, readAlso } from "./reading.js";
 import { mountArt } from "./home-art.js";
+import { mountReadingArt } from "./card-art.js";
 import { mountLibrary } from "./library.js";
 import { icon } from "./icons.js";
 import { VARIANTS, hasVariants, defaults as variantDefaults, randomParams, normalise as normaliseVariant, mountActivity, hasActivity, challengeIcon, originalOf, mountSolution, hasSolution } from "./challenges/registry.js";
@@ -258,6 +259,8 @@ function render() {
   }
   if (page === "home") homeFigure = mountHomeFigure($("#main"), { lang, reduced: reducedMotion() });
   if (page === "home" || (page === "gallery" && !r.id)) stopArt = [...document.querySelectorAll("canvas[data-art]")].map((cv) => mountArt(cv, cv.dataset.art, { reduced: reducedMotion }));
+  // reading previews are still pictures; an explained exhibit shows its gallery card as one still frame
+  if (page === "biographies" || page === "stories") stopArt = [...document.querySelectorAll("canvas[data-read-art]")].map((cv) => mountReadingArt(cv, cv.dataset.readArt, { mountGallery: (c, kind) => mountArt(c, kind, { reduced: () => true }) }));
   if (page === "gallery" && $("#object-stage")) stopObject = mountObject($("#object-stage").dataset.object, $("#object-stage"), { lang, reduced: reducedMotion, initialValues: state(labs.find(x=>x.id===currentLab)).values, onChange: values => { state(labs.find(x=>x.id===currentLab)).values = values; } });
   $(".skip").textContent = pair("Aller au contenu", "Skip to content");
   document.querySelectorAll('#app a[href^="#"]').forEach(a => {

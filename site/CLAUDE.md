@@ -101,6 +101,7 @@ Pick the row of your feature and open only its files. One-line descriptions are 
 | `js/object-kit.js` | canvas sizing, `palette()` from CSS tokens, sliders, loop |
 | `js/mandelbrot-preview.js` | fixed screen-resolution, antialiased GPU card preview; blended repeating zoom, reduced-motion and CPU still fallback |
 | `js/home-art.js` | live drawings of the home page and the gallery cards |
+| `js/card-art.js` | card previews in this site's look ("Pavage": hairlines, a faint grid, captions that state the fact): the drawing kit (`kit`, 100 x 100 box, `cardPalette`), one figure per biography (`BIO_ART`) and story (`STORY_ART`, or the still card of the exhibit it explains), the redrawn gallery cards (`GALLERY_ART`, run by `home-art.js`); `mountReadingArt` for `#biographies` and `#stories` |
 | `js/welcome.js` | class-to-chapter homepage, remembered class, chapter search, fixed interactive figure, and gallery index (the "Curiosités" tab of "Lire") |
 | `js/home-slides.js` | retained five-scene slideshow component; the home now mounts one fixed figure through welcome.js |
 | `js/figure-engine.js` | canvas engine of those figures: free handles, spring easing, pan, Ctrl-wheel and pinch zoom, soft magnet, keyboard; `readouts` |

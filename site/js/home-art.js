@@ -1,4 +1,5 @@
 import {mountMandelbrotPreview} from './mandelbrot-preview.js';
+import {GALLERY_ART, galleryCard, cardPalette} from './card-art.js';
 // Small live drawings for the home page and the gallery cards. Each one draws on a canvas, pauses when it is off screen or the
 // tab is hidden, and draws one still frame under prefers-reduced-motion. Mathematics comes from gallery/gallery-math.js and lab-objects.js.
 import { escape, MADAGASCAR, resample, fourier, arms, COUNT_SCHEDULE, REVOLUTION } from "./gallery/gallery-math.js";
@@ -71,7 +72,7 @@ const OUTLINE = (() => { const raw = resample(MADAGASCAR, 256), mx = raw.reduce(
 function fourierArt(cv, opts) {
   const dark = !!opts.dark, { pts, co } = OUTLINE, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), cxy = [(Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2], span = [Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
   const FADE = 1.7 * REVOLUTION; let trail = [], prevRev = -1;
-  const preview = opts.home ? Array.from({ length: 321 }, (_, i) => arms(co, i / 320, 40).at(-1)) : null;
+  const preview = !dark ? Array.from({ length: 321 }, (_, i) => arms(co, i / 320, 40).at(-1)) : null;
   return runner(cv, (g, W, H, t, C0) => {
     const C = dark ? { ...C0, ink: "#ffffff", muted: "#cfd8ff", object: "#ffd54a", line: "#9fb0ff", neg: "#ff6b9a" } : C0;
     const s = Math.min((W * 0.78) / span[0], (H * 0.9) / span[1]), P = (x, y) => [W / 2 + (x - cxy[0]) * s, H / 2 - (y - cxy[1]) * s], still = opts.reduced?.();
@@ -123,7 +124,7 @@ function chaosArt(cv, opts) {
   return runner(cv, (g, W, H, t, C, frames) => {
     if (!ctxReset || n > 60000) { g.clearRect(0, 0, W, H); n = 0; ctxReset = true; }
     const batch = opts.reduced?.() ? 14000 : 160;
-    for (let i = 0; i < batch; i++) { const k = Math.floor(Math.random() * 3); x = (x + V[k][0]) / 2; y = (y + V[k][1]) / 2; g.fillStyle = C.c[(k * 2) % 8]; g.fillRect(x * W, y * H, 1.6, 1.6); n++; }
+    for (let i = 0; i < batch; i++) { const k = Math.floor(Math.random() * 3); x = (x + V[k][0]) / 2; y = (y + V[k][1]) / 2; g.fillStyle = k ? C.object : C.ink; g.fillRect(x * W, y * H, 1.6, 1.6); n++; }
     void t; void frames;
   }, { reduced: opts.reduced, trailing: true });
 }
@@ -423,4 +424,6 @@ export const ART = { collisions: collisionsArt, 'napkin-ring': napkinArt, gomboc
   life: lifeArt, 'square-packing': squaresArt, 'moving-sofa': sofaArt, 'inscribed-square': inscribedArt, 'opaque-square': opaqueArt, equidecomposition: equidecompositionArt,
   ...Object.fromEntries(['secretary-gallery','tank-gallery','benford-gallery','baker-gallery','birthdays-gallery','monty-gallery','fair-division-gallery','fair-goods-gallery','hairy-ball-gallery','nonorientable-surfaces-gallery','banach-tarski-gallery','double-pendulum-gallery','three-body-gallery','logistic-gallery','mirrored-rooms'].map(id => [id, (cv, o) => subjectArt(id, cv, o)])),
   ...Object.fromEntries(['voronoi','four-colours','fastest-slide','soap-films','knots','einstein'].map(id=>[id,(cv,o)=>newGalleryArt(id,cv,o)])) };
+// The redrawn gallery cards (card-art.js) replace the older drawings of the same id.
+for (const id of Object.keys(GALLERY_ART)) ART[id] = (cv, o) => { const c = galleryCard(id); return runner(cv, (g, W, H, t) => c.draw(g, W, H, t, cardPalette()), { reduced: o.reduced, still: c.still }); };
 export function mountArt(cv, kind, opts = {}) { const f = ART[kind]; return f ? f(cv, opts) : () => {}; }
